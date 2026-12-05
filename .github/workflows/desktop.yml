@@ -113,9 +113,9 @@ jobs:
         env:
           TAURI_TARGET_TRIPLE: ${{ matrix.target }}
 
-      # Only this step runs in the amd64_arm64 developer environment, so the
-      # Rust build later still sees a normal host toolchain for build scripts
-      - name: Build AI engines (Windows ARM64, CPU + Vulkan)
+      # CPU engine: built in the amd64_arm64 developer environment (scoped to
+      # this step, so the Rust build later still sees a normal host toolchain)
+      - name: Build AI engine (Windows ARM64, CPU)
         if: matrix.arm64
         shell: cmd
         env:
@@ -124,7 +124,17 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VSPATH=%%i
           call "%VSPATH%\VC\Auxiliary\Build\vcvarsall.bat" amd64_arm64 || exit /b 1
           node scripts/build-llama-server.mjs || exit /b 1
-          node scripts/build-llama-server.mjs --vulkan || exit /b 1
+
+      # Vulkan engine: built WITHOUT the cross environment, like llama.cpp's own
+      # Windows ARM64 Vulkan release. The build compiles a shader-generator tool
+      # that must run on this x64 machine; inside amd64_arm64 it would come out
+      # as ARM64 ("not compatible with the version of Windows"). clang finds the
+      # ARM64 SDK libraries by itself.
+      - name: Build AI engine (Windows ARM64, Vulkan)
+        if: matrix.arm64
+        env:
+          TAURI_TARGET_TRIPLE: ${{ matrix.target }}
+        run: node scripts/build-llama-server.mjs --vulkan
 
       - name: Check engines don't need the Visual C++ runtime
         if: runner.os == 'Windows'
