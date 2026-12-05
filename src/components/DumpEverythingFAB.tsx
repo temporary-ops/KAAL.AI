@@ -13,15 +13,15 @@ export function DumpEverythingFAB() {
   // Keyboard shortcut: Cmd/Ctrl + Shift + B → open KAAL Agent (Brain Dump tab)
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "b") {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "b") {
         e.preventDefault();
-        navigate("/agent");
+        navigate("/dashboard?mode=dump");
       }
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   }, [navigate]);
 
-  // No visible UI — the GlobalOrb and Navbar handle visual access
+  // No visible UI
   return null;
 }

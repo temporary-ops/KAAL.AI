@@ -5,7 +5,7 @@ import { OnboardingScreen } from "./components/OnboardingScreen";
 import { isOnboarded } from "./lib/local-db";
 import { AppLayout } from "./components/AppLayout";
 import { RootLayout } from "./components/RootLayout";
-const PremiumHomeDashboard = lazy(() => import("./components/PremiumHomeDashboard").then(m => ({ default: m.PremiumHomeDashboard })));
+const HomeScreen = lazy(() => import("./components/HomeScreen").then(m => ({ default: m.HomeScreen })));
 const TasksScreen = lazy(() => import("./components/TasksScreen").then(m => ({ default: m.TasksScreen })));
 const FocusSessionScreen = lazy(() => import("./components/FocusSessionScreen").then(m => ({ default: m.FocusSessionScreen })));
 const AnalyticsScreen = lazy(() => import("./components/AnalyticsScreen").then(m => ({ default: m.AnalyticsScreen })));
@@ -91,7 +91,7 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { path: "/dashboard", element: <PremiumHomeDashboard /> },
+          { path: "/dashboard", element: <HomeScreen /> },
           { path: "/tasks", element: <TasksScreen /> },
           { path: "/analytics", element: <AnalyticsScreen /> },
           { path: "/energy", element: <EnergyHubScreen /> },

@@ -1,207 +1,116 @@
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useState } from "react";
+import { NavLink } from "react-router";
 import {
-  LayoutDashboard,
-  CheckSquare,
-  Calendar,
-  Zap,
-  Brain,
-  Clock,
-  Settings,
-  Menu,
-  X,
-  Timer,
-  Bell,
-  Users,
   Archive,
-  Inbox,
+  BarChart3,
+  Bell,
+  Bookmark,
+  CalendarDays,
+  CircleHelp,
+  History,
   LineChart,
+  ListTodo,
+  Menu,
+  MessageCircle,
   Moon,
-  BarChart2,
-  FolderKanban,
-  Plug,
+  NotebookPen,
+  Settings,
+  Timer,
   User,
-  HelpCircle
-} from 'lucide-react';
+  X,
+  Zap,
+} from "lucide-react";
+import { cn } from "./kit";
 
-/**
- * Mobile Navigation Component
- * - Bottom navigation for mobile devices
- * - Hamburger menu for additional links
- * - Touch-optimized (min 44px targets)
- * - ARIA labels for screen readers
- */
-
-const mainNavItems = [
-  { path: '/dashboard', icon: LayoutDashboard, label: 'Home' },
-  { path: '/tasks', icon: CheckSquare, label: 'Tasks' },
-  { path: '/agent', icon: Brain, label: 'KAAL AI' },
-  { path: '/energy', icon: Zap, label: 'Energy' }
+const TABS = [
+  { to: "/dashboard", label: "KAAL", icon: MessageCircle },
+  { to: "/tasks", label: "Tasks", icon: ListTodo },
+  { to: "/focus", label: "Focus", icon: Timer },
+  { to: "/energy", label: "Energy", icon: Zap },
 ];
 
-const secondaryNavItems = [
-  { path: '/focus', icon: Timer, label: 'Focus Session' },
-  { path: '/calendar', icon: Calendar, label: 'Calendar' },
-  { path: '/reminders', icon: Bell, label: 'Reminders' },
-  { path: '/backlog', icon: Archive, label: 'Backlog' },
-  { path: '/timeline', icon: Clock, label: 'Timeline' },
-  { path: '/insights', icon: LineChart, label: 'Weekly Insights' },
-  { path: '/checkout', icon: Moon, label: 'Daily Checkout' },
-  { path: '/analytics', icon: BarChart2, label: 'Analytics' },
-  { path: '/profile', icon: User, label: 'Profile' },
-  { path: '/settings', icon: Settings, label: 'Settings' },
-  { path: '/help', icon: HelpCircle, label: 'Help' }
+const MORE = [
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
+  { to: "/agent", label: "Brain dump", icon: NotebookPen },
+  { to: "/reminders", label: "Reminders", icon: Bell },
+  { to: "/backlog", label: "Backlog", icon: Archive },
+  { to: "/timeline", label: "Timeline", icon: History },
+  { to: "/insights", label: "Weekly insights", icon: LineChart },
+  { to: "/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/checkout", label: "Daily checkout", icon: Moon },
+  { to: "/save-states", label: "Save states", icon: Bookmark },
+  { to: "/profile", label: "Profile", icon: User },
+  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/help", label: "Help", icon: CircleHelp },
 ];
 
+/** Bottom tab bar on small screens, with a sheet for everything else. */
 export function MobileNavigation() {
-  const location = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const isActive = (path: string) => location.pathname === path;
-
+  const [open, setOpen] = useState(false);
   return (
     <>
-      {/* Mobile Bottom Navigation - visible only on mobile */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 safe-area-bottom"
-        role="navigation"
         aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-bg border-t border-border flex justify-around px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
       >
-        <div className="flex justify-around items-center px-2 py-2">
-          {mainNavItems.map(({ path, icon: Icon, label }) => (
-            <Link
-              key={path}
-              to={path}
-              className={`flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-xl transition-all duration-200 min-w-[64px] min-h-[48px] ${
-                isActive(path)
-                  ? 'text-[#111827] bg-gray-100'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-50'
-              }`}
-              aria-label={label}
-              aria-current={isActive(path) ? 'page' : undefined}
-            >
-              <Icon 
-                className="w-5 h-5" 
-                aria-hidden="true"
-                strokeWidth={isActive(path) ? 2.5 : 2}
-              />
-              <span className="text-xs font-medium" style={{ fontFamily: 'Inter, sans-serif' }}>
-                {label}
-              </span>
-            </Link>
-          ))}
-          
-          {/* Menu Button */}
-          <button
-            onClick={() => setIsMenuOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-xl transition-all duration-200 min-w-[64px] min-h-[48px] text-[#6B7280] hover:text-[#111827] hover:bg-gray-50"
-            aria-label="Open menu"
-            aria-expanded={isMenuOpen}
+        {TABS.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              cn(
+                "flex flex-col items-center justify-center gap-0.5 min-w-16 h-12 rounded-xl text-[11px] font-medium",
+                isActive ? "text-fg" : "text-fg-subtle",
+              )
+            }
           >
-            <Menu className="w-5 h-5" aria-hidden="true" />
-            <span className="text-xs font-medium" style={{ fontFamily: 'Inter, sans-serif' }}>
-              More
-            </span>
-          </button>
-        </div>
+            <Icon className="w-5 h-5" strokeWidth={1.75} />
+            {label}
+          </NavLink>
+        ))}
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="More"
+          className="flex flex-col items-center justify-center gap-0.5 min-w-16 h-12 rounded-xl text-[11px] font-medium text-fg-subtle"
+        >
+          <Menu className="w-5 h-5" strokeWidth={1.75} />
+          More
+        </button>
       </nav>
 
-      {/* Mobile Menu Overlay */}
-      {isMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-          onClick={() => setIsMenuOpen(false)}
-          role="presentation"
-          aria-hidden="true"
-        >
+      {open && (
+        <div className="md:hidden fixed inset-0 z-50 bg-overlay animate-fade-in" onClick={() => setOpen(false)}>
           <div
-            className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[80vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="Navigation menu"
+            aria-label="More"
+            className="absolute bottom-0 inset-x-0 bg-surface border-t border-border rounded-t-3xl p-4 pb-8 max-h-[80vh] overflow-y-auto animate-rise"
+            onClick={(e) => e.stopPropagation()}
           >
-            {/* Menu Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 sticky top-0 bg-white">
-              <h2
-                className="text-lg font-semibold text-[#111827]"
-                style={{ fontFamily: 'Inter, sans-serif' }}
-              >
-                Menu
-              </h2>
-              <button
-                onClick={() => setIsMenuOpen(false)}
-                className="p-2 rounded-xl text-[#6B7280] hover:text-[#111827] hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Close menu"
-              >
-                <X className="w-6 h-6" aria-hidden="true" />
+            <div className="flex items-center justify-between mb-2 px-1">
+              <span className="text-sm font-semibold text-fg">More</span>
+              <button onClick={() => setOpen(false)} aria-label="Close" className="w-9 h-9 rounded-lg flex items-center justify-center text-fg-muted">
+                <X className="w-5 h-5" />
               </button>
             </div>
-
-            {/* Menu Items */}
-            <div className="px-4 py-4 space-y-2">
-              <div className="mb-4">
-                <p className="px-3 py-2 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Main Navigation
-                </p>
-                {mainNavItems.map(({ path, icon: Icon, label }) => (
-                  <Link
-                    key={path}
-                    to={path}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 min-h-[48px] ${
-                      isActive(path)
-                        ? 'text-[#111827] bg-gray-100 font-medium'
-                        : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-50'
-                    }`}
-                    aria-current={isActive(path) ? 'page' : undefined}
-                  >
-                    <Icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                    <span style={{ fontFamily: 'Inter, sans-serif' }}>{label}</span>
-                  </Link>
-                ))}
-              </div>
-
-              <div>
-                <p className="px-3 py-2 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Additional Options
-                </p>
-                {secondaryNavItems.map(({ path, icon: Icon, label }) => (
-                  <Link
-                    key={path}
-                    to={path}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 min-h-[48px] ${
-                      isActive(path)
-                        ? 'text-[#111827] bg-gray-100 font-medium'
-                        : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-50'
-                    }`}
-                    aria-current={isActive(path) ? 'page' : undefined}
-                  >
-                    <Icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                    <span style={{ fontFamily: 'Inter, sans-serif' }}>{label}</span>
-                  </Link>
-                ))}
-              </div>
+            <div className="grid grid-cols-2 gap-1">
+              {MORE.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setOpen(false)}
+                  className={({ isActive }) =>
+                    cn("flex items-center gap-3 h-12 px-3 rounded-xl text-sm", isActive ? "bg-surface-2 text-fg font-medium" : "text-fg-muted")
+                  }
+                >
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                  {label}
+                </NavLink>
+              ))}
             </div>
-
-            {/* Safe area for iOS */}
-            <div className="h-safe-area-bottom" />
           </div>
         </div>
       )}
-
-      {/* Add safe area padding for iOS */}
-      <style>{`
-        @supports (padding: env(safe-area-inset-bottom)) {
-          .safe-area-bottom {
-            padding-bottom: env(safe-area-inset-bottom);
-          }
-          .h-safe-area-bottom {
-            height: env(safe-area-inset-bottom);
-          }
-        }
-      `}</style>
     </>
   );
 }

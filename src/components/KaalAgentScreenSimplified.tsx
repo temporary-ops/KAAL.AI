@@ -21,7 +21,6 @@ import { useTasks } from '../hooks/useTasks';
 import { storageService } from '../services/storage-service';
 import { supabase } from '../services/supabase-client';
 import { BrainDumpAgent } from './BrainDumpAgent';
-import { AskKaalChat } from './AskKaalChat';
 import type { AgentContext } from '../services/kaal-brain';
 
 // ─── Font tokens ───────────────────────────────────────────────────────────────
@@ -288,34 +287,15 @@ export function KaalAgentScreenSimplified() {
               {greeting}.
             </h2>
             <p className="text-xs mt-0.5" style={{ color: '#9CA3AF', fontFamily: F.display }}>
-              {tab === 'chat' ? 'Talk it through with KAAL' : 'Brain dump → KAAL organizes everything'}
+              Brain dump → KAAL organizes everything
             </p>
-          </div>
-          <div className="flex p-1 rounded-xl bg-[#F3F4F6]" role="tablist" aria-label="KAAL Agent mode">
-            {([['dump', 'Brain dump'], ['chat', 'Ask KAAL']] as const).map(([id, label]) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  tab === id ? 'bg-white text-[#111827] shadow-sm' : 'text-[#6B7280] hover:text-[#111827]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
           </div>
         </div>
 
         {/* Content scroll area */}
         <div className="flex-1 overflow-y-auto">
-          <div className={`p-6 max-w-4xl mx-auto ${tab === 'chat' ? 'h-full' : ''}`}>
-            {tab === 'chat' ? (
-              <AskKaalChat context={agentContext} />
-            ) : (
-              <BrainDumpAgent userId={userId} userEnergyPattern={userEnergyPattern} />
-            )}
+          <div className="p-6 max-w-4xl mx-auto">
+            <BrainDumpAgent userId={userId} userEnergyPattern={userEnergyPattern} />
           </div>
         </div>
       </div>
