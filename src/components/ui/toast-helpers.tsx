@@ -16,11 +16,7 @@ export const toastHelpers = {
       description,
       duration: 4000,
       icon: <CheckCircle2 className="w-5 h-5" aria-hidden="true" />,
-      className: 'toast-success',
-      ariaProps: {
-        role: 'status',
-        'aria-live': 'polite'
-      }
+      className: 'toast-success'
     });
   },
 
@@ -32,11 +28,7 @@ export const toastHelpers = {
       description,
       duration: 6000,
       icon: <XCircle className="w-5 h-5" aria-hidden="true" />,
-      className: 'toast-error',
-      ariaProps: {
-        role: 'alert',
-        'aria-live': 'assertive'
-      }
+      className: 'toast-error'
     });
   },
 
@@ -48,11 +40,7 @@ export const toastHelpers = {
       description,
       duration: 5000,
       icon: <AlertCircle className="w-5 h-5" aria-hidden="true" />,
-      className: 'toast-warning',
-      ariaProps: {
-        role: 'status',
-        'aria-live': 'polite'
-      }
+      className: 'toast-warning'
     });
   },
 
@@ -64,11 +52,7 @@ export const toastHelpers = {
       description,
       duration: 4000,
       icon: <Info className="w-5 h-5" aria-hidden="true" />,
-      className: 'toast-info',
-      ariaProps: {
-        role: 'status',
-        'aria-live': 'polite'
-      }
+      className: 'toast-info'
     });
   },
 
@@ -79,12 +63,7 @@ export const toastHelpers = {
     return toast.loading(message, {
       description,
       icon: <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />,
-      className: 'toast-loading',
-      ariaProps: {
-        role: 'status',
-        'aria-live': 'polite',
-        'aria-busy': 'true'
-      }
+      className: 'toast-loading'
     });
   },
 
@@ -122,10 +101,6 @@ export const toastHelpers = {
       action: {
         label: actionLabel,
         onClick: onAction
-      },
-      ariaProps: {
-        role: 'status',
-        'aria-live': 'polite'
       }
     });
   },

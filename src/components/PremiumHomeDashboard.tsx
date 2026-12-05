@@ -299,9 +299,20 @@ export function PremiumHomeDashboard() {
   useEffect(() => {
     if (!tasks || !userState) return;
 
-    const tasksWithStatus = tasks.map(t => ({
+    // Map app tasks (camelCase, todo/in-progress/completed) to the ranker's schema
+    const statusMap: Record<string, RankedTask['status']> = {
+      'todo': 'pending',
+      'in-progress': 'in_progress',
+      'completed': 'done',
+      'archived': 'deferred',
+    };
+    const tasksWithStatus: RankedTask[] = tasks.map(t => ({
       ...t,
-      status: (t.status || 'pending') as 'pending' | 'in_progress' | 'done' | 'deferred',
+      user_id: t.userId,
+      deadline_at: t.dueDate,
+      estimated_minutes: t.estimatedMinutes,
+      created_at: t.createdAt,
+      status: statusMap[t.status] ?? 'pending',
     }));
 
     const ranked = rankTasks(tasksWithStatus, {
@@ -373,8 +384,11 @@ export function PremiumHomeDashboard() {
   const allTasks = tasks || [];
   const completedTasks = allTasks.filter(t => t.status === "completed");
   // Intelligence Layer: Use ranked tasks if available, otherwise fall back to priority-sorted
-  const pendingTasks = rankedTasks.length > 0
-    ? rankedTasks.filter(t => t.status !== "completed" && t.status !== "archived")
+  const taskById = new Map(allTasks.map(t => [t.id, t] as const));
+  const pendingTasks: Task[] = rankedTasks.length > 0
+    ? rankedTasks
+        .map(rt => taskById.get(rt.id))
+        .filter((t): t is Task => !!t && t.status !== "completed" && t.status !== "archived")
     : allTasks
         .filter(t => t.status !== "completed" && t.status !== "archived")
         .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);

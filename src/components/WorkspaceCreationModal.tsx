@@ -197,7 +197,7 @@ export function WorkspaceCreationModal({ isOpen, onClose, onCreateWorkspace }: W
                         backgroundColor: isSelected ? "#111827" : "rgba(255, 255, 255, 0.5)",
                         color: isSelected ? "white" : "#6B7280",
                         borderColor: isSelected ? "transparent" : "rgba(255, 255, 255, 0.6)",
-                        ringColor: isSelected ? "rgba(17, 24, 39, 0.2)" : "transparent",
+                        '--tw-ring-color': isSelected ? "rgba(17, 24, 39, 0.2)" : "transparent",
                         transform: isSelected ? "scale(1)" : "scale(1)"
                       }}
                       onMouseEnter={(e) => {

@@ -189,8 +189,8 @@ export function useTasks(options: UseTasksOptions = {}) {
         task.id === taskId
           ? {
               ...task,
-              completed: !task.completed,
               status: task.status === 'completed' ? 'todo' : 'completed',
+              completedAt: task.status === 'completed' ? undefined : new Date().toISOString(),
             }
           : task
       )

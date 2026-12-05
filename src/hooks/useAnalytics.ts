@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { storageService } from '../services/storage-service';
-import type { FocusSession } from '../services/supabase-service';
+import type { FocusSession } from '../services/storage-service';
 
 export interface AnalyticsMetrics {
   // Focus session metrics
@@ -252,7 +252,7 @@ export function useAnalytics(timeRange: TimeRange = 'weekly') {
     
     sessions.forEach(session => {
       const hour = new Date(session.startTime).getHours();
-      const duration = session.actualDuration ? session.actualDuration / (1000 * 60) : session.plannedDuration || 0;
+      const duration = session.actualDuration ? session.actualDuration / (1000 * 60) : (session.plannedDuration || 0) / (1000 * 60);
       hourActivity.set(hour, (hourActivity.get(hour) || 0) + duration / 30); // Weight by duration
     });
     
@@ -324,7 +324,7 @@ export function useAnalytics(timeRange: TimeRange = 'weekly') {
     const totalMinutes = filteredSessions.reduce((acc, session) => {
       const duration = session.actualDuration 
         ? session.actualDuration / (1000 * 60)
-        : session.plannedDuration || 0;
+        : (session.plannedDuration || 0) / (1000 * 60);
       return acc + duration;
     }, 0);
     const totalHours = totalMinutes / 60;
@@ -333,7 +333,7 @@ export function useAnalytics(timeRange: TimeRange = 'weekly') {
     const deepWorkMinutes = deepWorkSessions.reduce((acc, s) => {
       const duration = s.actualDuration 
         ? s.actualDuration / (1000 * 60)
-        : s.plannedDuration || 0;
+        : (s.plannedDuration || 0) / (1000 * 60);
       return acc + duration;
     }, 0);
     const deepWorkHours = deepWorkMinutes / 60;
@@ -359,7 +359,7 @@ export function useAnalytics(timeRange: TimeRange = 'weekly') {
       const hour = new Date(session.startTime).getHours();
       const duration = session.actualDuration 
         ? session.actualDuration / (1000 * 60)
-        : session.plannedDuration || 0;
+        : (session.plannedDuration || 0) / (1000 * 60);
       hourCounts.set(hour, (hourCounts.get(hour) || 0) + duration);
     });
     
@@ -389,13 +389,13 @@ export function useAnalytics(timeRange: TimeRange = 'weekly') {
     const previousDeepWorkMinutes = previousDeepWorkSessions.reduce((acc, s) => {
       const duration = s.actualDuration 
         ? s.actualDuration / (1000 * 60)
-        : s.plannedDuration || 0;
+        : (s.plannedDuration || 0) / (1000 * 60);
       return acc + duration;
     }, 0);
     const previousTotalMinutes = previousSessions.reduce((acc, s) => {
       const duration = s.actualDuration 
         ? s.actualDuration / (1000 * 60)
-        : s.plannedDuration || 0;
+        : (s.plannedDuration || 0) / (1000 * 60);
       return acc + duration;
     }, 0);
     const previousDeepWorkRatio = previousTotalMinutes > 0 ? (previousDeepWorkMinutes / previousTotalMinutes) * 100 : 0;
@@ -510,14 +510,14 @@ export function useAnalytics(timeRange: TimeRange = 'weekly') {
         .reduce((acc, s) => {
           const duration = s.actualDuration 
             ? s.actualDuration / (1000 * 60)
-            : s.plannedDuration || 0;
+            : (s.plannedDuration || 0) / (1000 * 60);
           return acc + duration;
         }, 0);
       
       const totalMinutes = daySessions.reduce((acc, s) => {
         const duration = s.actualDuration 
           ? s.actualDuration / (1000 * 60)
-          : s.plannedDuration || 0;
+          : (s.plannedDuration || 0) / (1000 * 60);
         return acc + duration;
       }, 0);
       const shallowWorkMinutes = totalMinutes - deepWorkMinutes;

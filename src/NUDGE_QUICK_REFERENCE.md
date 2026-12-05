@@ -264,7 +264,6 @@ await sendPushNotification(userId, message, tone);
   selectNudge.ts              # Selection algorithm
   streakTracking.ts           # Streak system
   oneSignalService.ts         # Push notifications
-  nudgeSystemExample.ts       # Usage examples
 
 /components/
   NotificationPermissionPrompt.tsx
@@ -294,4 +293,4 @@ See `NUDGE_SYSTEM_SETUP.md` for complete setup guide.
 
 ---
 
-**Questions? Check the examples in `/lib/nudgeSystemExample.ts`**
+**Questions? See `/lib/nudgeEngine.ts` and `/services/local-nudge-service.ts` for real usage.**

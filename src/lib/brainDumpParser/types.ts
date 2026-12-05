@@ -6,7 +6,8 @@
 import { ItemType, ClassifiedItem } from './itemClassifier';
 import { TemporalSignals } from './temporalExtractor';
 import { Intent } from './intentRouter';
-import { EmotionalLoadReport } from './emotionalLoadDetector';
+import type { EmotionalLoadReport } from './emotionalLoadDetector';
+export type { EmotionalLoadReport };
 import { TaskNode, Dependency } from './dependencyGraph';
 
 // Re-export Intent for convenience

@@ -290,7 +290,7 @@ Format as JSON with keys: insights (array), recommendations (array), focusPredic
       recommendations,
       focusPrediction: Math.max(50, avgFocus - 5), // Slight decline prediction
       energyForecast,
-      suggestedBreakTime: avgEnergy < 50 ? 15 : null
+      suggestedBreakTime: avgEnergy < 50 ? 15 : undefined
     };
   }
 

@@ -809,7 +809,7 @@ export function ShareScreen() {
             backgroundColor: "rgba(17, 24, 39, 0.9)",
             backdropFilter: "blur(12px)",
             WebkitBackdropFilter: "blur(12px)",
-            ringColor: "rgba(255, 255, 255, 0.2)",
+            '--tw-ring-color': "rgba(255, 255, 255, 0.2)",
             boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
           }}
           onMouseEnter={(e) => {

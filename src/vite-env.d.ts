@@ -1,9 +1,13 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_SUPABASE_URL: string;
-  readonly VITE_SUPABASE_ANON_KEY: string;
+  readonly VITE_SUPABASE_URL?: string;
+  readonly VITE_SUPABASE_ANON_KEY?: string;
   readonly VITE_GEMINI_API_KEY?: string;
+  readonly VITE_GOOGLE_CLIENT_ID?: string;
+  readonly VITE_ONESIGNAL_APP_ID?: string;
+  readonly VITE_SENTRY_DSN?: string;
+  readonly VITE_SENTRY_IN_DEV?: string;
   readonly MODE: string;
   readonly DEV: boolean;
   readonly PROD: boolean;
@@ -13,3 +17,4 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+

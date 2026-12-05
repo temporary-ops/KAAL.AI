@@ -76,7 +76,7 @@ export function BreakSuggestionModal({
                 className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm ring-1"
                 style={{
                   backgroundColor: "rgba(255, 255, 255, 0.5)",
-                  ringColor: "rgba(255, 255, 255, 0.6)"
+                  '--tw-ring-color': "rgba(255, 255, 255, 0.6)"
                 }}
               >
                 <motion.div

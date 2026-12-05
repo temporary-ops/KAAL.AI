@@ -6,9 +6,17 @@
 import * as Sentry from "@sentry/react";
 import { projectId } from '../utils/supabase/info';
 
+const DEFAULT_DSN = "https://e2a93fb1c240764f6a3bcdb8affa970a@o4510941913284608.ingest.us.sentry.io/4510941915971584";
+
 export function initSentry() {
+  // Skip error reporting during local development unless explicitly enabled
+  if (import.meta.env.DEV && import.meta.env.VITE_SENTRY_IN_DEV !== 'true') return;
+
+  const dsn = import.meta.env.VITE_SENTRY_DSN ?? DEFAULT_DSN;
+  if (!dsn) return;
+
   Sentry.init({
-    dsn: "https://e2a93fb1c240764f6a3bcdb8affa970a@o4510941913284608.ingest.us.sentry.io/4510941915971584",
+    dsn,
     
     // Setting this option to true will send default PII data to Sentry.
     // For example, automatic IP address collection on events
@@ -37,7 +45,7 @@ export function initSentry() {
     enableLogs: true,
     
     // Environment detection
-    environment: window.location.hostname === 'localhost' ? 'development' : 'production',
+    environment: import.meta.env.MODE,
     
     // Release tracking (optional - update with your version)
     release: 'kaal@1.0.0',

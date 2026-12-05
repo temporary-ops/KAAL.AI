@@ -203,7 +203,7 @@ export function FocusSessionPanel({
                     className="h-4 rounded-full flex overflow-hidden p-0.5 ring-1"
                     style={{
                       backgroundColor: "rgba(243, 244, 246, 0.5)",
-                      ringColor: "rgba(0, 0, 0, 0.05)"
+                      '--tw-ring-color': "rgba(0, 0, 0, 0.05)"
                     }}
                   >
                     <div 
@@ -262,7 +262,7 @@ export function FocusSessionPanel({
                   style={{
                     backgroundColor: "#111827",
                     color: "white",
-                    ringColor: "white"
+                    '--tw-ring-color': "white"
                   }}
                 >
                   {sessionData.participant?.initials}

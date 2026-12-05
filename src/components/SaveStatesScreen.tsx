@@ -262,7 +262,7 @@ export function SaveStatesScreen() {
                     border: "1px solid rgba(255, 255, 255, 0.5)",
                     animation: `fadeInUp 0.8s ease-out ${0.4 + index * 0.1}s forwards`
                   }}
-                  onClick={() => handleActivatePreset(preset.id, preset.title)}
+                  onClick={() => preset.id && handleActivatePreset(preset.id, preset.title)}
                 >
                   <div 
                     className="absolute inset-0 opacity-40 group-hover:opacity-70 transition-opacity"

@@ -33,7 +33,7 @@ export interface ReasoningStep {
   label: string;          // "3 tasks overdue"
   detail: string;         // "Query, Report, Meeting notes — all past due"
   weight: number;         // 0–1 how much this drove the decision
-  category: 'workload' | 'energy' | 'time' | 'pattern' | 'user' | 'context';
+  category: 'workload' | 'energy' | 'time' | 'pattern' | 'user' | 'context' | 'progress';
 }
 
 export interface AgentDecision {

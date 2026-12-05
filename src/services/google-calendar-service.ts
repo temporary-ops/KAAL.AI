@@ -32,24 +32,34 @@ export interface ScheduleDensity {
   optimalForBreaks: boolean;
 }
 
+// Minimal typing for the Google Identity Services global loaded at runtime
+declare const google: any;
+
+const GIS_SRC = 'https://accounts.google.com/gsi/client';
+
+function loadGoogleIdentityServices(): Promise<void> {
+  if (typeof google !== 'undefined' && google.accounts) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${GIS_SRC}"]`);
+    const script = existing ?? document.createElement('script');
+    script.addEventListener('load', () => resolve(), { once: true });
+    script.addEventListener('error', () => reject(new Error('Failed to load Google Identity Services')), { once: true });
+    if (!existing) {
+      script.src = GIS_SRC;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+  });
+}
+
 class GoogleCalendarService {
   private readonly GOOGLE_CLIENT_ID: string | undefined;
   private readonly SCOPES = 'https://www.googleapis.com/auth/calendar.readonly';
   
   constructor() {
-    // Google Calendar integration is optional — no import.meta.env needed
-    this.GOOGLE_CLIENT_ID = '';  // Set via Supabase secrets or localStorage if needed
-    
-    // Silent mode: Only log in debug mode
-    if (!this.GOOGLE_CLIENT_ID) {
-      if (false) { // debug logging removed — no import.meta.env in Figma Make
-        console.info('ℹ️ Google Calendar: Not configured (optional feature)');
-      }
-    } else {
-      if (false) { // debug logging removed
-        console.log('✅ Google Calendar service initialized');
-      }
-    }
+    // Optional feature: set VITE_GOOGLE_CLIENT_ID to enable
+    this.GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
   }
   
   /**
@@ -64,11 +74,13 @@ class GoogleCalendarService {
       };
     }
 
-    // Check if Google Identity Services is loaded
-    if (typeof google === 'undefined' || !google.accounts) {
+    // Load Google Identity Services on demand
+    try {
+      await loadGoogleIdentityServices();
+    } catch {
       return {
         success: false,
-        error: 'Google Identity Services not loaded. Please refresh the page and try again.'
+        error: 'Google Identity Services could not be loaded. Check your connection and try again.'
       };
     }
 

@@ -404,7 +404,7 @@ describe('Analytics & Statistics', () => {
 
       const mostProductiveHour = Object.entries(sessionsByHour)
         .reduce((max, [hour, count]) => 
-          count > (sessionsByHour[max] || 0) ? parseInt(hour) : max, 9);
+          count > ((sessionsByHour as Record<number, number>)[max] || 0) ? parseInt(hour) : max, 9);
 
       expect(mostProductiveHour).toBe(10);
     });

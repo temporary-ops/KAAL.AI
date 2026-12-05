@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { X, Plus, Search, MessageSquare, Code, Headphones, BellOff, Waves, Rocket } from "lucide-react";
 import { useNavigate } from "react-router";
-import { storageService } from "../services/storage-service";
 import { toast } from "sonner";
 
 interface FocusFlowModalProps {
@@ -78,19 +77,12 @@ export function FocusFlowModal({ isOpen, onClose }: FocusFlowModalProps) {
   };
 
   const handleInitializeSession = () => {
-    // Create and save a focus session
-    const session = {
-      id: `session-${Date.now()}`,
-      title: sessionName || 'Focus Session',
-      startTime: Date.now(),
-      duration: 0,
-      taskIds: [],
-      focusScore: 0,
-      energyLevels: [],
-      contextSwitches: 0,
-      mood: 'focused' as const,
-    };
-    storageService.setCurrentSession(session);
+    // Hand the session off to the focus screen, which creates and tracks it
+    localStorage.setItem("kaal_focus_intent", JSON.stringify({
+      taskTitle: sessionName || "Focus Session",
+      durationMinutes: 45,
+      startedAt: Date.now(),
+    }));
     toast.success(`"${sessionName}" session initialized!`);
     onClose();
     navigate("/focus");
@@ -218,7 +210,7 @@ export function FocusFlowModal({ isOpen, onClose }: FocusFlowModalProps) {
                         placeholder="Search apps..."
                         className="w-full bg-gray-50 border-0 rounded-lg pl-8 py-1.5 text-xs focus:ring-1"
                         style={{ 
-                          focusRingColor: "rgba(17, 24, 39, 0.2)"
+                          '--tw-ring-color': "rgba(17, 24, 39, 0.2)"
                         }}
                       />
                     </div>

@@ -164,7 +164,7 @@ class StorageService {
         // Create new
         await focusSessionsService.create(session);
       }
-      this.updateDailyStats();
+      await this.updateDailyStats();
     } catch (error) {
       console.error('Failed to save session:', error);
       throw error;
@@ -196,7 +196,7 @@ class StorageService {
         endTime: Date.now(),
         actualDuration: Date.now() - current.startTime
       });
-      this.updateDailyStats();
+      await this.updateDailyStats();
     }
   }
 
@@ -406,27 +406,30 @@ class StorageService {
     };
   }
 
-  private updateDailyStats(): void {
+  private async updateDailyStats(): Promise<void> {
     const today = new Date().toISOString().split('T')[0];
-    const stats = this.calculateDailyStats(today);
+    const stats = await this.calculateDailyStats(today);
     const allStats = this.getAllDailyStats();
     allStats[today] = stats;
     localStorage.setItem(this.KEYS.DAILY_STATS, JSON.stringify(allStats));
   }
 
-  private calculateDailyStats(date: string): DailyStats {
-    const sessions = this.getSessionsForDate(date);
+  private async calculateDailyStats(date: string): Promise<DailyStats> {
+    const sessions = await this.getSessionsForDate(date);
     // Note: Task stats are no longer calculated here since tasks moved to Supabase
     // This method now only tracks session-based stats
     const energyLogs = this.getEnergyLogsForDate(date);
 
-    const focusMinutes = sessions.reduce((sum, s) => sum + s.duration, 0);
+    // Durations are stored in milliseconds
+    const minutesOf = (s: FocusSession) =>
+      (s.actualDuration ?? (s.status === 'completed' ? s.plannedDuration : 0)) / 60000;
+    const focusMinutes = sessions.reduce((sum, s) => sum + minutesOf(s), 0);
     const deepWorkMinutes = sessions
-      .filter(s => s.focusScore >= 75)
-      .reduce((sum, s) => sum + s.duration, 0);
+      .filter(s => (s.focusScore ?? 0) >= 75)
+      .reduce((sum, s) => sum + minutesOf(s), 0);
 
     const avgFocusScore = sessions.length > 0
-      ? sessions.reduce((sum, s) => sum + s.focusScore, 0) / sessions.length
+      ? sessions.reduce((sum, s) => sum + (s.focusScore ?? 0), 0) / sessions.length
       : 0;
 
     const avgEnergyLevel = energyLogs.length > 0

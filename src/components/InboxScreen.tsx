@@ -254,7 +254,7 @@ export function InboxScreen() {
               style={{
                 backgroundColor: "rgba(255, 255, 255, 0.5)",
                 color: "#111827",
-                ringColor: "rgba(229, 231, 235, 0.5)",
+                '--tw-ring-color': "rgba(229, 231, 235, 0.5)",
                 backdropFilter: "blur(4px)"
               }}
               onMouseEnter={(e) => {

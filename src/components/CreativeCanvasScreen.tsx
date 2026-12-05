@@ -418,7 +418,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
   // ── AI Processing ─────────────────────────────────────────────────────────
 
   const buildPrompt = () => {
-    const name = profile.fullName || profile.name || "User";
+    const name = profile.fullName || "User";
     let prompt = `You are KAAL, an executive function AI. Analyze this brain dump and extract actionable items.\nUSER: ${name} | DATE: ${new Date().toLocaleDateString()} | TAGS: ${selectedTags.join(", ") || "none"}\nBRAIN DUMP:\n`;
     items.forEach((item, i) => {
       prompt += `\n${i + 1}. [${item.type.toUpperCase()}] `;

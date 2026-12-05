@@ -8,6 +8,7 @@ import { aiEngine } from '../services/ai-engine';
 import { geminiServiceSecure } from '../services/gemini-service-secure';
 import { supabaseService } from '../services/supabase-service';
 import { storageService } from '../services/storage-service';
+import type { SessionAnalytics, FocusState, EnergyPattern, AIInsight } from '../services/ai-engine';
 
 interface AIContextValue {
   // State
@@ -19,6 +20,7 @@ interface AIContextValue {
   geminiEnabled: boolean;
   
   // Actions
+  setGeminiAPIKey: (apiKey: string) => Promise<void>;
   startSession: (sessionId: string) => void;
   endSession: () => void;
   updateFocusState: (signals: {
@@ -195,19 +197,8 @@ export function AIProvider({ children }: AIProviderProps) {
     setCurrentSession(session);
     sessionStartTime.current = Date.now();
     
-    // Save to storage
-    const focusSession: FocusSession = {
-      id: sessionId,
-      title: 'Focus Session',
-      startTime: session.startTime,
-      duration: 0,
-      taskIds: [],
-      focusScore: 0,
-      energyLevels: [],
-      contextSwitches: 0
-    };
-    storageService.setCurrentSession(focusSession);
-    
+    // Persistence of focus sessions is handled by FocusSessionScreen
+
     console.log('🎯 Session started:', sessionId);
 
     // Trigger initial deep analysis after 5 minutes
@@ -224,7 +215,7 @@ export function AIProvider({ children }: AIProviderProps) {
       // Save completed session to storage
       const duration = Math.floor((Date.now() - currentSession.startTime) / 60000);
       storageService.endCurrentSession({
-        duration,
+        actualDuration: duration * 60000,
         endTime: Date.now(),
         focusScore: finalAnalytics.productivity,
         contextSwitches: currentSession.contextSwitches.length
@@ -314,6 +305,13 @@ export function AIProvider({ children }: AIProviderProps) {
     return globalEnergyPattern.recommendations;
   }, [globalEnergyPattern]);
 
+  const setGeminiAPIKey = useCallback(async (apiKey: string) => {
+    const err = await geminiServiceSecure.storeUserApiKey(apiKey);
+    if (err) throw new Error(err);
+    await geminiServiceSecure.initialize();
+    setGeminiEnabled(geminiServiceSecure.isAvailable());
+  }, []);
+
   const value: AIContextValue = {
     isInitialized,
     currentSession,
@@ -321,6 +319,7 @@ export function AIProvider({ children }: AIProviderProps) {
     globalEnergyPattern,
     activeInsights,
     geminiEnabled,
+    setGeminiAPIKey,
     startSession,
     endSession,
     updateFocusState,

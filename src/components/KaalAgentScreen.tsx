@@ -1,3 +1,4 @@
+import { geminiServiceSecure } from '../services/gemini-service-secure';
 /**
  * KAAL Agent Screen — Enhanced Brain Dump with 8-Engine Intelligence
  *
@@ -933,7 +934,7 @@ export function KaalAgentScreen() {
                         </span>
                         <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: F.mono }}>{t.estimatedMinutes}m</span>
                         {t.status === 'created' && <Check className="w-3.5 h-3.5 text-green-500" />}
-                        {t.status === 'failed'  && <AlertTriangle className="w-3.5 h-3.5" style={{ color: '#EF4444' }} title={t.failReason} />}
+                        {t.status === 'failed'  && <AlertTriangle className="w-3.5 h-3.5" style={{ color: '#EF4444' }} aria-label={t.failReason} />}
                         {t.status === 'pending' && creating && <span className="w-3.5 h-3.5 border-2 border-gray-300 border-t-indigo-500 rounded-full animate-spin" />}
                       </motion.div>
                     );
