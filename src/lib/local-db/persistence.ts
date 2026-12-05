@@ -76,7 +76,8 @@ export function setTable(name: string, rows: Row[]): void {
 export function markDirty(name: string): void {
   dirty.add(name);
   if (!db) return;
-  if (flushTimer) clearTimeout(flushTimer);
+  // Throttle, not debounce: a steady stream of writes must not postpone the flush forever
+  if (flushTimer) return;
   flushTimer = setTimeout(flush, FLUSH_DELAY_MS);
 }
 

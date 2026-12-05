@@ -82,6 +82,9 @@ function transformToDb(profile: Partial<UserProfile>): any {
   return dbProfile;
 }
 
+/** One profile insert at a time, shared by every component using the hook. */
+let creatingProfile: Promise<void> | null = null;
+
 export function useUserProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,11 +96,9 @@ export function useUserProfile() {
       setLoading(true);
       setError(null);
 
-      console.log('🔍 Starting fetchProfile...');
 
       // Check if Supabase is available (won't work in Figma preview)
       if (!supabase) {
-        console.log('⚠️ Supabase client not available (preview mode)');
         setLoading(false);
         return;
       }
@@ -107,43 +108,44 @@ export function useUserProfile() {
       
       if (sessionError) {
         // Silently handle session errors (happens in preview mode)
-        console.log('⚠️ Session error (expected in preview):', sessionError.message);
         setLoading(false);
         return;
       }
       
       if (!session) {
-        console.log('⚠️ No session - user not logged in');
         setLoading(false);
         setProfile(null);
         return; // Not an error, just not logged in yet - no toast needed
       }
 
-      console.log('👤 Current user:', session.user.id, session.user.email);
 
-      console.log('📡 Fetching profile from database for user:', session.user.id);
 
       // Fetch profile from database
-      const { data, error: fetchError } = await supabase
+      // Take the first row rather than .single(), so a duplicate row can never
+      // look like "no profile" and trigger another insert
+      const { data: rows, error: listError } = await supabase
         .from('user_profiles')
         .select('*')
-        .eq('user_id', session.user.id)
-        .single();
+        .eq('user_id', session.user.id);
+      const data = rows?.[0] ?? null;
+      const fetchError = listError ?? (data ? null : { code: 'PGRST116', message: 'No profile yet' });
 
-      console.log('📦 Database response:', { data, error: fetchError });
 
       if (fetchError) {
         // If profile doesn't exist, create a default one
         if (fetchError.code === 'PGRST116') {
-          console.log('⚠️ Profile not found, creating default profile...');
-          await createProfile(session.user.id, session.user.email || '');
+          if (!creatingProfile) {
+            creatingProfile = createProfile(session.user.id, session.user.email || '').finally(() => {
+              creatingProfile = null;
+            });
+          }
+          await creatingProfile;
           return;
         }
         throw fetchError;
       }
 
       if (data) {
-        console.log('✅ Profile loaded successfully:', data);
         setProfile(transformFromDb(data));
       }
     } catch (err: any) {
@@ -163,11 +165,6 @@ export function useUserProfile() {
       
       if (isNetworkError) {
         // This is expected in Figma Make preview - log as info, not error
-        console.log('🌐 Supabase connection unavailable (preview mode or not configured)');
-        console.log('💡 This is normal in Figma Make preview. To enable backend features:');
-        console.log('   1. Create a Supabase project at https://supabase.com');
-        console.log('   2. Connect your project using the Supabase Connect tool');
-        console.log('   3. See ADD-YOUR-API-KEY.md for detailed instructions');
         setError('Preview mode - Supabase not connected');
         setLoading(false);
         // Don't show toast in preview mode or for network errors
@@ -194,7 +191,6 @@ export function useUserProfile() {
   // Create a new profile
   const createProfile = async (userId: string, email: string) => {
     try {
-      console.log('🆕 Creating new profile for user:', userId);
       
       // Get current session to access user metadata
       const { data: { session } } = await supabase.auth.getSession();
@@ -212,7 +208,6 @@ export function useUserProfile() {
                               userMetadata.picture || 
                               '';
       
-      console.log('📝 Using metadata:', { fullName, profileImageUrl, userMetadata });
 
       const defaultProfile = {
         user_id: userId,
@@ -233,7 +228,6 @@ export function useUserProfile() {
         weekly_digest: false,
       };
 
-      console.log('💾 Inserting profile:', defaultProfile);
 
       const { data, error } = await supabase
         .from('user_profiles')
@@ -244,7 +238,6 @@ export function useUserProfile() {
       if (error) throw error;
 
       if (data) {
-        console.log('✅ Profile created successfully:', data);
         setProfile(transformFromDb(data));
       }
     } catch (err: any) {
@@ -262,9 +255,7 @@ export function useUserProfile() {
         throw new Error('No profile loaded');
       }
 
-      console.log('🔄 Update Profile - Input:', updates);
       const dbUpdates = transformToDb(updates);
-      console.log('🔄 Update Profile - Transformed to DB:', dbUpdates);
 
       const { data, error } = await supabase
         .from('user_profiles')
@@ -276,7 +267,6 @@ export function useUserProfile() {
       if (error) throw error;
 
       if (data) {
-        console.log('✅ Update Profile - Success, data from DB:', data);
         setProfile(transformFromDb(data));
         toast.success('Profile updated successfully!');
       }
@@ -321,17 +311,13 @@ export function useUserProfile() {
     try {
       // Subscribe to auth state changes
       const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-        console.log('🔐 Auth state changed:', event, session?.user?.id);
         
         if (event === 'SIGNED_IN' && session) {
-          console.log('✅ User signed in - fetching profile');
           fetchProfile();
         } else if (event === 'SIGNED_OUT') {
-          console.log('🚪 User signed out - clearing profile');
           setProfile(null);
           setLoading(false);
         } else if (event === 'TOKEN_REFRESHED' && session) {
-          console.log('🔄 Token refreshed - refreshing profile');
           fetchProfile();
         }
       });
@@ -347,7 +333,6 @@ export function useUserProfile() {
             table: 'user_profiles'
           },
           (payload) => {
-            console.log('📬 Profile changed in database:', payload);
             fetchProfile();
           }
         )
@@ -359,7 +344,6 @@ export function useUserProfile() {
       };
     } catch (err) {
       // Silently handle subscription errors in preview mode
-      console.log('⚠️ Could not set up subscriptions (preview mode):', err);
       return () => {}; // Return empty cleanup function
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
