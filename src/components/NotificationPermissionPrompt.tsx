@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { Bell, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  setupOneSignal,
-  initializeOneSignal
+  hasNotificationPermission,
+  shouldShowPermissionPrompt,
+  requestNotificationPermission,
+  dismissPermissionPrompt,
 } from '../lib/oneSignalService';
 import { supabase } from '../services/supabase-client';
 

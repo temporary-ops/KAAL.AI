@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useState } from "react";
 import { useProfile } from "../context/ProfileContext";
 import { ProfileEditModal } from "./ProfileEditModal";
 import { Edit3, Mail, Phone, Calendar, MapPin } from "lucide-react";
