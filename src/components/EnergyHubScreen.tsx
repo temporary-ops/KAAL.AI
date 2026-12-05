@@ -1,686 +1,419 @@
-import { useState, useEffect } from "react";
-import {
-  Zap, TrendingUp, Clock, Info, Lightbulb, Heart, BarChart3, Sparkles,
-} from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { useNavigate } from "react-router";
+/**
+ * Energy: log how you feel, see the forecast and your own pattern.
+ *
+ * Everything shown here comes from the user's check-ins (useEnergyTracking)
+ * or the on-device forecast model. Nothing is estimated or made up.
+ */
+
+import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Activity, Check } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
-import { useEnergyTracking } from "../hooks/useEnergyTracking";
-import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
+import { useEnergyTracking, type EnergyLog } from "../hooks/useEnergyTracking";
 import { EnergyForecastChip } from "./EnergyForecastChip";
+import { Button, Card, cn, EmptyState, Page, PageHeader, SectionLabel, Segmented } from "./kit";
 
-export function EnergyHubScreen() {
-  const [viewMode, setViewMode] = useState<"today" | "week">("today");
-  const [hasLogged, setHasLogged] = useState(false);
-  const navigate = useNavigate();
+// ── Levels ───────────────────────────────────────────────────────────────────
+// The hook stores 0–100 and files each check-in as 1–5 (level / 20), so the
+// five steps map exactly onto what the rest of the app reads.
 
-  const {
-    currentEnergy,
-    setCurrentEnergy,
-    logEnergy,
-    getEnergyLabel,
-    getEnergyColor,
-    getTodayChartData,
-    getWeekChartData,
-    generateSVGPath,
-    getAISuggestions,
-    stats,
-  } = useEnergyTracking();
+const STEPS = [
+  { value: 20, label: "Drained", hint: "Running on empty" },
+  { value: 40, label: "Low", hint: "Easy tasks only" },
+  { value: 60, label: "Steady", hint: "Ticking along" },
+  { value: 80, label: "Good", hint: "Ready to focus" },
+  { value: 100, label: "Peak", hint: "At my best" },
+] as const;
 
-  const [energyLevel, setEnergyLevel] = useState(currentEnergy);
+const stepIndex = (level: number) => Math.min(5, Math.max(1, Math.round(level / 20)));
+const levelWord = (level: number) => STEPS[stepIndex(level) - 1].label;
 
-  useEffect(() => {
-    setEnergyLevel(currentEnergy);
-  }, [currentEnergy]);
-
-  // Get emoji based on energy level
-  const getEnergyEmoji = (level: number): string => {
-    if (level < 20) return "😴";
-    if (level < 35) return "😔";
-    if (level < 50) return "😐";
-    if (level < 65) return "🙂";
-    if (level < 80) return "😊";
-    if (level < 90) return "😁";
-    return "🔥";
-  };
-
-  const handleScheduleSuggestion = (title: string, time: string) => {
-    toast.success(`"${title}" scheduled at ${time}`, {
-      description: "Added to your calendar based on energy prediction.",
-    });
-  };
-
-  const handleLogEnergy = () => {
-    logEnergy(energyLevel);               // saves to localStorage via hook
-    setCurrentEnergy(energyLevel);
-    setHasLogged(true);
-    toast.success(`Energy logged at ${energyLevel}% (${getEnergyLabel(energyLevel)})`);
-    setTimeout(() => setHasLogged(false), 3000);
-  };
-
-  // Prepare recharts data
-  const chartDataRaw = viewMode === "today" ? getTodayChartData() : getWeekChartData();
-  const hasChartData = chartDataRaw.some(d => d.energy > 0);
-
+/** Five small bars; the number filled shows the level alongside its word. */
+function LevelMeter({ step, className }: { step: number; className?: string }) {
   return (
-    <div className="flex-1 overflow-y-auto scroll-smooth" style={{ backgroundColor: "#F8F9FA" }}>
-      {/* Header */}
-      <ScreenHeader
-        label="Energy Hub"
-        title="Energy & Focus"
-        extras={
-          <div
-            className="flex items-center gap-2 px-3 py-1.5 rounded-full border"
-            style={{
-              backgroundColor: "rgba(255,255,255,0.6)",
-              borderColor: "rgba(255,255,255,0.8)",
-            }}
-          >
-            <Zap
-              className="w-3.5 h-3.5"
-              style={{ color: "#EA580C", filter: "drop-shadow(0 0 6px rgba(234,88,12,0.3))" }}
-            />
-            <span className="text-xs font-bold tracking-wide" style={{ color: "#111827" }}>
-              {energyLevel >= 60 ? "HIGH" : energyLevel >= 40 ? "MODERATE" : "LOW"} ENERGY
-            </span>
-          </div>
-        }
-      />
+    <span className={cn("inline-flex items-end gap-0.5 h-4", className)} aria-hidden>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          className={cn("w-1 rounded-sm", n <= step ? "bg-fg" : "bg-surface-3")}
+          style={{ height: `${4 + n * 2.4}px` }}
+        />
+      ))}
+    </span>
+  );
+}
 
-      {/* Main Content */}
-      <div className="p-10">
-        <div className="max-w-7xl mx-auto space-y-8">
-          {/* Energy Input Section */}
-          <div 
-            className="rounded-3xl p-10 shadow-lg transition-all duration-500 opacity-0"
-            style={{
-              background: "rgba(255, 255, 255, 0.55)",
-              backdropFilter: "blur(24px) saturate(180%)",
-              WebkitBackdropFilter: "blur(24px) saturate(180%)",
-              border: "1px solid rgba(255, 255, 255, 0.4)",
-              animation: "fadeInUp 0.8s ease-out 0.1s forwards"
-            }}
-          >
-            <div className="flex flex-col md:flex-row gap-12 items-center">
-              {/* Left Side - Slider Controls */}
-              <div className="flex-1 space-y-6">
-                <h2 
-                  className="text-4xl font-medium tracking-tight leading-tight"
-                  style={{ 
-                    fontFamily: "'Playfair Display', serif",
-                    color: "#111827"
-                  }}
-                >
-                  How is your energy right now?
-                </h2>
-                <p 
-                  className="text-lg font-light leading-relaxed max-w-md"
-                  style={{ color: "#6B7280" }}
-                >
-                  Your input calibrates the AI scheduler to optimize your peak performance windows.
-                </p>
+// ── Time helpers ─────────────────────────────────────────────────────────────
 
-                {/* Energy Slider */}
-                <div className="relative pt-8 pb-4">
-                  <div className="flex justify-between text-xs font-bold uppercase tracking-widest mb-2 px-1" style={{ color: "#6B7280" }}>
-                    <span>Low</span>
-                    <span>Zen</span>
-                    <span>High</span>
-                  </div>
-                  
-                  <div className="relative h-12 flex items-center group">
-                    {/* Track Background */}
-                    <div 
-                      className="absolute inset-x-0 h-3 rounded-full overflow-hidden shadow-inner"
-                      style={{ backgroundColor: "#F3F4F6" }}
-                    >
-                      {/* Filled Track */}
-                      <div 
-                        className="h-full rounded-full relative transition-all duration-300"
-                        style={{
-                          width: `${energyLevel}%`,
-                          background: "linear-gradient(90deg, #FCD34D 0%, #F59E0B 50%, #B45309 100%)"
-                        }}
-                      >
-                        <div 
-                          className="absolute inset-0 opacity-30"
-                          style={{
-                            background: "white",
-                            animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
-                          }}
-                        />
-                      </div>
-                    </div>
+const DAY = 86_400_000;
+const startOfDay = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-                    {/* Knob */}
-                    <div 
-                      className="absolute w-10 h-10 bg-white rounded-full transform -translate-x-1/2 cursor-grab active:cursor-grabbing hover:scale-110 transition-transform z-20 flex items-center justify-center text-xl"
-                      style={{
-                        left: `${energyLevel}%`,
-                        boxShadow: "0 0 0 4px rgba(255, 255, 255, 1), 0 0 20px rgba(245, 158, 11, 0.4)"
-                      }}
-                    >
-                      {getEnergyEmoji(energyLevel)}
-                    </div>
+function hourLabel(hour: number): string {
+  const h = ((hour % 24) + 24) % 24;
+  return `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "am" : "pm"}`;
+}
 
-                    {/* Actual Input */}
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={energyLevel}
-                      onChange={(e) => setEnergyLevel(parseInt(e.target.value))}
-                      className="absolute inset-0 w-full opacity-0 cursor-pointer z-30"
-                      style={{ height: "48px" }}
-                    />
-                  </div>
-                </div>
+function ago(t: number): string {
+  const mins = Math.floor((Date.now() - t) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const days = Math.round((startOfDay(Date.now()) - startOfDay(t)) / DAY);
+  if (days === 0) return `${Math.floor(mins / 60)} h ago`;
+  if (days === 1) return `yesterday at ${clock(t)}`;
+  return `${new Date(t).toLocaleDateString([], { month: "short", day: "numeric" })} at ${clock(t)}`;
+}
 
-                {/* Status Badges */}
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <EnergyForecastChip refreshKey={hasLogged} />
-                  <div
-                    className="px-4 py-2 rounded-xl border text-xs font-bold tracking-wide flex items-center gap-2"
-                    style={{
-                      backgroundColor: "rgba(255,255,255,0.5)",
-                      borderColor: "white",
-                      color: "#6B7280",
-                    }}
-                  >
-                    <Clock className="w-3.5 h-3.5" />
-                    Next Check-in: {stats.nextCheckIn}
-                  </div>
-                  <button
-                    onClick={handleLogEnergy}
-                    className="px-5 py-2 rounded-xl text-xs font-bold text-white transition-all duration-300 flex items-center gap-2 hover:scale-105 active:scale-95 shadow-md"
-                    style={{ 
-                      backgroundColor: hasLogged ? "#10B981" : "#111827",
-                    }}
-                  >
-                    <Zap className="w-3.5 h-3.5" />
-                    {hasLogged ? "Logged!" : "Log Energy"}
-                  </button>
-                </div>
-              </div>
+// ── Patterns from the user's own check-ins ───────────────────────────────────
 
-              {/* Right Side - Visual Indicator */}
-              <div className="w-full md:w-1/3 relative flex justify-center">
-                <div className="relative w-64 h-64">
-                  {/* Animated Gradient Blobs */}
-                  <div 
-                    className="absolute inset-0 rounded-full mix-blend-multiply filter blur-2xl opacity-40"
-                    style={{
-                      background: "linear-gradient(to top right, #FDE68A, #FCD34D, #FDE68A)",
-                      animation: "float 6s ease-in-out infinite"
-                    }}
-                  />
-                  <div 
-                    className="absolute top-4 left-4 right-4 bottom-4 rounded-full mix-blend-multiply filter blur-xl opacity-40"
-                    style={{
-                      background: "linear-gradient(to bottom left, #FED7AA, #FCD34D, #FDE68A)",
-                      animation: "float 6s ease-in-out infinite",
-                      animationDelay: "2s"
-                    }}
-                  />
+const average = (logs: EnergyLog[]) => Math.round(logs.reduce((a, l) => a + l.level, 0) / logs.length);
 
-                  {/* Center Content */}
-                  <div className="absolute inset-0 flex items-center justify-center z-10">
-                    <div className="text-center relative">
-                      <div 
-                        className="text-6xl font-bold mix-blend-overlay"
-                        style={{ 
-                          fontFamily: "'Playfair Display', serif",
-                          color: "#111827"
-                        }}
-                      >
-                        {energyLevel}
-                        <span className="text-2xl align-top">%</span>
-                      </div>
-                      <div 
-                        className="text-xs font-bold uppercase tracking-[0.2em] mt-2"
-                        style={{ color: "rgba(17, 24, 39, 0.6)" }}
-                      >
-                        Current Level
-                      </div>
-                      
-                      {/* Floating Icon */}
-                      <div 
-                        className="absolute -right-8 -top-8"
-                        style={{ animation: "bounce 3s ease-in-out infinite" }}
-                      >
-                        <Zap 
-                          className="w-10 h-10 opacity-50" 
-                          style={{ color: "#F59E0B" }}
-                        />
-                      </div>
-                    </div>
-                  </div>
+/** Days in a row with at least one check-in, counting back from today (or yesterday if today is still empty). */
+function streakDays(logs: EnergyLog[]): number {
+  const days = new Set(logs.map((l) => startOfDay(l.timestamp)));
+  const cursor = new Date(startOfDay(Date.now()));
+  if (!days.has(cursor.getTime())) cursor.setDate(cursor.getDate() - 1);
+  let n = 0;
+  while (days.has(cursor.getTime())) {
+    n++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return n;
+}
 
-                  {/* Decorative SVG */}
-                  <svg 
-                    className="absolute inset-0 w-full h-full opacity-20" 
-                    viewBox="0 0 100 100"
-                    style={{ transform: "rotate(12deg)" }}
-                  >
-                    <circle 
-                      cx="50" 
-                      cy="50" 
-                      r="40" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeDasharray="4 4" 
-                      strokeWidth="0.5" 
-                    />
-                    <circle 
-                      cx="50" 
-                      cy="50" 
-                      r="30" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeWidth="0.5" 
-                    />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
+/** Hour of day with the highest average, among hours logged at least twice. */
+function peakHour(logs: EnergyLog[]): number | null {
+  if (logs.length < 5) return null;
+  const byHour = new Map<number, EnergyLog[]>();
+  for (const l of logs) {
+    const h = new Date(l.timestamp).getHours();
+    byHour.set(h, [...(byHour.get(h) ?? []), l]);
+  }
+  let best: { hour: number; avg: number } | null = null;
+  for (const [hour, group] of [...byHour].sort((a, b) => a[0] - b[0])) {
+    if (group.length < 2) continue;
+    const avg = average(group);
+    if (!best || avg > best.avg) best = { hour, avg };
+  }
+  return best?.hour ?? null;
+}
 
-          {/* Chart and Suggestions Row */}
-          <div className="grid grid-cols-12 gap-8">
-            {/* Energy vs Output Chart */}
-            <div 
-              className="col-span-12 lg:col-span-7 rounded-3xl p-8 opacity-0"
-              style={{
-                background: "rgba(255, 255, 255, 0.55)",
-                backdropFilter: "blur(24px) saturate(180%)",
-                WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                border: "1px solid rgba(255, 255, 255, 0.4)",
-                boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)",
-                animation: "fadeInUp 0.8s ease-out 0.2s forwards"
-              }}
-            >
-              <div className="flex items-center justify-between mb-8">
-                <div>
-                  <h3 
-                    className="text-xl font-medium flex items-center gap-2"
-                    style={{ 
-                      fontFamily: "'Playfair Display', serif",
-                      color: "#111827"
-                    }}
-                  >
-                    Energy vs. Output
-                    <Info className="w-4 h-4 opacity-50 cursor-help" style={{ color: "#6B7280" }} />
-                  </h3>
-                  <p className="text-xs mt-1" style={{ color: "#6B7280" }}>
-                    Correlation analysis over the last 8 hours.
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setViewMode("today")}
-                    className={`px-3 py-1 text-xs font-bold rounded-lg shadow-md transition-colors ${
-                      viewMode === "today" 
-                        ? "text-white" 
-                        : "hover:bg-white/50"
-                    }`}
-                    style={{
-                      backgroundColor: viewMode === "today" ? "#111827" : "transparent",
-                      color: viewMode === "today" ? "white" : "#6B7280"
-                    }}
-                  >
-                    Today
-                  </button>
-                  <button
-                    onClick={() => setViewMode("week")}
-                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
-                      viewMode === "week"
-                        ? "text-white"
-                        : "hover:bg-white/50"
-                    }`}
-                    style={{
-                      backgroundColor: viewMode === "week" ? "#111827" : "transparent",
-                      color: viewMode === "week" ? "white" : "#6B7280"
-                    }}
-                  >
-                    Week
-                  </button>
-                </div>
-              </div>
+/** One plain sentence comparing parts of the day, or null without enough data. */
+function dayPattern(logs: EnergyLog[]): string | null {
+  const parts = [
+    { name: "morning", test: (h: number) => h >= 5 && h < 12 },
+    { name: "afternoon", test: (h: number) => h >= 12 && h < 17 },
+    { name: "evening", test: (h: number) => h >= 17 || h < 5 },
+  ]
+    .map((p) => ({ name: p.name, logs: logs.filter((l) => p.test(new Date(l.timestamp).getHours())) }))
+    .filter((p) => p.logs.length >= 2)
+    .map((p) => ({ name: p.name, avg: average(p.logs) }))
+    .sort((a, b) => b.avg - a.avg);
+  if (parts.length < 2) return null;
+  const hi = parts[0];
+  const lo = parts[parts.length - 1];
+  if (hi.avg - lo.avg < 10) return "Your energy is fairly even across the day.";
+  return `Your energy is usually highest in the ${hi.name} (${levelWord(hi.avg)}, ${hi.avg} on average) and lowest in the ${lo.name} (${levelWord(lo.avg)}, ${lo.avg}).`;
+}
 
-              {/* Chart Area — recharts */}
-              <div className="relative w-full mt-4" style={{ height: 256 }}>
-                {hasChartData ? (
-                  <ResponsiveContainer width="100%" height="100%" minWidth={300} minHeight={256}>
-                    <AreaChart data={chartDataRaw} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="energyFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%"  stopColor="#F59E0B" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#F59E0B" stopOpacity={0}   />
-                        </linearGradient>
-                        <linearGradient id="productivityFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%"  stopColor="#10B981" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="#10B981" stopOpacity={0}   />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="4 4" stroke="rgba(0,0,0,0.06)" vertical={false} />
-                      <XAxis dataKey="time" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} unit="%" />
-                      <Tooltip
-                        contentStyle={{ background: "#111827", border: "none", borderRadius: 12, color: "white", fontSize: 12 }}
-                        labelStyle={{ color: "#9CA3AF" }}
-                      />
-                      <Area type="monotone" dataKey="productivity" name="Productivity" stroke="#10B981" strokeDasharray="6 4" strokeWidth={2} fill="url(#productivityFill)" />
-                      <Area type="monotone" dataKey="energy"       name="Energy"       stroke="#F59E0B" strokeWidth={3} fill="url(#energyFill)"
-                        dot={{ r: 4, fill: "#fff", stroke: "#F59E0B", strokeWidth: 2 }}
-                        activeDot={{ r: 6, fill: "#F59E0B" }} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex flex-col items-center justify-center gap-3" style={{ color: "#9CA3AF" }}>
-                    <Zap className="w-10 h-10 opacity-30" style={{ color: "#F59E0B" }} />
-                    <p className="text-sm">No energy logs yet</p>
-                    <p className="text-xs opacity-70">Use the slider above to log your energy — chart updates instantly</p>
-                  </div>
-                )}
-              </div>
-            </div>
+// ── Chart pieces ─────────────────────────────────────────────────────────────
 
-            {/* AI Suggestions */}
-            <div 
-              className="col-span-12 lg:col-span-5 flex flex-col gap-4 opacity-0"
-              style={{ animation: "fadeInUp 0.8s ease-out 0.3s forwards" }}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h3 
-                  className="text-lg italic font-medium"
-                  style={{ 
-                    fontFamily: "'Playfair Display', serif",
-                    color: "#111827"
-                  }}
-                >
-                  AI Scheduling Suggestions
-                </h3>
-                <span 
-                  className="text-[10px] font-bold px-2 py-1 rounded uppercase"
-                  style={{
-                    backgroundColor: "rgba(0, 0, 0, 0.05)",
-                    color: "#6B7280"
-                  }}
-                >
-                  Based on Energy
-                </span>
-              </div>
+const AXIS_TICK = { fill: "var(--fg-subtle)", fontSize: 12 };
+const Y_TICKS = [20, 40, 60, 80, 100];
 
-              {/* Suggestion Cards */}
-              {energyLevel >= 70 ? (
-                <>
-                  <SuggestionCard
-                    icon={<Lightbulb className="w-4.5 h-4.5" style={{ color: "#F59E0B" }} />}
-                    title="Deep Focus Block"
-                    description="Your energy is peaking. Perfect time for complex problem solving."
-                    time="14:00"
-                    duration="90 min"
-                    impact="High Impact"
-                    accentColor="#F59E0B"
-                    badgeColor={{ bg: "#FFFBEB", text: "#B45309", border: "#FED7AA" }}
-                    onClick={() => handleScheduleSuggestion("Deep Focus Block", "14:00")}
-                  />
-
-                  <SuggestionCard
-                    icon={<Heart className="w-4.5 h-4.5" style={{ color: "#10B981" }} />}
-                    title="Team Sync"
-                    description="Social energy is stable. Good for collaborative tasks."
-                    time="16:00"
-                    duration="30 min"
-                    impact="Collaborative"
-                    accentColor="#10B981"
-                    badgeColor={{ bg: "#ECFDF5", text: "#065F46", border: "#A7F3D0" }}
-                    onClick={() => handleScheduleSuggestion("Team Sync", "16:00")}
-                  />
-                </>
-              ) : energyLevel >= 50 ? (
-                <>
-                  <SuggestionCard
-                    icon={<Heart className="w-4.5 h-4.5" style={{ color: "#10B981" }} />}
-                    title="Team Sync"
-                    description="Moderate energy. Good for collaborative and communication tasks."
-                    time="14:30"
-                    duration="45 min"
-                    impact="Collaborative"
-                    accentColor="#10B981"
-                    badgeColor={{ bg: "#ECFDF5", text: "#065F46", border: "#A7F3D0" }}
-                    onClick={() => handleScheduleSuggestion("Team Sync", "14:30")}
-                  />
-
-                  <SuggestionCard
-                    icon={<Lightbulb className="w-4.5 h-4.5" style={{ color: "#3B82F6" }} />}
-                    title="Light Creative Work"
-                    description="Energy is stable. Perfect for brainstorming and creative tasks."
-                    time="15:30"
-                    duration="60 min"
-                    impact="Creative"
-                    accentColor="#3B82F6"
-                    badgeColor={{ bg: "#EFF6FF", text: "#1E40AF", border: "#BFDBFE" }}
-                    onClick={() => handleScheduleSuggestion("Light Creative Work", "15:30")}
-                  />
-                </>
-              ) : energyLevel >= 30 ? (
-                <>
-                  <SuggestionCard
-                    icon={<Heart className="w-4.5 h-4.5" style={{ color: "#60A5FA" }} />}
-                    title="Short Recharge Break"
-                    description="Energy is moderate-low. Take a 15-minute walk or meditation."
-                    time="Now"
-                    duration="15 min"
-                    impact="Recovery"
-                    accentColor="#93C5FD"
-                    badgeColor={{ bg: "#EFF6FF", text: "#1E40AF", border: "#BFDBFE" }}
-                    onClick={() => handleScheduleSuggestion("Recharge Break", "Now")}
-                  />
-
-                  <SuggestionCard
-                    icon={<Heart className="w-4.5 h-4.5" style={{ color: "#10B981" }} />}
-                    title="Admin Tasks"
-                    description="Low cognitive load tasks like email and scheduling."
-                    time="15:00"
-                    duration="30 min"
-                    impact="Low Priority"
-                    accentColor="#6B7280"
-                    badgeColor={{ bg: "#F3F4F6", text: "#6B7280", border: "#E5E7EB" }}
-                    opacity={0.8}
-                    onClick={() => handleScheduleSuggestion("Admin Tasks", "15:00")}
-                  />
-                </>
-              ) : (
-                <>
-                  <SuggestionCard
-                    icon={<Heart className="w-4.5 h-4.5" style={{ color: "#EF4444" }} />}
-                    title="Energy Recovery"
-                    description="Energy is low. Take a longer break or consider ending early."
-                    time="Now"
-                    duration="30 min"
-                    impact="Critical"
-                    accentColor="#EF4444"
-                    badgeColor={{ bg: "#FEE2E2", text: "#991B1B", border: "#FECACA" }}
-                    onClick={() => handleScheduleSuggestion("Recovery Break", "Now")}
-                  />
-
-                  <SuggestionCard
-                    icon={<Heart className="w-4.5 h-4.5" style={{ color: "#60A5FA" }} />}
-                    title="Decompression"
-                    description="Scheduled downtime to prevent burnout."
-                    time="After break"
-                    duration="Flexible"
-                    impact="Recovery"
-                    accentColor="#93C5FD"
-                    badgeColor={{ bg: "#EFF6FF", text: "#1E40AF", border: "#BFDBFE" }}
-                    opacity={0.6}
-                    onClick={() => handleScheduleSuggestion("Decompression", "After break")}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Weekly Insight Banner */}
-          <div 
-            className="rounded-2xl p-4 flex items-center justify-between gap-4 opacity-0"
-            style={{
-              background: "rgba(255, 255, 255, 0.55)",
-              backdropFilter: "blur(24px) saturate(180%)",
-              WebkitBackdropFilter: "blur(24px) saturate(180%)",
-              border: "1px solid rgba(255, 255, 255, 0.4)",
-              animation: "fadeInUp 0.8s ease-out 0.4s forwards"
-            }}
-          >
-            <div className="flex items-center gap-4">
-              <div 
-                className="p-2 rounded-lg"
-                style={{ backgroundColor: "rgba(17, 24, 39, 0.05)" }}
-              >
-                <BarChart3 className="w-5 h-5" style={{ color: "#111827" }} />
-              </div>
-              <div>
-                <p className="text-sm font-bold" style={{ color: "#111827" }}>
-                  Weekly Insight
-                </p>
-                <p className="text-xs" style={{ color: "#6B7280" }}>
-                  {stats.weeklyInsight}
-                </p>
-              </div>
-            </div>
-            <button 
-              onClick={() => navigate("/insights")}
-              className="px-5 py-2.5 border rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-2 group"
-              style={{
-                backgroundColor: "#111827",
-                borderColor: "#111827",
-                color: "white",
-                boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)"
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#000000";
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#111827";
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)";
-              }}
-            >
-              <Sparkles className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-              Weekly Insights
-            </button>
-          </div>
-        </div>
-        
-        <div className="h-24" />
-      </div>
-
-      {/* Animations */}
-      <style>{`
-        ${SCREEN_ANIMATIONS}
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
-        }
-        @keyframes bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
-        }
-      `}</style>
+function ChartTooltip({ active, payload }: { active?: boolean; payload?: { payload: { name: string; energy: number } }[] }) {
+  const point = active ? payload?.[0]?.payload : undefined;
+  if (!point || !point.energy) return null;
+  return (
+    <div className="rounded-lg border border-border bg-surface px-3 py-2 shadow-md">
+      <p className="text-xs text-fg-subtle">{point.name}</p>
+      <p className="text-sm font-medium text-fg tabular">
+        {levelWord(point.energy)} · {point.energy}
+      </p>
     </div>
   );
 }
 
-interface SuggestionCardProps {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  time: string;
-  duration: string;
-  impact: string;
-  accentColor: string;
-  badgeColor: { bg: string; text: string; border: string };
-  opacity?: number;
-  onClick?: () => void;
+function Stat({ label, value, note }: { label: string; value: ReactNode; note: string }) {
+  return (
+    <Card className="px-4 py-3.5">
+      <p className="text-xs text-fg-subtle">{label}</p>
+      <p className="mt-1 text-lg font-semibold tracking-tight text-fg tabular">{value}</p>
+      <p className="mt-0.5 text-xs text-fg-subtle">{note}</p>
+    </Card>
+  );
 }
 
-function SuggestionCard({
-  icon,
-  title,
-  description,
-  time,
-  duration,
-  impact,
-  accentColor,
-  badgeColor,
-  opacity = 1,
-  onClick
-}: SuggestionCardProps) {
-  return (
-    <div 
-      className="p-5 rounded-2xl border hover:bg-white/80 transition-all duration-300 group cursor-pointer shadow-sm hover:shadow-lg relative overflow-hidden"
-      style={{
-        background: "rgba(255, 255, 255, 0.55)",
-        backdropFilter: "blur(24px) saturate(180%)",
-        WebkitBackdropFilter: "blur(24px) saturate(180%)",
-        borderColor: "rgba(255, 255, 255, 0.6)",
-        opacity
-      }}
-      onClick={onClick}
-    >
-      <div 
-        className="absolute left-0 top-0 bottom-0 w-1 group-hover:w-1.5 transition-all"
-        style={{ backgroundColor: accentColor }}
-      />
-      
-      <div className="flex justify-between items-start">
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            {icon}
-            <h4 className="font-bold text-sm" style={{ color: "#111827" }}>
-              {title}
-            </h4>
-          </div>
-          <p className="text-xs leading-relaxed" style={{ color: "#6B7280" }}>
-            {description}
-          </p>
-        </div>
-        <span 
-          className="text-xs font-bold font-mono px-2 py-1 rounded"
-          style={{
-            backgroundColor: "rgba(255, 255, 255, 0.5)",
-            color: "#111827"
-          }}
-        >
-          {time}
-        </span>
-      </div>
+// ── Screen ───────────────────────────────────────────────────────────────────
 
-      <div className="mt-3 flex gap-2">
-        <span 
-          className="text-[10px] px-2 py-0.5 rounded border"
-          style={{
-            backgroundColor: "#F3F4F6",
-            color: "#6B7280",
-            borderColor: "#E5E7EB"
-          }}
-        >
-          {duration}
-        </span>
-        <span 
-          className="text-[10px] px-2 py-0.5 rounded border"
-          style={{
-            backgroundColor: badgeColor.bg,
-            color: badgeColor.text,
-            borderColor: badgeColor.border
-          }}
-        >
-          {impact}
-        </span>
-      </div>
-    </div>
+type View = "today" | "week";
+
+export function EnergyHubScreen() {
+  const { energyLogs, logEnergy, getTodayChartData, getWeekChartData, stats } = useEnergyTracking();
+  const [choice, setChoice] = useState<number | null>(null);
+  const [view, setView] = useState<View>("today");
+  const groupName = useId();
+  const chartTitleId = useId();
+
+  const last = energyLogs.length ? energyLogs[energyLogs.length - 1] : null;
+  const chosen = STEPS.find((s) => s.value === choice) ?? null;
+
+  const streak = useMemo(() => streakDays(energyLogs), [energyLogs]);
+  const peak = useMemo(() => peakHour(energyLogs), [energyLogs]);
+  const pattern = useMemo(() => dayPattern(energyLogs), [energyLogs]);
+
+  // The hook fills an empty day with placeholder points, so only ask it for
+  // today's series when there are real check-ins behind it.
+  const todayData = useMemo(
+    () => (stats.todayLogCount > 0 ? getTodayChartData().map((d) => ({ name: hourLabel(d.hour), hour: d.hour, energy: d.energy })) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [energyLogs, stats.todayLogCount],
+  );
+  const weekData = useMemo(
+    () => getWeekChartData().map((d) => ({ name: d.time, energy: d.energy })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [energyLogs],
+  );
+  const hasData = view === "today" ? todayData.length > 0 : weekData.some((d) => d.energy > 0);
+
+  const hours = todayData.map((d) => d.hour);
+  const fromHour = Math.min(6, ...hours);
+  const toHour = Math.max(22, ...hours.map((h) => h + 1));
+  const hourTicks = [0, 3, 6, 9, 12, 15, 18, 21, 24].filter((h) => h >= fromHour && h <= toHour);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!chosen) return;
+    const log = logEnergy(chosen.value);
+    setChoice(null);
+    setView("today");
+    toast.success("Check-in logged", { description: `${chosen.label} at ${clock(log.timestamp)}` });
+  };
+
+  return (
+    <Page width="md">
+      <PageHeader title="Energy" description="Log how you feel so KAAL can plan around your day." />
+
+      {/* Check-in */}
+      <Card className="p-5 sm:p-6 mb-8">
+        <form onSubmit={submit}>
+          <fieldset>
+            <legend className="text-[15px] font-medium text-fg">How's your energy right now?</legend>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-5 gap-2">
+              {STEPS.map((s, i) => {
+                const checked = choice === s.value;
+                return (
+                  <label key={s.value} className="relative block cursor-pointer">
+                    <input
+                      type="radio"
+                      name={groupName}
+                      value={s.value}
+                      checked={checked}
+                      onChange={() => setChoice(s.value)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      className={cn(
+                        "flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2.5 rounded-xl border px-3.5 py-3 transition-colors",
+                        "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
+                        checked ? "border-fg bg-surface-2" : "border-border hover:border-border-strong hover:bg-surface-2",
+                      )}
+                    >
+                      <span className="flex items-center justify-between sm:w-full">
+                        <LevelMeter step={i + 1} />
+                        <Check
+                          className={cn("hidden sm:block w-4 h-4 text-fg", !checked && "invisible")}
+                          strokeWidth={2}
+                          aria-hidden
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-fg">{s.label}</span>
+                        <span className="block text-xs text-fg-subtle">{s.hint}</span>
+                      </span>
+                      <Check className={cn("sm:hidden w-4 h-4 text-fg", !checked && "invisible")} strokeWidth={2} aria-hidden />
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="text-sm text-fg-muted" role="status" aria-live="polite">
+              {last ? (
+                <>
+                  Last check-in: <span className="font-medium text-fg">{levelWord(last.level)}</span>, {ago(last.timestamp)}
+                </>
+              ) : (
+                "No check-ins yet."
+              )}
+            </p>
+            <div className="flex items-center gap-3">
+              {!chosen && <span className="text-xs text-fg-subtle">Pick a level first</span>}
+              <Button type="submit" variant="primary" disabled={!chosen}>
+                {chosen ? `Log check-in: ${chosen.label}` : "Log check-in"}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </Card>
+
+      {/* Forecast */}
+      <section className="mb-8">
+        <SectionLabel>Next few hours</SectionLabel>
+        <EnergyForecastChip refreshKey={energyLogs.length} />
+      </section>
+
+      {/* Chart */}
+      <section className="mb-8">
+        <div className="flex items-center justify-between gap-4 mb-3">
+          <SectionLabel className="mb-0">
+            <span id={chartTitleId}>Your check-ins</span>
+          </SectionLabel>
+          <Segmented<View>
+            label="Chart range"
+            size="sm"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "today", label: "Today" },
+              { value: "week", label: "This week" },
+            ]}
+          />
+        </div>
+        <Card className="p-4 sm:p-5">
+          {hasData ? (
+            <figure aria-labelledby={chartTitleId}>
+              <div className="h-56" aria-hidden>
+                <ResponsiveContainer width="100%" height="100%">
+                  {view === "today" ? (
+                    <LineChart data={todayData} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis
+                        dataKey="hour"
+                        type="number"
+                        domain={[fromHour, toHour]}
+                        ticks={hourTicks}
+                        tickFormatter={hourLabel}
+                        tick={AXIS_TICK}
+                        tickLine={false}
+                        axisLine={{ stroke: "var(--border)" }}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        ticks={Y_TICKS}
+                        tickFormatter={levelWord}
+                        tick={AXIS_TICK}
+                        tickLine={false}
+                        axisLine={false}
+                        width={60}
+                      />
+                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--border-strong)" }} />
+                      <Line
+                        dataKey="energy"
+                        type="monotone"
+                        stroke="var(--fg)"
+                        strokeWidth={2}
+                        dot={{ r: 4, fill: "var(--fg)", stroke: "var(--surface)", strokeWidth: 2 }}
+                        activeDot={{ r: 5, fill: "var(--fg)", stroke: "var(--surface)", strokeWidth: 2 }}
+                        isAnimationActive={false}
+                      />
+                    </LineChart>
+                  ) : (
+                    <BarChart data={weekData} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis dataKey="name" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+                      <YAxis
+                        domain={[0, 100]}
+                        ticks={Y_TICKS}
+                        tickFormatter={levelWord}
+                        tick={AXIS_TICK}
+                        tickLine={false}
+                        axisLine={false}
+                        width={60}
+                      />
+                      <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--surface-2)" }} />
+                      <Bar dataKey="energy" fill="var(--fg)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+                    </BarChart>
+                  )}
+                </ResponsiveContainer>
+              </div>
+              <figcaption className="mt-3 text-xs text-fg-subtle">
+                {view === "today"
+                  ? "Each point is the average of your check-ins in that hour."
+                  : "Each bar is the average of that day's check-ins. Days without a bar have none."}
+              </figcaption>
+              <table className="sr-only">
+                <caption>{view === "today" ? "Energy today by hour" : "Average energy by day this week"}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{view === "today" ? "Hour" : "Day"}</th>
+                    <th scope="col">Energy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(view === "today" ? todayData : weekData).map((d) => (
+                    <tr key={d.name}>
+                      <th scope="row">{d.name}</th>
+                      <td>{d.energy > 0 ? `${levelWord(d.energy)}, ${d.energy} out of 100` : "No check-ins"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </figure>
+          ) : (
+            <EmptyState
+              className="py-10"
+              icon={<Activity className="w-5 h-5" strokeWidth={1.75} />}
+              title={view === "today" ? "No check-ins today" : "No check-ins this week"}
+              description={
+                view === "today"
+                  ? "Log how you feel above and it shows up here. A few a day is enough to see your rhythm."
+                  : "Log how you feel above and each day's average shows up here."
+              }
+            />
+          )}
+        </Card>
+      </section>
+
+      {/* Stats */}
+      {energyLogs.length > 0 && (
+        <section>
+          <SectionLabel>Summary</SectionLabel>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Stat
+              label="Today"
+              value={stats.todayLogCount > 0 ? levelWord(stats.todayAverage) : "No data"}
+              note={
+                stats.todayLogCount > 0
+                  ? `Average ${stats.todayAverage} from ${stats.todayLogCount} check-in${stats.todayLogCount === 1 ? "" : "s"}`
+                  : "Nothing logged yet today"
+              }
+            />
+            <Stat
+              label="This week"
+              value={stats.weekLogCount > 0 ? levelWord(stats.weekAverage) : "No data"}
+              note={
+                stats.weekLogCount > 0
+                  ? `Average ${stats.weekAverage} from ${stats.weekLogCount} check-in${stats.weekLogCount === 1 ? "" : "s"}`
+                  : "Nothing logged yet this week"
+              }
+            />
+            <Stat
+              label="Usual peak"
+              value={peak === null ? "Not yet known" : `Around ${hourLabel(peak)}`}
+              note={peak === null ? "Needs a few more check-ins" : `From all ${energyLogs.length} check-ins`}
+            />
+            <Stat
+              label="Streak"
+              value={`${streak} day${streak === 1 ? "" : "s"}`}
+              note={streak > 0 ? "In a row with a check-in" : "Log today to start one"}
+            />
+          </div>
+          {pattern && <p className="mt-4 text-sm text-fg-muted">{pattern}</p>}
+        </section>
+      )}
+    </Page>
   );
 }
