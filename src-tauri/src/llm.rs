@@ -80,6 +80,8 @@ pub struct SystemInfo {
 #[derive(Serialize)]
 pub struct ModelFileStatus {
     installed: bool,
+    /// Shipped inside the app (can't be removed)
+    bundled: bool,
     path: String,
     size_bytes: u64,
 }
@@ -158,9 +160,26 @@ fn validate_file_name(file: &str) -> CmdResult<()> {
     }
 }
 
+/// Where a downloaded model lives (or will be downloaded to).
 fn model_path(app: &AppHandle, file: &str) -> CmdResult<PathBuf> {
     validate_file_name(file)?;
     Ok(models_dir(app)?.join(file))
+}
+
+/// A model shipped inside the app bundle (resources/models/), if present.
+fn bundled_model_path(app: &AppHandle, file: &str) -> Option<PathBuf> {
+    validate_file_name(file).ok()?;
+    let p = app.path().resource_dir().ok()?.join("models").join(file);
+    p.is_file().then_some(p)
+}
+
+/// The model file to load: a downloaded copy wins, else the bundled one.
+fn resolve_model(app: &AppHandle, file: &str) -> CmdResult<Option<PathBuf>> {
+    let downloaded = model_path(app, file)?;
+    if std::fs::metadata(&downloaded).map(|m| m.len() > 0).unwrap_or(false) {
+        return Ok(Some(downloaded));
+    }
+    Ok(bundled_model_path(app, file))
 }
 
 #[tauri::command]
@@ -181,11 +200,13 @@ pub fn system_info() -> SystemInfo {
 
 #[tauri::command]
 pub fn model_status(app: AppHandle, file: String) -> CmdResult<ModelFileStatus> {
-    let path = model_path(&app, &file)?;
-    let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+    let bundled = bundled_model_path(&app, &file).is_some();
+    let path = resolve_model(&app, &file)?;
+    let size = path.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len()).unwrap_or(0);
     Ok(ModelFileStatus {
         installed: size > 0,
-        path: path.display().to_string(),
+        bundled,
+        path: path.map(|p| p.display().to_string()).unwrap_or_default(),
         size_bytes: size,
     })
 }
@@ -290,6 +311,9 @@ pub fn cancel_download(state: State<'_, LlmState>) {
 #[tauri::command]
 pub fn delete_model(app: AppHandle, state: State<'_, LlmState>, file: String) -> CmdResult<()> {
     let path = model_path(&app, &file)?;
+    if !path.exists() && bundled_model_path(&app, &file).is_some() {
+        return Err("This model is included with KAAL and can't be removed.".into());
+    }
     stop_server(&state);
     for p in [path.clone(), path.with_extension("gguf.part")] {
         if p.exists() {
@@ -446,10 +470,9 @@ pub async fn start_llm_server(
     }
     stop_server(&state);
 
-    let path = model_path(&app, &file)?;
-    if !path.exists() {
+    let Some(path) = resolve_model(&app, &file)? else {
         return Err(format!("{file} is not downloaded yet"));
-    }
+    };
 
     // macOS: the standard engine includes Metal
     if cfg!(target_os = "macos") && use_gpu {

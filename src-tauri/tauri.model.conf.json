@@ -1,0 +1,8 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "resources": {
+      "resources/models/Qwen3.5-2B-Q4_K_M.gguf": "models/Qwen3.5-2B-Q4_K_M.gguf"
+    }
+  }
+}

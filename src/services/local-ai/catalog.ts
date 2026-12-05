@@ -21,6 +21,19 @@ export interface ModelInfo {
 
 export const MODELS: ModelInfo[] = [
   {
+    id: 'qwen3.5-2b',
+    name: 'Qwen3.5 2B',
+    family: 'Qwen',
+    params: '2B',
+    sizeGB: 1.3,
+    minRamGB: 4,
+    license: 'Apache 2.0',
+    description: 'Ships with KAAL. Fast and light, with good everyday quality.',
+    // Keep in sync with scripts/fetch-model.mjs and src-tauri/tauri.model.conf.json
+    gguf: { repo: 'unsloth/Qwen3.5-2B-GGUF', file: 'Qwen3.5-2B-Q4_K_M.gguf' },
+    ollama: 'qwen3.5:2b',
+  },
+  {
     id: 'qwen3.5-4b',
     name: 'Qwen3.5 4B',
     family: 'Qwen',
@@ -28,7 +41,7 @@ export const MODELS: ModelInfo[] = [
     sizeGB: 3.0,
     minRamGB: 8,
     license: 'Apache 2.0',
-    description: 'Recommended. Strong reasoning and reliable structured output for its size.',
+    description: 'Best quality on most computers: stronger reasoning and more reliable task extraction.',
     gguf: { repo: 'ggml-org/Qwen3.5-4B-GGUF', file: 'Qwen3.5-4B-Q4_K_M.gguf' },
     ollama: 'qwen3.5:4b',
   },
@@ -70,7 +83,11 @@ export const MODELS: ModelInfo[] = [
   },
 ];
 
-export const DEFAULT_MODEL_ID = 'qwen3.5-4b';
+/** The model inside KAAL's installers, and the default. */
+export const BUNDLED_MODEL_ID = 'qwen3.5-2b';
+export const DEFAULT_MODEL_ID = BUNDLED_MODEL_ID;
+/** The suggested upgrade for machines with enough memory. */
+export const UPGRADE_MODEL_ID = 'qwen3.5-4b';
 
 export function getModel(id: string | undefined): ModelInfo {
   return MODELS.find((m) => m.id === id) ?? MODELS.find((m) => m.id === DEFAULT_MODEL_ID)!;
@@ -80,9 +97,8 @@ export function ggufUrl(m: ModelInfo): string {
   return `https://huggingface.co/${m.gguf.repo}/resolve/main/${m.gguf.file}`;
 }
 
-/** Pick a model that fits the machine's memory. */
+/** The best model for this machine's memory (shown as "Recommended"). */
 export function recommendModel(totalRamGB: number | null): ModelInfo {
-  if (totalRamGB == null) return getModel(DEFAULT_MODEL_ID);
-  if (totalRamGB < 8) return getModel('gemma4-e2b');
+  if (totalRamGB != null && totalRamGB >= 8) return getModel(UPGRADE_MODEL_ID);
   return getModel(DEFAULT_MODEL_ID);
 }

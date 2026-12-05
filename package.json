@@ -15,15 +15,13 @@
     "llama:build": "node scripts/build-llama-server.mjs",
     "llama:build:vulkan": "node scripts/build-llama-server.mjs --vulkan",
     "desktop:dev:vulkan": "tauri dev --config src-tauri/tauri.vulkan.conf.json",
-    "desktop:build:vulkan": "tauri build --config src-tauri/tauri.vulkan.conf.json"
+    "desktop:build:vulkan": "tauri build --config src-tauri/tauri.vulkan.conf.json",
+    "model:fetch": "node scripts/fetch-model.mjs",
+    "desktop:build:full": "tauri build --config src-tauri/tauri.vulkan.conf.json --config src-tauri/tauri.model.conf.json"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
-    "@fontsource/noto-sans": "^5.3.0",
-    "@fontsource/noto-sans-display": "^5.3.0",
     "@fontsource/noto-sans-mono": "^5.3.0",
-    "@fontsource/noto-serif": "^5.3.0",
-    "@fontsource/playfair-display": "^5.3.0",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",
     "@radix-ui/react-aspect-ratio": "^1.1.2",

@@ -27,7 +27,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis",
+      "dmg",
+      "deb",
+      "appimage"
+    ],
     "category": "Productivity",
     "shortDescription": "Offline executive-function assistant",
     "longDescription": "KAAL ranks your tasks, reads your energy and nudges you gently. Everything, including its AI model, runs on your computer.",

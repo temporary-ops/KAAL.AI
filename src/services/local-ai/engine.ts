@@ -9,7 +9,7 @@
  * Nothing here ever talks to a remote API.
  */
 
-import { getModel, ggufUrl, type ModelInfo } from './catalog';
+import { getModel, ggufUrl, DEFAULT_MODEL_ID, UPGRADE_MODEL_ID, type ModelInfo } from './catalog';
 import * as desktop from './desktop';
 
 export type ProviderId = 'bundled' | 'ollama' | 'lmstudio' | 'custom';
@@ -58,7 +58,7 @@ const LMSTUDIO = 'http://127.0.0.1:1234';
 const DEFAULT_SETTINGS: AISettings = {
   enabled: true,
   provider: 'auto',
-  modelId: 'qwen3.5-4b',
+  modelId: DEFAULT_MODEL_ID,
   customUrl: '',
   customModel: '',
   gpu: true,
@@ -74,12 +74,48 @@ export function getSettings(): AISettings {
   }
 }
 
+/** Has the user (or KAAL, once) picked a model, or are we on the default? */
+function modelChosen(): boolean {
+  try {
+    return 'modelId' in JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The model to use. If none was ever chosen and a better model is already
+ * downloaded (e.g. from an earlier KAAL version), keep using that one instead
+ * of silently dropping to the bundled default.
+ */
+async function currentModel(settings: AISettings): Promise<ModelInfo> {
+  if (!modelChosen() && desktop.isDesktop()) {
+    const upgrade = getModel(UPGRADE_MODEL_ID);
+    const st = await desktop.modelFileStatus(upgrade.gguf.file).catch(() => null);
+    if (st?.installed) {
+      saveSettingsQuiet({ modelId: upgrade.id });
+      return upgrade;
+    }
+  }
+  return getModel(settings.modelId);
+}
+
+function saveSettingsQuiet(patch: Partial<AISettings>): void {
+  let stored: Partial<AISettings> = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+  } catch {
+    /* start fresh */
+  }
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...stored, ...patch }));
+}
+
 export function saveSettings(patch: Partial<AISettings>): AISettings {
-  const next = { ...getSettings(), ...patch };
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  // Persist only what was explicitly set, so defaults can still change later
+  saveSettingsQuiet(patch);
   resolved = null;
   void refresh();
-  return next;
+  return getSettings();
 }
 
 // ── Status store ─────────────────────────────────────────────────────────────
@@ -118,7 +154,7 @@ async function getJson(url: string, timeoutMs = 1500): Promise<any | null> {
 }
 
 export interface ProviderReport {
-  bundled: { available: boolean; installed: boolean; running: boolean };
+  bundled: { available: boolean; installed: boolean; running: boolean; shippedWithApp: boolean };
   ollama: { running: boolean; models: string[] };
   lmstudio: { running: boolean; models: string[] };
 }
@@ -134,6 +170,7 @@ export async function detectProviders(model: ModelInfo = getModel(getSettings().
     bundled: {
       available: desktop.isDesktop(),
       installed: !!fileStatus?.installed,
+      shippedWithApp: !!fileStatus?.bundled,
       running: !!server?.running && server.model_file === model.gguf.file,
     },
     ollama: {
@@ -183,7 +220,7 @@ async function resolveProvider(): Promise<Resolved | null> {
     setStatus({ state: 'disabled' });
     return null;
   }
-  const model = getModel(settings.modelId);
+  const model = await currentModel(settings);
 
   if (settings.provider === 'custom') {
     if (!settings.customUrl) {

@@ -94,6 +94,18 @@ describe('bundled engine', () => {
     expect(engine.getStatus().gpuError).toBeUndefined();
   });
 
+  it('defaults to the bundled 2B model, but keeps a previously downloaded 4B', async () => {
+    // Nothing chosen and the upgrade model is on disk (mock reports every file installed)
+    engine.saveSettings({ provider: 'bundled' });
+    await engine.refresh();
+    expect(calls.startServer.at(-1).file).toBe('Qwen3.5-4B-Q4_K_M.gguf');
+    // An explicit choice always wins
+    engine.saveSettings({ modelId: 'qwen3.5-2b' });
+    await engine.refresh();
+    expect(calls.startServer.at(-1).file).toBe('Qwen3.5-2B-Q4_K_M.gguf');
+    expect(engine.getSettings().modelId).toBe('qwen3.5-2b');
+  });
+
   it('sends the per-launch API key on chat and streaming requests', async () => {
     engine.saveSettings({ provider: 'bundled' });
     await engine.refresh();

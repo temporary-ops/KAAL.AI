@@ -129,7 +129,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
             priority: task.urgency_score >= 4 ? 'urgent' : task.urgency_score >= 3 ? 'high' : 'medium',
             status: 'todo',
             estimated_minutes: task.estimated_minutes || 25,
-            deadline_at: task.deadline_at?.toISOString(),
+            due_date: task.deadline_at?.toISOString(),
             description: `Created from Brain Dump · ${new Date().toLocaleDateString()}`,
           });
 

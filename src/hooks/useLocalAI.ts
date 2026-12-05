@@ -14,7 +14,14 @@ export function useLocalAI() {
   const [status, setStatus] = useState<AIStatus>(getStatus());
   const [settings, setSettings] = useState<AISettings>(getSettings());
 
-  useEffect(() => subscribe(setStatus), []);
+  useEffect(
+    () =>
+      subscribe((s) => {
+        setStatus(s);
+        setSettings(getSettings()); // the engine may have picked a model itself
+      }),
+    [],
+  );
 
   const update = useCallback((patch: Partial<AISettings>) => {
     setSettings(saveSettings(patch));

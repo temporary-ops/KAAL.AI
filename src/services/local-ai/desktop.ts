@@ -24,6 +24,8 @@ export interface SystemInfo {
 
 export interface ModelFileStatus {
   installed: boolean;
+  /** Shipped inside the app (can't be removed) */
+  bundled: boolean;
   path: string;
   size_bytes: number;
 }
