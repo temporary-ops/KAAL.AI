@@ -19,8 +19,12 @@ import { useState, useEffect } from "react";
 import { SmartReminderModal } from "./SmartReminderModal";
 import { storageService, Reminder } from "../services/storage-service";
 import { toast } from "sonner";
+import { useSettings } from "../context/SettingsContext";
+import { useNavigate } from "react-router";
 
 export function RemindersScreen() {
+  const { settings } = useSettings();
+  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [dismissedNudges, setDismissedNudges] = useState<Set<number>>(new Set());
@@ -142,7 +146,7 @@ export function RemindersScreen() {
             className="text-2xl italic"
             style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
           >
-            Tuesday, October 24
+            {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
           </p>
         </div>
 
@@ -515,89 +519,22 @@ export function RemindersScreen() {
 
             {/* Right Column */}
             <div className="col-span-12 lg:col-span-4 flex flex-col gap-6">
-              {/* Notification Channels */}
-              <div 
-                className="p-6 rounded-3xl border"
-                style={{
-                  background: "linear-gradient(160deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.4) 100%)",
-                  backdropFilter: "blur(24px)",
-                  WebkitBackdropFilter: "blur(24px)",
-                  borderColor: "rgba(255, 255, 255, 0.6)",
-                  boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)"
-                }}
-              >
-                <h3 
-                  className="text-lg font-medium italic mb-6"
-                  style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
-                >
-                  Notification Channels
+              {/* Notifications: reflects the real setting */}
+              <div className="p-6 rounded-3xl border bg-white/60" style={{ borderColor: "rgba(255,255,255,0.6)" }}>
+                <h3 className="text-xl italic font-medium mb-2" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>
+                  Notifications
                 </h3>
-                <div className="space-y-6">
-                  {notificationChannels.map((channel) => (
-                    <div key={channel.id} className="flex items-center justify-between group">
-                      <div className="flex items-center gap-4">
-                        <div 
-                          className="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-colors"
-                          style={{
-                            backgroundColor: "#FFFFFF",
-                            color: "#6B7280"
-                          }}
-                        >
-                          <channel.icon className="w-5 h-5" strokeWidth={2} />
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-bold" style={{ color: "#111827" }}>
-                            {channel.title}
-                          </h4>
-                          <p 
-                            className="text-[10px] uppercase tracking-wider"
-                            style={{ color: "#6B7280" }}
-                          >
-                            {channel.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="relative inline-block w-12 mr-2 align-middle select-none">
-                        <input
-                          type="checkbox"
-                          className="sr-only"
-                          checked={channel.enabled}
-                          onChange={() => handleToggle(channel.id as keyof typeof toggles)}
-                        />
-                        <div 
-                          className="w-12 h-6 rounded-full cursor-pointer transition-colors duration-300"
-                          style={{
-                            backgroundColor: channel.enabled ? "#111827" : "#E5E7EB"
-                          }}
-                          onClick={() => handleToggle(channel.id as keyof typeof toggles)}
-                        >
-                          <div 
-                            className="absolute w-6 h-6 rounded-full bg-white border-4 shadow-sm transition-all duration-300 ease-in-out cursor-pointer"
-                            style={{
-                              borderColor: channel.enabled ? "#111827" : "#D1D5DB",
-                              right: channel.enabled ? 0 : "auto",
-                              left: channel.enabled ? "auto" : 0
-                            }}
-                          ></div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div 
-                  className="mt-8 pt-6"
-                  style={{ borderTop: "1px solid rgba(229, 231, 235, 0.5)" }}
+                <p className="text-sm leading-relaxed" style={{ color: "#4B5563" }}>
+                  {settings.pushNotifications
+                    ? "Desktop notifications are on. KAAL nudges you even when its window is hidden in the tray."
+                    : "Desktop notifications are off. You'll only see nudges while KAAL is open."}
+                </p>
+                <button
+                  onClick={() => navigate("/settings")}
+                  className="mt-4 text-sm font-semibold text-[#111827] hover:underline"
                 >
-                  <div 
-                    className="rounded-2xl p-4 flex items-start gap-3"
-                    style={{ backgroundColor: "rgba(17, 24, 39, 0.05)" }}
-                  >
-                    <Info className="w-4 h-4 mt-0.5" style={{ color: "#6B7280" }} strokeWidth={2} />
-                    <p className="text-xs leading-relaxed" style={{ color: "#6B7280" }}>
-                      "Critical Only" mode filters non-urgent notifications during deep work sessions based on your calendar.
-                    </p>
-                  </div>
-                </div>
+                  Notification settings →
+                </button>
               </div>
 
               {/* Focus Mode Card */}

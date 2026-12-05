@@ -3,6 +3,7 @@ import { useProfile } from "../context/ProfileContext";
 import { ProfileEditModal } from "./ProfileEditModal";
 import { Edit3, Mail, Phone, Calendar, MapPin } from "lucide-react";
 import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
+import { getLocalProfile } from "../lib/local-db";
 
 export function ProfileScreen() {
   const { profile, loading } = useProfile();
@@ -107,9 +108,9 @@ export function ProfileScreen() {
                     style={{ background: "#F0FDF4", color: "#166534", borderColor: "#BBF7D0" }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
-                    Pro Member
+                    Stored on this device
                   </span>
-                  {profile.email && (
+                  {profile.email && profile.email !== 'you@kaal.local' && (
                     <div className="flex items-center gap-1.5 text-sm" style={{ color: "#6B7280" }}>
                       <Mail className="w-4 h-4" />
                       {profile.email}
@@ -129,7 +130,8 @@ export function ProfileScreen() {
                   )}
                   <div className="flex items-center gap-1.5 text-sm" style={{ color: "#6B7280" }}>
                     <Calendar className="w-4 h-4" />
-                    Member since 2024
+                    Using KAAL since{' '}
+                    {new Date(getLocalProfile()?.onboardedAt ?? Date.now()).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
                   </div>
                 </div>
               </div>

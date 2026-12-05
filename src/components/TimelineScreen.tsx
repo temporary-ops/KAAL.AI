@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { getTimelineEvents, TimelineEvent } from "../services/timeline-service";
+import { supabase } from "../services/supabase-client";
 
 interface TimelineEntry {
   id: string;
@@ -36,7 +37,7 @@ interface TimelineEntry {
 
 export function TimelineScreen() {
   const { user } = useAuth();
-  const [currentMonth] = useState("February 2026");
+  const currentMonth = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   
   // Load timeline events
@@ -47,49 +48,16 @@ export function TimelineScreen() {
     }
   }, [user]);
   
-  const timelineEntries: TimelineEntry[] = [
-    {
-      id: "1",
-      day: "Mon",
-      date: "Oct 23",
-      score: 92,
-      tasks: 8,
-      deepWork: "6.5h",
-      type: "full",
-      milestone: {
-        title: "Q4 Strategy finalized",
-        description: "Approved the final budget allocation for the marketing campaign and locked in key deliverables for November.",
-        time: "14:30 PM",
-        tag: "Major Milestone"
-      },
-      opacity: 1,
-      dotSize: "large"
-    },
-    {
-      id: "2",
-      day: "Fri",
-      date: "Oct 20",
-      score: 68,
-      tasks: 4,
-      deepWork: "3.2h",
-      type: "medium",
-      description: "Spent majority of the day updating internal wiki and API references.",
-      opacity: 0.8,
-      dotSize: "medium"
-    },
-    {
-      id: "3",
-      day: "Thu",
-      date: "Oct 19",
-      score: 85,
-      tasks: 0,
-      deepWork: "0h",
-      type: "minimal",
-      description: "Regular maintenance and server patching.",
-      opacity: 0.6,
-      dotSize: "small"
-    }
-  ];
+  // Real day-by-day history from the local database (last 14 days with activity)
+  const [timelineEntries, setTimelineEntries] = useState<TimelineEntry[]>([]);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    buildDailyEntries(user.id).then((entries) => !cancelled && setTimelineEntries(entries));
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   return (
     <div className="flex-1 overflow-y-auto p-10 scroll-smooth">
@@ -285,6 +253,11 @@ export function TimelineScreen() {
 
             {/* Timeline Entries */}
             <div className="space-y-14">
+              {timelineEntries.length === 0 && (
+                <p className="py-8 text-sm text-center" style={{ color: "#6B7280" }}>
+                  Your history fills in as you complete tasks and focus sessions.
+                </p>
+              )}
               {timelineEntries.map((entry) => (
                 <TimelineItem key={entry.id} entry={entry} />
               ))}
@@ -741,4 +714,57 @@ function SimpleEventCard({ title, description }: SimpleEventCardProps) {
       </div>
     </div>
   );
+}
+
+/** Summarise each recent day from completed tasks and focus sessions. */
+async function buildDailyEntries(userId: string): Promise<TimelineEntry[]> {
+  const since = Date.now() - 14 * 86_400_000;
+  const [{ data: tasks }, { data: sessions }] = await Promise.all([
+    supabase.from("tasks").select("title, completed_at, updated_at, status").eq("user_id", userId).eq("status", "completed"),
+    supabase.from("focus_sessions").select("start_time, actual_duration, planned_duration, status").eq("user_id", userId),
+  ]);
+  const days = new Map<string, { date: Date; done: string[]; focusMin: number }>();
+  const bucket = (t: number) => {
+    const d = new Date(t);
+    d.setHours(0, 0, 0, 0);
+    const k = d.toDateString();
+    if (!days.has(k)) days.set(k, { date: d, done: [], focusMin: 0 });
+    return days.get(k)!;
+  };
+  for (const t of tasks ?? []) {
+    const at = Date.parse(t.completed_at ?? t.updated_at);
+    if (!Number.isNaN(at) && at >= since) bucket(at).done.push(t.title);
+  }
+  for (const s of sessions ?? []) {
+    const at = typeof s.start_time === "number" ? s.start_time : Date.parse(s.start_time);
+    if (Number.isNaN(at) || at < since || s.status !== "completed") continue;
+    bucket(at).focusMin += (s.actual_duration ?? s.planned_duration ?? 0) / 60000;
+  }
+  return [...days.values()]
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .map((d, i) => {
+      const score = Math.min(100, Math.round(d.done.length * 12 + d.focusMin / 3));
+      const big = d.done.length >= 5 || d.focusMin >= 180;
+      return {
+        id: d.date.toISOString(),
+        day: d.date.toLocaleDateString(undefined, { weekday: "short" }),
+        date: d.date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+        score,
+        tasks: d.done.length,
+        deepWork: `${(d.focusMin / 60).toFixed(1)}h`,
+        type: big ? "full" : d.done.length >= 2 ? "medium" : "minimal",
+        ...(big
+          ? {
+              milestone: {
+                title: d.done.length >= 5 ? `${d.done.length} tasks done` : "Deep work day",
+                description: d.done.slice(0, 3).join(" · ") || `${Math.round(d.focusMin)} minutes of focus`,
+                time: "",
+                tag: "Strong day",
+              },
+            }
+          : { description: d.done.slice(0, 2).join(" · ") || `${Math.round(d.focusMin)} minutes of focus` }),
+        opacity: Math.max(0.5, 1 - i * 0.08),
+        dotSize: big ? "large" : d.done.length >= 2 ? "medium" : "small",
+      } as TimelineEntry;
+    });
 }

@@ -204,7 +204,7 @@ export function useUserProfile() {
       const fullName = userMetadata.full_name || 
                       userMetadata.name || 
                       userMetadata.display_name ||
-                      email.split('@')[0] || 
+                      (email.endsWith('@kaal.local') ? '' : email.split('@')[0]) || 
                       'User';
       
       // Extract avatar URL from metadata

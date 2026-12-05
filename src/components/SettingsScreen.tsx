@@ -1,11 +1,10 @@
-import { 
-  Bell, 
-  Palette, 
-  ChevronRight,
-} from "lucide-react";
+import { Bell, Brain, Download, HardDrive, Trash2, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { ModelSetupCard } from "./ModelSetupCard";
+import { exportBackup, importBackup, wipeAll, flush } from "../lib/local-db";
+import { requestNotificationPermission } from "../services/desktop-notify";
 import { useSettings } from "../context/SettingsContext";
 import { toast } from "sonner";
-import { useNavigate } from "react-router";
 import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
 import { NudgePreferences } from "./NudgePreferences";
 
@@ -18,55 +17,54 @@ interface ToggleSetting {
 
 export function SettingsScreen() {
   const { settings, updateSettings, resetSettings } = useSettings();
-  const navigate = useNavigate();
-  
-  const notifications: ToggleSetting[] = [
-    { id: "push", label: "Push Notifications", description: "Real-time alerts on desktop", enabled: settings.pushNotifications },
-    { id: "email", label: "Email Digest", description: "Daily summary at 9:00 AM", enabled: settings.emailDigest },
-    { id: "sound", label: "Sound Effects", description: "Subtle audio feedback", enabled: settings.soundEffects },
-  ];
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
 
-  const appearance: ToggleSetting[] = [
-    { id: "glass", label: "Glassmorphism", description: "Enable blur effects", enabled: settings.glassmorphism },
-    { id: "dark", label: "Dark Mode", description: "Switch to dark theme", enabled: settings.darkMode },
-    { id: "compact", label: "Compact View", description: "Denser information layout", enabled: settings.compactView },
-  ];
+  const toggleNotifications = async () => {
+    const next = !settings.pushNotifications;
+    if (next && !(await requestNotificationPermission())) {
+      toast.error("Notifications are blocked", { description: "Allow them for KAAL in your system settings." });
+      return;
+    }
+    updateSettings({ pushNotifications: next });
+    toast.success(`Desktop notifications ${next ? "on" : "off"}`);
+  };
 
-  const handleSignOut = () => {
-    if (window.confirm('Are you sure you want to sign out?')) {
-      toast.success("Signed out successfully");
-      // Add sign out logic here
+  const handleExport = async () => {
+    await flush();
+    const backup = exportBackup();
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kaal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Backup saved");
+  };
+
+  const handleImport = async (file: File) => {
+    if (!window.confirm("Restoring replaces everything currently in KAAL with the backup. Continue?")) return;
+    setBusy(true);
+    try {
+      await importBackup(JSON.parse(await file.text()));
+      toast.success("Backup restored. Reloading…");
+      setTimeout(() => window.location.reload(), 800);
+    } catch (e: any) {
+      toast.error("Couldn't restore that file", { description: e?.message });
+    } finally {
+      setBusy(false);
     }
   };
 
-  const toggleNotification = (id: string) => {
-    const settingsMap: { [key: string]: keyof typeof settings } = {
-      push: 'pushNotifications',
-      email: 'emailDigest',
-      sound: 'soundEffects'
-    };
-    
-    const key = settingsMap[id];
-    if (key) {
-      updateSettings({ [key]: !settings[key] });
-      toast.success(`${notifications.find(n => n.id === id)?.label} ${!settings[key] ? 'enabled' : 'disabled'}`);
-    }
+  const handleWipe = async () => {
+    if (!window.confirm("Delete all your tasks, check-ins and history from this device? This can't be undone.")) return;
+    if (!window.confirm("Really delete everything? Consider exporting a backup first.")) return;
+    await wipeAll();
+    Object.keys(localStorage).filter((k) => k.startsWith("kaal")).forEach((k) => localStorage.removeItem(k));
+    window.location.href = "/";
   };
 
-  const toggleAppearance = (id: string) => {
-    const settingsMap: { [key: string]: keyof typeof settings } = {
-      glass: 'glassmorphism',
-      dark: 'darkMode',
-      compact: 'compactView'
-    };
-    
-    const key = settingsMap[id];
-    if (key) {
-      updateSettings({ [key]: !settings[key] });
-      toast.success(`${appearance.find(a => a.id === id)?.label} ${!settings[key] ? 'enabled' : 'disabled'}`);
-    }
-  };
-  
   const handleResetDefaults = () => {
     if (window.confirm('Are you sure you want to reset all settings to default values?')) {
       resetSettings();
@@ -74,9 +72,6 @@ export function SettingsScreen() {
     }
   };
   
-  const handleSaveChanges = () => {
-    toast.success('Settings saved successfully!');
-  };
   
   return (
     <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "#F8F9FA" }}>
@@ -90,14 +85,7 @@ export function SettingsScreen() {
               className="px-4 py-2 rounded-xl border text-sm font-medium transition-all hover:shadow-sm"
               style={{ background: "rgba(255,255,255,0.5)", borderColor: "rgba(0,0,0,0.08)", color: "#6B7280" }}
             >
-              Reset
-            </button>
-            <button
-              onClick={handleSaveChanges}
-              className="px-4 py-2 rounded-xl text-sm font-medium transition-all hover:shadow-md active:scale-95"
-              style={{ background: "#111827", color: "white" }}
-            >
-              Save Changes
+              Reset preferences
             </button>
           </div>
         }
@@ -124,82 +112,77 @@ export function SettingsScreen() {
           {/* Settings Grid */}
           <div className="grid grid-cols-12 gap-8">
             {/* Notifications */}
-            <SettingsCard 
+            <SettingsCard
               icon={<Bell className="w-7 h-7" />}
               title="Notifications"
-              description="Manage how you receive alerts."
-              className="col-span-12 lg:col-span-6"
+              description="How KAAL reaches you when it's in the background."
+              className="col-span-12 lg:col-span-5"
               delay="0.3s"
             >
-              <div className="space-y-6">
-                {notifications.map((setting) => (
-                  <ToggleRow
-                    key={setting.id}
-                    label={setting.label}
-                    description={setting.description}
-                    enabled={setting.enabled}
-                    onToggle={() => toggleNotification(setting.id)}
-                  />
-                ))}
-              </div>
+              <ToggleRow
+                label="Desktop notifications"
+                description="Nudges and reminders while KAAL is hidden or in the tray"
+                enabled={settings.pushNotifications}
+                onToggle={toggleNotifications}
+              />
             </SettingsCard>
 
-            {/* Appearance */}
-            <SettingsCard 
-              icon={<Palette className="w-7 h-7" />}
-              title="Appearance"
-              description="Customize the visual interface."
-              className="col-span-12 lg:col-span-6"
+            {/* Your data */}
+            <SettingsCard
+              icon={<HardDrive className="w-7 h-7" />}
+              title="Your data"
+              description="Everything is stored on this device only."
+              className="col-span-12 lg:col-span-7"
+              delay="0.35s"
+            >
+              <div className="flex flex-wrap gap-3">
+                <button
+                  onClick={handleExport}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] text-white text-sm font-semibold hover:bg-black"
+                >
+                  <Download className="w-4 h-4" /> Export backup
+                </button>
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#E5E7EB] text-[#374151] text-sm font-semibold hover:border-[#9CA3AF] disabled:opacity-60"
+                >
+                  <Upload className="w-4 h-4" /> Restore from backup
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleImport(f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  onClick={handleWipe}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-red-600 text-sm font-semibold hover:bg-red-50"
+                >
+                  <Trash2 className="w-4 h-4" /> Delete all data
+                </button>
+              </div>
+              <p className="text-xs text-[#6B7280] mt-4 leading-relaxed">
+                Backups are a single JSON file with your tasks, check-ins, focus sessions and settings. Keep one
+                somewhere safe; KAAL has no cloud copy.
+              </p>
+            </SettingsCard>
+
+            {/* Local AI */}
+            <SettingsCard
+              icon={<Brain className="w-7 h-7" />}
+              title="Local AI"
+              description="The open model behind coaching and smart brain dumps. Runs on this computer."
+              className="col-span-12"
               delay="0.4s"
             >
-              <div className="space-y-6">
-                {appearance.map((setting) => (
-                  <ToggleRow
-                    key={setting.id}
-                    label={setting.label}
-                    description={setting.description}
-                    enabled={setting.enabled}
-                    onToggle={() => toggleAppearance(setting.id)}
-                  />
-                ))}
-              </div>
-            </SettingsCard>
-
-            {/* Account */}
-            <SettingsCard 
-              icon={<Bell className="w-7 h-7" />}
-              title="Account"
-              description="Profile and account management"
-              className="col-span-12"
-              delay="0.5s"
-            >
-              <div className="space-y-4">
-                <button 
-                  className="w-full flex items-center justify-between p-4 rounded-2xl border transition-colors group text-left"
-                  style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.4)",
-                    borderColor: "rgba(255, 255, 255, 0.5)"
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.4)";
-                  }}
-                  onClick={() => navigate('/profile')}
-                >
-                  <span className="font-medium" style={{ color: "#111827" }}>Edit Profile</span>
-                  <ChevronRight className="w-5 h-5 text-gray-600 group-hover:translate-x-1 transition-transform" />
-                </button>
-
-                <div className="pt-4 border-t" style={{ borderColor: "rgba(229, 231, 235, 0.5)" }}>
-                  <button 
-                    className="w-full text-center text-red-500 hover:text-red-700 text-sm font-medium transition-colors"
-                    onClick={handleSignOut}
-                  >
-                    Sign out
-                  </button>
-                </div>
+              <div className="max-w-2xl">
+                <ModelSetupCard />
               </div>
             </SettingsCard>
 
@@ -214,7 +197,6 @@ export function SettingsScreen() {
               <NudgePreferences />
             </SettingsCard>
 
-            {/* Sentry Error Test Button */}
           </div>
         </div>
       </div>

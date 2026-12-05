@@ -33,6 +33,7 @@ import {
 import { NudgeOverlay } from "./NudgeOverlay";
 import { generateNudgeMessage, logNudgeEvent, getNudgeHistoryHint } from "../services/nudge-service";
 import { supabase } from "../services/supabase-client";
+import { notifyIfAway } from "../services/desktop-notify";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -360,6 +361,7 @@ export function PremiumHomeDashboard() {
           history_hint: historyHint,
         });
         setCurrentNudgeMessage(message);
+        void notifyIfAway('KAAL', message);
         currentNudgeToneRef.current = tone;
         setNudgeLoading(false);
 

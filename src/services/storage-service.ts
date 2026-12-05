@@ -486,49 +486,9 @@ class StorageService {
 
   getBacklogItems(): BacklogItem[] {
     const data = localStorage.getItem(this.KEYS.BACKLOG);
-    return data ? JSON.parse(data) : this.getDefaultBacklogItems();
+    return data ? JSON.parse(data) : [];
   }
 
-  private getDefaultBacklogItems(): BacklogItem[] {
-    return [
-      {
-        id: '1',
-        title: 'Quarterly Review Deck',
-        description: 'Compile Q3 analytics and draft key strategy points for Q4 roadmap.',
-        priority: 'high',
-        energyLevel: 'high',
-        estimatedTime: '~2h est.',
-        createdAt: Date.now()
-      },
-      {
-        id: '2',
-        title: 'Client Onboarding Flow',
-        description: 'Review wireframes for the new signup process optimization.',
-        priority: 'medium',
-        energyLevel: 'medium',
-        estimatedTime: '45m est.',
-        createdAt: Date.now()
-      },
-      {
-        id: '3',
-        title: 'Update Brand Assets',
-        description: 'Export new logos for social media profiles.',
-        priority: 'low',
-        energyLevel: 'low',
-        estimatedTime: '15m est.',
-        createdAt: Date.now()
-      },
-      {
-        id: '4',
-        title: 'Email Campaign Setup',
-        description: 'Configure segmentation for the newsletter release.',
-        priority: 'medium',
-        energyLevel: 'medium',
-        estimatedTime: '30m est.',
-        createdAt: Date.now()
-      }
-    ];
-  }
 
   saveBacklogItem(item: BacklogItem): void {
     const items = this.getBacklogItems();
@@ -550,40 +510,9 @@ class StorageService {
 
   getReminders(): Reminder[] {
     const data = localStorage.getItem(this.KEYS.REMINDERS);
-    return data ? JSON.parse(data) : this.getDefaultReminders();
+    return data ? JSON.parse(data) : [];
   }
 
-  private getDefaultReminders(): Reminder[] {
-    return [
-      {
-        id: '1',
-        title: 'Review Q4 Marketing Strategy',
-        description: 'Include update on social media metrics.',
-        time: '14:00',
-        completed: false,
-        isRecurring: false,
-        createdAt: Date.now()
-      },
-      {
-        id: '2',
-        title: 'Team Standup',
-        description: 'Prepare updates on the dashboard UI.',
-        time: '15:30',
-        completed: false,
-        isRecurring: false,
-        createdAt: Date.now()
-      },
-      {
-        id: '3',
-        title: 'Submit Weekly Report',
-        description: 'End-of-week documentation.',
-        time: '17:00',
-        completed: false,
-        isRecurring: true,
-        createdAt: Date.now()
-      }
-    ];
-  }
 
   saveReminder(reminder: Reminder): void {
     const reminders = this.getReminders();

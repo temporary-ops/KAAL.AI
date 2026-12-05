@@ -1,244 +1,190 @@
-import { motion } from "motion/react";
-import { BookOpen, PlayCircle, HelpCircle, Search, ArrowRight, MessageCircle, Mail } from "lucide-react";
-import { toast } from "sonner";
+/**
+ * Help: how KAAL works, shortcuts, privacy and troubleshooting.
+ * Everything here is answerable offline.
+ */
+
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
+import { Brain, ChevronDown, Keyboard, Lock, Search, Sparkles, Zap } from "lucide-react";
+import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
+
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? "⌘" : "Ctrl";
+
+const SHORTCUTS = [
+  { keys: [MOD, "K"], label: "Search and jump anywhere" },
+  { keys: [MOD, "Shift", "B"], label: "Open the brain dump" },
+  { keys: [MOD, "Enter"], label: "Add an item in the Creative Canvas" },
+  { keys: ["Esc"], label: "Close a dialog or panel" },
+];
+
+const GUIDES = [
+  {
+    icon: Brain,
+    title: "Empty your head",
+    text: "Type everything on your mind into the brain dump. KAAL splits it into tasks, worries and ideas, spots deadlines like “by Friday”, and schedules around your energy.",
+    action: { label: "Open brain dump", to: "/agent" },
+  },
+  {
+    icon: Zap,
+    title: "Check in on your energy",
+    text: "A quick check-in a few times a day. After about 10, KAAL learns your rhythm on this device and forecasts your energy for the next few hours.",
+    action: { label: "Log energy", to: "/energy" },
+  },
+  {
+    icon: Sparkles,
+    title: "Ask KAAL",
+    text: "Stuck or overwhelmed? Ask for a next step. KAAL sees your tasks, energy and focus for today and answers with a local AI model, or its built-in coach.",
+    action: { label: "Ask KAAL", to: "/agent?tab=chat" },
+  },
+];
+
+const FAQ = [
+  {
+    q: "Where is my data stored?",
+    a: "Only on this computer, in KAAL's local database. There is no account and no cloud copy. Use Settings → Your data to export a backup file.",
+  },
+  {
+    q: "Does KAAL need the internet?",
+    a: "No. The only time it goes online is when you choose to download an AI model (from Hugging Face). Everything else, including the model itself, runs offline.",
+  },
+  {
+    q: "Which AI model should I use?",
+    a: "Qwen3.5 4B is the default and works well on laptops with 8 GB of memory or more. On older or low-memory machines, pick Gemma 4 E2B or Phi-4 mini. Change it any time in Settings → Local AI.",
+  },
+  {
+    q: "The AI answers slowly. What can I do?",
+    a: "Replies are fastest on Apple Silicon Macs and PCs with a graphics card. On a CPU-only laptop, choose a smaller model, close heavy apps, or let KAAL use Ollama if you already run it with GPU support.",
+  },
+  {
+    q: "Can I use Ollama or LM Studio instead?",
+    a: "Yes. KAAL detects them automatically on this computer. In Settings → Local AI, set the engine to Ollama or LM Studio, or point it at any OpenAI-compatible server on your network.",
+  },
+  {
+    q: "Does KAAL work without any AI model?",
+    a: "Yes. Task ranking, nudges, the brain-dump organizer and the coach's built-in answers all run on algorithms that need no model. The model makes coaching more personal.",
+  },
+  {
+    q: "What happens when I close the window?",
+    a: "KAAL keeps running in the system tray so it can still nudge you. Choose Quit from the tray icon to close it completely.",
+  },
+  {
+    q: "How do nudges choose their tone?",
+    a: "Nudges come from a library of 1,351 messages. KAAL picks a tone from your current energy and learns which tone you actually act on, and uses wording for your role (student, developer or knowledge worker).",
+  },
+];
 
 export function HelpScreen() {
-  const handleStartChat = () => {
-    toast.success("Opening chat support...", {
-      description: "You'll be connected with our support team shortly."
-    });
-    // In a real app, this would open a chat widget
-    window.open('https://help.kaal.app/chat', '_blank');
-  };
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<number | null>(0);
 
-  const handleEmailSupport = () => {
-    window.location.href = 'mailto:support@kaal.app?subject=KAAL Support Request';
-    toast.success("Opening email client...");
-  };
-
-  const helpCategories = [
-    {
-      id: 1,
-      icon: BookOpen,
-      title: "User Documentation",
-      description: "Detailed guides on features, customization, and workflow optimization.",
-      link: "Explore Docs",
-      gradient: "from-blue-50/50",
-      hoverColor: "group-hover:text-blue-900",
-    },
-    {
-      id: 2,
-      icon: PlayCircle,
-      title: "Video Tutorials",
-      description: "Step-by-step visual walkthroughs for getting started and advanced tips.",
-      link: "Watch Videos",
-      gradient: "from-purple-50/50",
-      hoverColor: "group-hover:text-purple-900",
-    },
-    {
-      id: 3,
-      icon: HelpCircle,
-      title: "FAQ & Knowledge Base",
-      description: "Quick answers to common questions and troubleshooting advice.",
-      link: "Find Answers",
-      gradient: "from-orange-50/50",
-      hoverColor: "group-hover:text-orange-900",
-    },
-  ];
-
-  const popularTopics = [
-    { label: "Workspace Setup", href: "#" },
-    { label: "Billing", href: "#" },
-    { label: "Shortcuts", href: "#" },
-  ];
+  const faq = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? FAQ.filter((f) => (f.q + " " + f.a).toLowerCase().includes(q)) : FAQ;
+  }, [query]);
 
   return (
-    <div className="h-full overflow-auto">
-      {/* Header */}
-      <div
-        className="sticky top-0 z-10 border-b backdrop-blur-xl"
-        style={{
-          background: "rgba(255, 255, 255, 0.8)",
-          borderColor: "rgba(255, 255, 255, 0.5)",
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-10 py-6">
-          <div className="flex flex-col">
-            <h1 className="text-sm font-semibold text-[#6B7280] tracking-wide uppercase mb-1">
-              Support
-            </h1>
-            <p className="text-2xl font-serif text-[#111827] italic">Help &amp; Documentation</p>
-          </div>
-        </div>
-      </div>
+    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: "#F8F9FA" }}>
+      <ScreenHeader label="Help" title="How KAAL works" />
 
-      <div className="flex-1 overflow-y-auto scroll-smooth">
-        <div className="max-w-6xl mx-auto p-10 space-y-16">
-          {/* Hero Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center space-y-8"
-          >
-            <div className="space-y-4">
-              <h2 className="text-5xl font-serif font-medium text-[#111827] tracking-tight">
-                How can we help you?
-              </h2>
-              <p className="text-[#6B7280] text-lg font-light tracking-wide max-w-xl mx-auto">
-                Search for guides, API documentation, or FAQs to get the most out of KAAL.
-              </p>
-            </div>
-
-            {/* Search Bar */}
-            <div className="max-w-2xl mx-auto relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-gray-200 to-gray-100 rounded-2xl blur-xl opacity-40 group-hover:opacity-60 transition-opacity duration-500"></div>
-              <div
-                className="relative rounded-2xl shadow-lg transition-all duration-300 focus-within:shadow-xl flex items-center p-2"
-                style={{
-                  background: "rgba(255, 255, 255, 0.85)",
-                  backdropFilter: "blur(12px)",
-                  border: "1px solid rgba(255, 255, 255, 1)",
-                }}
-              >
-                <Search className="text-[#6B7280] ml-4 w-6 h-6" strokeWidth={2} />
-                <input
-                  className="w-full bg-transparent border-none focus:ring-0 text-[#111827] placeholder-gray-400 text-lg py-3 px-4 font-light focus:outline-none"
-                  placeholder="Search for articles, topics, or keywords..."
-                  type="text"
-                />
-                <div className="pr-2">
-                  <kbd className="hidden sm:inline-block px-2 py-1 bg-gray-100 border border-gray-200 rounded-lg text-xs text-gray-500 font-sans shadow-sm">
-                    ⌘ K
-                  </kbd>
+      <div className="max-w-5xl mx-auto px-6 md:px-10 py-10 space-y-12">
+        {/* Getting started */}
+        <section>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#6B7280] mb-4">Getting started</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {GUIDES.map((g) => (
+              <div key={g.title} className="p-6 rounded-2xl bg-white border border-[#E5E7EB] flex flex-col">
+                <div className="w-10 h-10 rounded-xl bg-[#111827] text-white flex items-center justify-center mb-4">
+                  <g.icon className="w-5 h-5" />
                 </div>
+                <h3 className="text-lg text-[#111827] mb-2" style={{ fontFamily: "Playfair Display, serif" }}>
+                  {g.title}
+                </h3>
+                <p className="text-sm text-[#4B5563] leading-relaxed flex-1">{g.text}</p>
+                <button
+                  onClick={() => navigate(g.action.to)}
+                  className="mt-4 self-start text-sm font-semibold text-[#111827] hover:underline"
+                >
+                  {g.action.label} →
+                </button>
               </div>
-              <div className="flex justify-center gap-4 mt-4 text-sm text-[#6B7280]">
-                <span className="opacity-60">Popular:</span>
-                {popularTopics.map((topic) => (
-                  <a
-                    key={topic.label}
-                    className="hover:text-[#111827] underline decoration-gray-300 underline-offset-4 decoration-1 hover:decoration-[#111827] transition-all"
-                    href={topic.href}
-                  >
-                    {topic.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Help Categories */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {helpCategories.map((category, index) => (
-              <motion.a
-                key={category.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 + 0.1, duration: 0.5 }}
-                href="#"
-                className="group rounded-3xl p-8 shadow-lg hover:shadow-xl transition-all duration-500 border cursor-pointer"
-                style={{
-                  background:
-                    "linear-gradient(160deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.4) 100%)",
-                  backdropFilter: "blur(12px)",
-                  borderColor: "rgba(255, 255, 255, 0.5)",
-                }}
-              >
-                <div className="h-full flex flex-col">
-                  <div className="mb-6">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gray-50 to-white border border-white shadow-lg flex items-center justify-center relative overflow-hidden transition-transform duration-300 group-hover:scale-105">
-                      <div
-                        className={`absolute inset-0 bg-gradient-to-br ${category.gradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity`}
-                      ></div>
-                      <category.icon
-                        className="text-[#111827] relative z-10 w-8 h-8"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                  </div>
-                  <h3
-                    className={`text-xl font-bold text-[#111827] mb-2 font-serif ${category.hoverColor} transition-colors`}
-                  >
-                    {category.title}
-                  </h3>
-                  <p className="text-[#6B7280] text-sm leading-relaxed mb-6 font-light">
-                    {category.description}
-                  </p>
-                  <div className="mt-auto flex items-center text-sm font-semibold text-[#111827] group-hover:translate-x-1 transition-transform">
-                    {category.link}{" "}
-                    <ArrowRight className="w-4 h-4 ml-1" strokeWidth={2.5} />
-                  </div>
-                </div>
-              </motion.a>
             ))}
           </div>
+        </section>
 
-          {/* Contact Support Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-            className="relative rounded-3xl overflow-hidden shadow-xl border"
-            style={{
-              background:
-                "linear-gradient(160deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.4) 100%)",
-              backdropFilter: "blur(12px)",
-              borderColor: "rgba(255, 255, 255, 0.4)",
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-gray-900 via-gray-800 to-black opacity-5"></div>
-            <div className="absolute -right-20 -top-20 w-64 h-64 bg-gray-200 rounded-full blur-3xl opacity-20"></div>
-            <div className="relative z-10 p-10 flex flex-col md:flex-row items-center justify-between gap-10">
-              <div className="max-w-lg">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111827]/5 border border-[#111827]/10 text-[#111827]/80 text-xs font-bold uppercase tracking-widest mb-4">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                  Live Support
-                </div>
-                <h3 className="text-3xl font-serif font-medium text-[#111827] mb-3">
-                  Still need assistance?
-                </h3>
-                <p className="text-[#6B7280] text-lg font-light leading-relaxed">
-                  Our dedicated support team is available 24/7 to help you resolve complex
-                  issues or answer specific account questions.
-                </p>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-                <button
-                  className="bg-[#111827] hover:bg-gray-900 text-white px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 font-medium text-sm tracking-wide"
-                  onClick={handleStartChat}
-                >
-                  <MessageCircle className="w-5 h-5" strokeWidth={2} />
-                  Start Chat
-                </button>
-                <button
-                  className="bg-white hover:bg-gray-50 text-[#111827] border border-gray-200 px-8 py-4 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center justify-center gap-3 font-medium text-sm tracking-wide"
-                  onClick={handleEmailSupport}
-                >
-                  <Mail className="w-5 h-5" strokeWidth={2} />
-                  Email Support
-                </button>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Footer */}
-          <div className="border-t border-gray-200/50 pt-10 pb-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-[#6B7280] opacity-60">
-            <p>© 2026 KAAL Systems. All rights reserved.</p>
-            <div className="flex gap-6">
-              <a className="hover:text-[#111827] transition-colors" href="#">
-                Privacy
-              </a>
-              <a className="hover:text-[#111827] transition-colors" href="#">
-                Terms
-              </a>
-              <a className="hover:text-[#111827] transition-colors" href="#">
-                Status
-              </a>
-            </div>
+        {/* Shortcuts + privacy */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB]">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[#111827] mb-4">
+              <Keyboard className="w-4 h-4" /> Keyboard shortcuts
+            </h2>
+            <ul className="space-y-3">
+              {SHORTCUTS.map((s) => (
+                <li key={s.label} className="flex items-center justify-between gap-4 text-sm">
+                  <span className="text-[#4B5563]">{s.label}</span>
+                  <span className="flex gap-1">
+                    {s.keys.map((k) => (
+                      <kbd
+                        key={k}
+                        className="px-2 py-0.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#111827]"
+                      >
+                        {k}
+                      </kbd>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+          <div className="p-6 rounded-2xl bg-[#111827] text-white">
+            <h2 className="flex items-center gap-2 text-base font-semibold mb-3">
+              <Lock className="w-4 h-4" /> Private by design
+            </h2>
+            <ul className="space-y-2 text-sm text-gray-300 leading-relaxed">
+              <li>• No account, no sign-in, no analytics or trackers.</li>
+              <li>• Your tasks, check-ins and history never leave this computer.</li>
+              <li>• The AI model runs locally; prompts are never sent anywhere.</li>
+              <li>• Delete everything any time from Settings → Your data.</li>
+            </ul>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#6B7280]">Questions</h2>
+            <label className="relative w-full sm:w-72">
+              <span className="sr-only">Search questions</span>
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search questions…"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-sm focus:outline-none focus:border-[#111827]"
+              />
+            </label>
+          </div>
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] divide-y divide-[#F3F4F6]">
+            {faq.length === 0 && <p className="p-5 text-sm text-[#6B7280]">No questions match “{query}”.</p>}
+            {faq.map((f, i) => (
+              <div key={f.q}>
+                <button
+                  onClick={() => setOpen(open === i ? null : i)}
+                  aria-expanded={open === i}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                >
+                  <span className="text-sm font-medium text-[#111827]">{f.q}</span>
+                  <ChevronDown className={`w-4 h-4 text-[#6B7280] transition-transform ${open === i ? "rotate-180" : ""}`} />
+                </button>
+                {open === i && <p className="px-5 pb-4 -mt-1 text-sm text-[#4B5563] leading-relaxed">{f.a}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
+
+      <style>{SCREEN_ANIMATIONS}</style>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { useProfile } from "../context/ProfileContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
 import { NotificationCenter } from "./NotificationCenter";
+import { UserAvatar } from "./UserAvatar";
 
 type ViewMode = "week" | "month" | "day";
 
@@ -243,13 +244,7 @@ export function CalendarScreen() {
 
           <NotificationCenter />
 
-          <div className="w-10 h-10 rounded-full ring-2 ring-white shadow-lg overflow-hidden">
-            <img 
-              src={profile.profileImage} 
-              alt="User" 
-              className="w-full h-full object-cover" 
-            />
-          </div>
+          <UserAvatar />
         </div>
       </header>
 

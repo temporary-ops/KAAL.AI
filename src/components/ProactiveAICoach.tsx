@@ -390,6 +390,7 @@ const STATE_COLORS: Partial<Record<CognitiveState, string>> = {
 // ─── Main ProactiveAICoach Component ────────────────────────────────────────
 export function ProactiveAICoach() {
   const location = useLocation();
+  const [peeked, setPeeked] = useState<Set<string>>(() => new Set());
   const [insights, setInsights] = useState<ProactiveInsight[]>([]);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
@@ -550,9 +551,16 @@ export function ProactiveAICoach() {
     handleDismiss(insight.id);
   };
 
-  // One card at a time, and never on the Agent screen (it covers the chat box)
+  // One card at a time, never on the Agent screen (it covers the chat box),
+  // and each card folds into the insights pill after 15 s so it doesn't sit on content
   const onAgentScreen = location.pathname.startsWith('/agent');
-  const floatingInsights = onAgentScreen ? [] : insights.slice(0, 1);
+  const floatingInsights = onAgentScreen ? [] : insights.filter((i) => !peeked.has(i.id)).slice(0, 1);
+  const shownId = floatingInsights[0]?.id;
+  useEffect(() => {
+    if (!shownId) return;
+    const t = setTimeout(() => setPeeked((prev) => new Set(prev).add(shownId)), 15_000);
+    return () => clearTimeout(t);
+  }, [shownId]);
   const totalCount = insights.length;
 
   return (

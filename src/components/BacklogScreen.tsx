@@ -15,6 +15,8 @@ import { createTask } from "../services/task-service";
 import { toast } from "sonner";
 import { useProfile } from "../context/ProfileContext";
 import { NotificationCenter } from "./NotificationCenter";
+import { useTasks } from "../hooks/useTasks";
+import { UserAvatar } from "./UserAvatar";
 
 export function BacklogScreen() {
   const [backlogItems, setBacklogItems] = useState<BacklogItem[]>([]);
@@ -212,13 +214,7 @@ export function BacklogScreen() {
 
           <NotificationCenter />
 
-          <div className="w-10 h-10 rounded-full ring-2 ring-white shadow-lg overflow-hidden">
-            <img 
-              alt={profile.fullName} 
-              className="w-full h-full object-cover" 
-              src={profile.profileImage}
-            />
-          </div>
+          <UserAvatar />
         </div>
       </header>
 
@@ -473,150 +469,8 @@ export function BacklogScreen() {
               })}
             </div>
 
-            {/* Active Timeline Sidebar */}
-            <div 
-              className="w-80 shrink-0 hidden lg:block opacity-0"
-              style={{ animation: "fadeInUp 0.8s ease-out 0.4s forwards" }}
-            >
-              <div 
-                className="rounded-3xl h-full p-6 border flex flex-col relative overflow-hidden"
-                style={{
-                  background: "rgba(255, 255, 255, 0.55)",
-                  backdropFilter: "blur(24px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                  borderColor: "rgba(255, 255, 255, 0.6)"
-                }}
-              >
-                {/* Top Gradient Overlay */}
-                <div 
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background: "linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent)"
-                  }}
-                />
-
-                <div className="flex items-center justify-between mb-8 z-10">
-                  <h3 
-                    className="text-xl italic font-medium"
-                    style={{ 
-                      fontFamily: "'Playfair Display', serif",
-                      color: "#111827"
-                    }}
-                  >
-                    Active Timeline
-                  </h3>
-                  <span 
-                    className="text-xs font-bold px-2 py-1 rounded"
-                    style={{
-                      color: "#6B7280",
-                      backgroundColor: "rgba(255, 255, 255, 0.5)"
-                    }}
-                  >
-                    TODAY
-                  </span>
-                </div>
-
-                <div className="flex-1 relative z-10 space-y-6">
-                  {/* Completed Item */}
-                  <div className="flex gap-4 opacity-50">
-                    <div className="flex flex-col items-center">
-                      <span 
-                        className="text-xs font-bold"
-                        style={{ color: "#6B7280" }}
-                      >
-                        09:00
-                      </span>
-                      <div className="w-px h-full bg-gray-300 my-1"></div>
-                    </div>
-                    <div 
-                      className="rounded-xl p-3 border w-full"
-                      style={{
-                        backgroundColor: "rgba(249, 250, 251, 0.5)",
-                        borderColor: "rgba(229, 231, 235, 0.5)"
-                      }}
-                    >
-                      <span 
-                        className="text-xs font-bold block line-through"
-                        style={{ color: "#111827" }}
-                      >
-                        Team Standup
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Active Item */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <span 
-                        className="text-xs font-bold"
-                        style={{ color: "#111827" }}
-                      >
-                        10:30
-                      </span>
-                      <div className="w-px h-full my-1 relative" style={{ backgroundColor: "rgba(17, 24, 39, 0.2)" }}>
-                        <div 
-                          className="absolute top-0 w-full h-1/2"
-                          style={{ backgroundColor: "#111827" }}
-                        ></div>
-                      </div>
-                    </div>
-                    <div 
-                      className="bg-white rounded-xl p-4 border shadow-md w-full"
-                      style={{
-                        borderColor: "white",
-                        boxShadow: "0 0 0 2px rgba(17, 24, 39, 0.05)"
-                      }}
-                    >
-                      <div className="flex justify-between items-start mb-1">
-                        <span 
-                          className="text-xs font-bold"
-                          style={{ color: "#111827" }}
-                        >
-                          Project Phoenix
-                        </span>
-                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                      </div>
-                      <p className="text-[10px]" style={{ color: "#6B7280" }}>
-                        In progress...
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Drop Zone */}
-                  <div 
-                    className="mt-4 border-2 border-dashed rounded-2xl h-32 flex flex-col items-center justify-center text-center p-4 transition-colors"
-                    style={{
-                      borderColor: "#D1D5DB",
-                      backgroundColor: "rgba(255, 255, 255, 0.1)"
-                    }}
-                  >
-                    <MoveDown className="w-6 h-6 mb-2" style={{ color: "#9CA3AF" }} />
-                    <span 
-                      className="text-xs font-bold uppercase tracking-widest"
-                      style={{ color: "#9CA3AF" }}
-                    >
-                      Drag here to schedule
-                    </span>
-                  </div>
-
-                  {/* Future Slot */}
-                  <div 
-                    className="mt-2 border-2 border-dashed rounded-2xl h-20 flex flex-col items-center justify-center text-center p-4"
-                    style={{
-                      borderColor: "rgba(209, 213, 219, 0.6)",
-                      backgroundColor: "rgba(255, 255, 255, 0.05)"
-                    }}
-                  >
-                    <span 
-                      className="text-[10px] font-bold uppercase tracking-widest"
-                      style={{ color: "#D1D5DB" }}
-                    >
-                      13:00 Slot
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* Today: real tasks due today or in progress */}
+            <TodayPanel />
           </div>
         </div>
       </div>
@@ -669,6 +523,60 @@ export function BacklogScreen() {
           100% { transform: scale(1); opacity: 1; }
         }
       `}</style>
+    </div>
+  );
+}
+
+function TodayPanel() {
+  const { tasks } = useTasks();
+  const now = new Date();
+  const isToday = (d?: string) => !!d && new Date(d).toDateString() === now.toDateString();
+  const today = tasks
+    .filter((t) => t.status !== "archived" && (t.status === "in-progress" || isToday(t.dueDate) || isToday(t.completedAt)))
+    .sort((a, b) => Number(a.status === "completed") - Number(b.status === "completed"));
+
+  return (
+    <div className="w-80 shrink-0 hidden lg:block">
+      <div
+        className="rounded-3xl p-6 border flex flex-col"
+        style={{ background: "rgba(255, 255, 255, 0.55)", borderColor: "rgba(255, 255, 255, 0.6)" }}
+      >
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="text-xl italic font-medium" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>
+            Today
+          </h3>
+          <span className="text-xs font-bold px-2 py-1 rounded" style={{ color: "#6B7280", backgroundColor: "rgba(255,255,255,0.5)" }}>
+            {today.filter((t) => t.status === "completed").length}/{today.length} DONE
+          </span>
+        </div>
+        {today.length === 0 ? (
+          <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>
+            Nothing is due today. Pull something from your backlog when you have room for it.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {today.map((t) => (
+              <li
+                key={t.id}
+                className="px-3 py-2.5 rounded-xl border bg-white/70 text-sm flex items-start gap-2.5"
+                style={{ borderColor: "rgba(0,0,0,0.06)" }}
+              >
+                <span
+                  className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0"
+                  style={{ background: t.status === "completed" ? "#10B981" : t.status === "in-progress" ? "#6366F1" : "#D1D5DB" }}
+                />
+                <span className="flex-1 min-w-0">
+                  <span className={`block truncate ${t.status === "completed" ? "line-through text-gray-400" : "text-gray-800"}`}>{t.title}</span>
+                  <span className="block text-xs text-gray-500">
+                    {t.status === "in-progress" ? "In progress" : t.status === "completed" ? "Done" : "Due today"}
+                    {t.estimatedMinutes ? ` · ${t.estimatedMinutes} min` : ""}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

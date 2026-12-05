@@ -56,11 +56,11 @@ export function DailyCheckoutScreen() {
       // Calculate deep work sessions count
       const deepWorkCount = sessions?.length || 0;
 
-      // Calculate total focus hours (actual_duration is in minutes)
-      const totalMinutes = sessions?.reduce((sum, session) => {
-        return sum + (session.actual_duration || session.planned_duration || 0);
-      }, 0) || 0;
-      const focusHours = Math.round(totalMinutes / 60);
+      // Durations are stored in milliseconds
+      const totalMinutes = Math.round((sessions ?? []).reduce((sum, session) => {
+        return sum + (session.actual_duration || session.planned_duration || 0) / 60000;
+      }, 0));
+      const focusHours = Math.round((totalMinutes / 60) * 10) / 10;
 
       // Update or create today's streak data if there's activity
       if (deepWorkCount > 0 || focusHours > 0) {
