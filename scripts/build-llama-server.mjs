@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Build llama.cpp's `llama-server` as a single static binary and place it
- * where Tauri expects its sidecar: src-tauri/binaries/llama-server-<target>.
+ * where Tauri expects its sidecar: src-tauri/binaries/kaal-llama-server-<target>.
  *
  *   node scripts/build-llama-server.mjs            # CPU build (Metal on macOS)
  *   KAAL_LLAMA_GPU=vulkan node scripts/...         # + Vulkan (Windows/Linux GPUs)
@@ -74,7 +74,8 @@ if (!built) throw new Error(`llama-server was not produced (looked in ${candidat
 
 const outDir = join(root, 'src-tauri', 'binaries');
 mkdirSync(outDir, { recursive: true });
-const out = join(outDir, `llama-server-${target}${isWin ? '.exe' : ''}`);
+// Prefixed so the Linux package doesn't clash with a distro llama.cpp in /usr/bin
+const out = join(outDir, `kaal-llama-server-${target}${isWin ? '.exe' : ''}`);
 copyFileSync(built, out);
 if (!isWin) chmodSync(out, 0o755);
 console.log(`\n✔ llama-server (${TAG}${GPU ? `, ${GPU}` : ''}) → ${out}`);

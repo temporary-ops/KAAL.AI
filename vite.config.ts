@@ -17,7 +17,10 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    strictPort: true, // the desktop app's devUrl expects exactly this port
   },
+  // Tauri: keep Rust errors visible and don't watch the Rust sources
+  clearScreen: false,
   test: {
     globals: true,
     environment: 'jsdom',

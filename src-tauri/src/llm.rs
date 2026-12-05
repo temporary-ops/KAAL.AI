@@ -296,7 +296,7 @@ pub async fn start_llm_server(
 
     let (mut rx, child) = app
         .shell()
-        .sidecar("llama-server")
+        .sidecar("kaal-llama-server")
         .map_err(|e| format!("Bundled AI engine missing: {e}"))?
         .args([
             "--model",
