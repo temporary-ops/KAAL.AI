@@ -331,7 +331,7 @@ export function Callout({ tone = "neutral", icon, children, className }: { tone?
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-md border border-border bg-surface-2 text-[11px] font-medium text-fg-muted font-sans">
+    <kbd className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-md border border-border bg-surface-2 text-xs font-medium text-fg-muted font-sans">
       {children}
     </kbd>
   );

@@ -381,7 +381,7 @@ export function FocusSessionScreen() {
 
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-16">
         {phase === "done" && summary ? (
-          <section className="w-full max-w-md text-center animate-fade-in" aria-labelledby="focus-summary-title">
+          <section key="summary" className="w-full max-w-md text-center animate-fade-in" aria-labelledby="focus-summary-title">
             <h1 id="focus-summary-title" className="text-2xl font-semibold tracking-tight">
               {summary.completed ? "Session complete" : "Session ended"}
             </h1>
@@ -420,7 +420,7 @@ export function FocusSessionScreen() {
             </div>
           </section>
         ) : (
-          <section className="w-full max-w-xl flex flex-col items-center text-center" aria-label="Focus timer">
+          <section key="timer" className="w-full max-w-xl flex flex-col items-center text-center" aria-label="Focus timer">
             {phase === "idle" ? (
               <input
                 value={title}

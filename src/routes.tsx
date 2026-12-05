@@ -26,7 +26,7 @@ const HelpScreen = lazy(() => import("./components/HelpScreen").then(m => ({ def
 function PageLoader() {
   return (
     <div className="h-full min-h-[50vh] w-full flex items-center justify-center" role="status" aria-label="Loading">
-      <div className="w-10 h-10 rounded-full border-4 border-[#E5E7EB] border-t-[#111827] animate-spin" />
+      <div className="w-10 h-10 rounded-full border-4 border-border border-t-fg animate-spin" />
     </div>
   );
 }
