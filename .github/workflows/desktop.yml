@@ -15,9 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14        # Apple Silicon (Metal)
+          # macos-13/14 runner images are retired; Intel macOS runners are
+          # supported until the macOS 15 image retires (fall 2027)
+          - os: macos-26        # Apple Silicon (Metal)
             target: aarch64-apple-darwin
-          - os: macos-13        # Intel Mac
+          - os: macos-26-intel  # Intel Mac
             target: x86_64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
