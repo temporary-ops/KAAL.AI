@@ -23,7 +23,41 @@ const STARTUP_TIMEOUT: Duration = Duration::from_secs(180);
 struct RunningServer {
     child: CommandChild,
     port: u16,
+    api_key: String,
     model_file: String,
+    engine: Engine,
+    accelerator: Option<String>,
+}
+
+/// Which bundled llama-server build is running.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Engine {
+    Cpu,
+    Vulkan,
+}
+
+impl Engine {
+    fn sidecar(self) -> &'static str {
+        match self {
+            Engine::Cpu => "kaal-llama-server",
+            Engine::Vulkan => "kaal-llama-server-vulkan",
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Engine::Cpu => "cpu",
+            Engine::Vulkan => "vulkan",
+        }
+    }
+}
+
+/// Result of probing the Vulkan engine once per session.
+#[derive(Clone)]
+enum GpuProbe {
+    /// GPU name, e.g. "NVIDIA GeForce RTX 3060"
+    Gpu(String),
+    /// Why the GPU engine can't be used
+    Unavailable(String),
 }
 
 #[derive(Default)]
@@ -31,6 +65,9 @@ pub struct LlmState {
     server: Mutex<Option<RunningServer>>,
     cancel_download: AtomicBool,
     downloading: AtomicBool,
+    gpu_probe: Mutex<Option<GpuProbe>>,
+    /// Serialises engine starts so concurrent calls can't spawn two engines
+    start_lock: tokio::sync::Mutex<()>,
 }
 
 #[derive(Serialize)]
@@ -51,7 +88,18 @@ pub struct ModelFileStatus {
 pub struct ServerStatus {
     running: bool,
     port: Option<u16>,
+    /// Per-launch key the engine requires, so other local programs and web
+    /// pages can't use it
+    api_key: Option<String>,
     model_file: Option<String>,
+    /// "vulkan" or "cpu" (macOS: "cpu" build that uses Metal)
+    engine: Option<String>,
+    /// GPU in use, if any
+    accelerator: Option<String>,
+    /// Whether this build ships the Vulkan GPU engine
+    gpu_engine_available: bool,
+    /// Why the GPU isn't being used (when GPU acceleration is on)
+    gpu_error: Option<String>,
 }
 
 #[derive(Serialize, Clone)]
@@ -266,6 +314,13 @@ fn remove_with_retry(p: &std::path::Path) -> CmdResult<()> {
     Err(format!("Can't delete {}: {}", p.display(), last.map(|e| e.to_string()).unwrap_or_default()))
 }
 
+/// 128-bit random key, hex encoded.
+fn random_key() -> CmdResult<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).map_err(|e| format!("No secure random source: {e}"))?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
 fn free_port() -> CmdResult<u16> {
     std::net::TcpListener::bind(("127.0.0.1", 0))
         .and_then(|l| l.local_addr())
@@ -285,18 +340,107 @@ fn clear_pid_file(app: &AppHandle) {
     }
 }
 
+/// Path of a bundled sidecar (Tauri places them next to the main executable).
+fn sidecar_path(name: &str) -> Option<PathBuf> {
+    let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let p = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
+    p.exists().then_some(p)
+}
+
+fn gpu_engine_available() -> bool {
+    sidecar_path(Engine::Vulkan.sidecar()).is_some()
+}
+
+/// Parse `llama-server --list-devices` output: "  Vulkan0: NAME (8192 MiB, 7000 MiB free)".
+fn parse_devices(output: &str) -> Vec<String> {
+    output
+        .lines()
+        .filter_map(|l| {
+            let l = l.trim();
+            let (id, rest) = l.split_once(':')?;
+            if !id.starts_with("Vulkan") {
+                return None;
+            }
+            let name = rest.trim();
+            let name = name.rsplit_once(" (").map(|(n, _)| n).unwrap_or(name).trim();
+            (!name.is_empty()).then(|| name.to_string())
+        })
+        .collect()
+}
+
+/// Ask the Vulkan engine which GPUs it can use. Cached for the session.
+async fn probe_gpu(app: &AppHandle, state: &State<'_, LlmState>) -> GpuProbe {
+    if let Some(p) = state.gpu_probe.lock().unwrap().clone() {
+        return p;
+    }
+    let probe = match app.shell().sidecar(Engine::Vulkan.sidecar()) {
+        Err(e) => GpuProbe::Unavailable(format!("GPU engine missing: {e}")),
+        Ok(cmd) => match tokio::time::timeout(Duration::from_secs(20), cmd.args(["--list-devices"]).output()).await {
+            Err(_) => GpuProbe::Unavailable("The GPU driver didn't respond.".into()),
+            Ok(Err(e)) => GpuProbe::Unavailable(format!("The GPU engine couldn't start: {e}")),
+            Ok(Ok(out)) => {
+                let text = format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+                let devices = parse_devices(&text);
+                if !out.status.success() {
+                    // Typically a missing Vulkan driver (vulkan-1.dll / libvulkan.so.1)
+                    GpuProbe::Unavailable("Vulkan isn't available on this computer. Updating your graphics driver may enable it.".into())
+                } else if let Some(first) = devices.into_iter().next() {
+                    GpuProbe::Gpu(first)
+                } else {
+                    GpuProbe::Unavailable("No Vulkan-capable graphics card was found.".into())
+                }
+            }
+        },
+    };
+    *state.gpu_probe.lock().unwrap() = Some(probe.clone());
+    probe
+}
+
+fn status_of(s: &RunningServer, gpu_error: Option<String>) -> ServerStatus {
+    ServerStatus {
+        running: true,
+        port: Some(s.port),
+        api_key: Some(s.api_key.clone()),
+        model_file: Some(s.model_file.clone()),
+        engine: Some(s.engine.label().into()),
+        accelerator: s.accelerator.clone(),
+        gpu_engine_available: gpu_engine_available(),
+        gpu_error,
+    }
+}
+
 /// Start llama-server with the given model (or reuse it if already running).
+/// With GPU acceleration on, the Vulkan engine is tried first; if it can't
+/// start, KAAL falls back to the CPU engine and reports why.
 #[tauri::command]
 pub async fn start_llm_server(
     app: AppHandle,
     state: State<'_, LlmState>,
     file: String,
+    use_gpu: Option<bool>,
 ) -> CmdResult<ServerStatus> {
+    let use_gpu = use_gpu.unwrap_or(true);
+    let _starting = state.start_lock.lock().await;
+
+    // Decide which engine we want before touching the running one
+    let mut gpu_error: Option<String> = None;
+    let mut want = Engine::Cpu;
+    let mut accelerator: Option<String> = None;
+    if use_gpu && gpu_engine_available() {
+        match probe_gpu(&app, &state).await {
+            GpuProbe::Gpu(name) => {
+                want = Engine::Vulkan;
+                accelerator = Some(name);
+            }
+            GpuProbe::Unavailable(why) => gpu_error = Some(why),
+        }
+    }
+
     {
         let guard = state.server.lock().unwrap();
         if let Some(s) = guard.as_ref() {
-            if s.model_file == file {
-                return Ok(ServerStatus { running: true, port: Some(s.port), model_file: Some(file) });
+            if s.model_file == file && s.engine == want {
+                return Ok(status_of(s, gpu_error));
             }
         }
     }
@@ -306,29 +450,77 @@ pub async fn start_llm_server(
     if !path.exists() {
         return Err(format!("{file} is not downloaded yet"));
     }
-    let port = free_port()?;
-    let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).clamp(2, 8);
 
+    // macOS: the standard engine includes Metal
+    if cfg!(target_os = "macos") && use_gpu {
+        accelerator = Some("Apple GPU (Metal)".into());
+    }
+
+    if want == Engine::Vulkan {
+        match spawn_engine(&app, &state, &file, &path, Engine::Vulkan, accelerator.clone(), true).await {
+            Ok(()) => {
+                let guard = state.server.lock().unwrap();
+                return Ok(status_of(guard.as_ref().expect("engine just started"), None));
+            }
+            Err(e) => {
+                // Remember for this session so we don't retry a failing GPU every time
+                let why = format!("The GPU engine failed to load the model, so KAAL is using the CPU. ({e})");
+                *state.gpu_probe.lock().unwrap() = Some(GpuProbe::Unavailable(why.clone()));
+                gpu_error = Some(why);
+            }
+        }
+    }
+
+    let cpu_accel = if cfg!(target_os = "macos") { accelerator } else { None };
+    spawn_engine(&app, &state, &file, &path, Engine::Cpu, cpu_accel, use_gpu).await?;
+    let guard = state.server.lock().unwrap();
+    Ok(status_of(guard.as_ref().expect("engine just started"), gpu_error))
+}
+
+/// Spawn one engine and wait until the model is loaded.
+async fn spawn_engine(
+    app: &AppHandle,
+    state: &State<'_, LlmState>,
+    file: &str,
+    path: &std::path::Path,
+    engine: Engine,
+    accelerator: Option<String>,
+    use_gpu: bool,
+) -> CmdResult<()> {
+    let port = free_port()?;
+    let api_key = random_key()?;
+    let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).clamp(2, 8);
+    let mut args: Vec<String> = [
+        "--model",
+        &path.display().to_string(),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        &port.to_string(),
+        "--ctx-size",
+        CONTEXT_SIZE,
+        "--threads",
+        &threads.to_string(),
+        "--jinja",
+        "--no-webui",
+        "--api-key",
+        &api_key,
+    ]
+    .iter()
+    .map(|a| a.to_string())
+    .collect();
+    if !use_gpu {
+        // GPU acceleration off (matters on macOS, where this engine has Metal)
+        args.extend(["--n-gpu-layers".into(), "0".into()]);
+    }
+
+    // GPU layers are left at llama.cpp's default ("auto" with --fit), which
+    // offloads as much of the model as fits in VRAM and keeps the rest on CPU.
     let (mut rx, child) = app
         .shell()
-        .sidecar("kaal-llama-server")
+        .sidecar(engine.sidecar())
         .map_err(|e| format!("Bundled AI engine missing: {e}"))?
-        .args([
-            "--model",
-            &path.display().to_string(),
-            "--host",
-            "127.0.0.1",
-            "--port",
-            &port.to_string(),
-            "--ctx-size",
-            CONTEXT_SIZE,
-            "--threads",
-            &threads.to_string(),
-            "--n-gpu-layers",
-            "99",
-            "--jinja",
-            "--no-webui",
-        ])
+        .args(args)
         .spawn()
         .map_err(|e| format!("Couldn't start the AI engine: {e}"))?;
 
@@ -355,12 +547,19 @@ pub async fn start_llm_server(
         }
     });
 
-    if let Some(p) = pid_file(&app) {
+    if let Some(p) = pid_file(app) {
         let _ = std::fs::write(p, child.pid().to_string());
     }
     #[cfg(windows)]
     crate::win_job::adopt(child.pid());
-    *state.server.lock().unwrap() = Some(RunningServer { child, port, model_file: file.clone() });
+    *state.server.lock().unwrap() = Some(RunningServer {
+        child,
+        port,
+        api_key: api_key.clone(),
+        model_file: file.to_string(),
+        engine,
+        accelerator,
+    });
 
     // Wait for the model to load
     let client = reqwest::Client::new();
@@ -373,12 +572,12 @@ pub async fn start_llm_server(
             .await
         {
             if r.status().is_success() {
-                return Ok(ServerStatus { running: true, port: Some(port), model_file: Some(file) });
+                return Ok(());
             }
         }
         let exited = log.lock().unwrap().iter().any(|l| l.starts_with("llama-server exited"));
         if exited || started.elapsed() > STARTUP_TIMEOUT {
-            stop_server(&state);
+            stop_server(state);
             let tail = log.lock().unwrap().iter().rev().take(4).cloned().collect::<Vec<_>>();
             let detail = tail.into_iter().rev().collect::<Vec<_>>().join(" | ");
             return Err(if exited {
@@ -399,10 +598,30 @@ pub fn stop_llm_server(app: AppHandle, state: State<'_, LlmState>) {
 
 #[tauri::command]
 pub fn llm_server_status(state: State<'_, LlmState>) -> ServerStatus {
+    let gpu_error = match state.gpu_probe.lock().unwrap().clone() {
+        Some(GpuProbe::Unavailable(why)) => Some(why),
+        _ => None,
+    };
     match state.server.lock().unwrap().as_ref() {
-        Some(s) => ServerStatus { running: true, port: Some(s.port), model_file: Some(s.model_file.clone()) },
-        None => ServerStatus { running: false, port: None, model_file: None },
+        Some(s) => status_of(s, if s.engine == Engine::Vulkan { None } else { gpu_error }),
+        None => ServerStatus {
+            running: false,
+            port: None,
+            api_key: None,
+            model_file: None,
+            engine: None,
+            accelerator: None,
+            gpu_engine_available: gpu_engine_available(),
+            gpu_error,
+        },
     }
+}
+
+/// Forget a GPU failure so the next start tries the GPU engine again
+/// (e.g. after a driver update).
+#[tauri::command]
+pub fn reset_gpu_probe(state: State<'_, LlmState>) {
+    *state.gpu_probe.lock().unwrap() = None;
 }
 
 /// Called on app exit so llama-server never outlives KAAL.
@@ -431,4 +650,20 @@ pub async fn export_backup(app: AppHandle, contents: String, suggested_name: Str
     let path = path.into_path().map_err(|e| e.to_string())?;
     std::fs::write(&path, contents).map_err(|e| format!("Couldn't save the backup: {e}"))?;
     Ok(Some(path.display().to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_devices;
+
+    #[test]
+    fn parses_vulkan_device_list() {
+        let out = "Available devices:\n  Vulkan0: NVIDIA GeForce RTX 3060 (12288 MiB, 11234 MiB free)\n  Vulkan1: Intel(R) UHD Graphics 770 (8000 MiB, 7000 MiB free)\n";
+        assert_eq!(parse_devices(out), vec!["NVIDIA GeForce RTX 3060", "Intel(R) UHD Graphics 770"]);
+    }
+
+    #[test]
+    fn no_devices() {
+        assert!(parse_devices("Available devices:\nggml_vulkan: No devices found.\n").is_empty());
+    }
 }

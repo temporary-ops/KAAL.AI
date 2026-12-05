@@ -31,7 +31,17 @@ export interface ModelFileStatus {
 export interface ServerStatus {
   running: boolean;
   port: number | null;
+  /** Per-launch key the engine requires */
+  api_key: string | null;
   model_file: string | null;
+  /** "vulkan" | "cpu" */
+  engine: string | null;
+  /** GPU in use, e.g. "NVIDIA GeForce RTX 3060" */
+  accelerator: string | null;
+  /** This build ships the Vulkan GPU engine (Windows/Linux) */
+  gpu_engine_available: boolean;
+  /** Why the GPU isn't being used */
+  gpu_error: string | null;
 }
 
 export interface DownloadProgress {
@@ -74,9 +84,14 @@ export async function deleteModel(file: string): Promise<void> {
   if (isDesktop()) await invoke('delete_model', { file });
 }
 
-export async function startServer(file: string): Promise<ServerStatus> {
+export async function startServer(file: string, useGpu = true): Promise<ServerStatus> {
   if (!isDesktop()) throw new Error('The bundled AI engine is only available in the desktop app.');
-  return invoke<ServerStatus>('start_llm_server', { file });
+  return invoke<ServerStatus>('start_llm_server', { file, useGpu });
+}
+
+/** Forget a GPU failure so the next start tries the GPU again. */
+export async function resetGpuProbe(): Promise<void> {
+  if (isDesktop()) await invoke('reset_gpu_probe');
 }
 
 export async function stopServer(): Promise<void> {

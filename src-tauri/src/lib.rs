@@ -46,6 +46,7 @@ pub fn run() {
             llm::start_llm_server,
             llm::stop_llm_server,
             llm::llm_server_status,
+            llm::reset_gpu_probe,
             llm::export_backup,
         ])
         .setup(|app| {

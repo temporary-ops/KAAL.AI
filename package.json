@@ -12,7 +12,10 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "llama:build": "node scripts/build-llama-server.mjs"
+    "llama:build": "node scripts/build-llama-server.mjs",
+    "llama:build:vulkan": "node scripts/build-llama-server.mjs --vulkan",
+    "desktop:dev:vulkan": "tauri dev --config src-tauri/tauri.vulkan.conf.json",
+    "desktop:build:vulkan": "tauri build --config src-tauri/tauri.vulkan.conf.json"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

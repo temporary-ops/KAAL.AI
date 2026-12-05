@@ -58,9 +58,13 @@ everything.
   roaming profile).
 - **Engine lifetime:** the bundled engine is placed in a job object, so Windows
   stops it whenever KAAL exits, even from Task Manager.
-- **GPU:** builds are CPU-only by default (AVX2). For NVIDIA/AMD/Intel GPUs,
-  build the engine with `KAAL_LLAMA_GPU=vulkan` (needs the Vulkan SDK), or use
-  Ollama with GPU support. KAAL detects it automatically.
+- **GPU (Vulkan):** release builds ship two engines: a Vulkan one for NVIDIA,
+  AMD and Intel graphics, and a CPU one. With *Settings → Local AI → Use GPU
+  acceleration* on (the default), KAAL checks for a Vulkan GPU, loads as much
+  of the model into video memory as fits, and shows the GPU in use. If Vulkan
+  is missing or the GPU fails to load the model, it switches to the CPU engine
+  automatically and says why ("Try the GPU again" after a driver update).
+  Vulkan comes with every current graphics driver; nothing extra to install.
 - **Start at login:** Settings → Notifications → *Start KAAL when I log in*.
 
 ## Development
@@ -73,13 +77,23 @@ Visual Studio Build Tools with "Desktop development with C++"). On Linux, also:
 npm install
 ```
 
-Build the bundled AI engine for your platform (once; add
-`KAAL_LLAMA_GPU=vulkan` or `=cuda` for GPU support on Windows/Linux. Macs use
-Metal automatically):
+Build the bundled AI engine for your platform (once; Macs get Metal GPU
+support automatically):
 
 ```bash
 npm run llama:build
 ```
+
+On Windows and Linux, also build the Vulkan GPU engine (needs the
+[Vulkan SDK](https://vulkan.lunarg.com/sdk/home); on Ubuntu:
+`sudo apt install glslc libvulkan-dev spirv-headers`):
+
+```bash
+npm run llama:build:vulkan
+```
+
+and use `npm run desktop:dev:vulkan` / `npm run desktop:build:vulkan` to
+include it. Without it, KAAL runs on the CPU.
 
 Run the desktop app with hot reload:
 
@@ -99,7 +113,8 @@ Checks:
 npm run typecheck && npm test
 ```
 
-Build installers for your OS (`.dmg`, `.msi`/`.exe`, `.deb`/`.AppImage`):
+Build installers for your OS (`.dmg`, `.msi`/`.exe`, `.deb`/`.AppImage`;
+use `desktop:build:vulkan` on Windows/Linux to include GPU support):
 
 ```bash
 npm run desktop:build

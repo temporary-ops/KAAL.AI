@@ -20,6 +20,8 @@ export interface AISettings {
   modelId: string;
   customUrl: string;
   customModel: string;
+  /** Use the GPU (Vulkan on Windows/Linux, Metal on macOS) for the bundled engine */
+  gpu: boolean;
 }
 
 export type AIState = 'checking' | 'ready' | 'needs-setup' | 'starting' | 'downloading' | 'error' | 'disabled';
@@ -30,6 +32,10 @@ export interface AIStatus {
   model?: string;
   detail?: string;
   progress?: { downloaded: number; total: number | null };
+  /** Bundled engine only: GPU in use, e.g. "NVIDIA GeForce RTX 3060" */
+  accelerator?: string;
+  /** Bundled engine only: why the GPU isn't used */
+  gpuError?: string;
 }
 
 export interface ChatMessage {
@@ -55,6 +61,7 @@ const DEFAULT_SETTINGS: AISettings = {
   modelId: 'qwen3.5-4b',
   customUrl: '',
   customModel: '',
+  gpu: true,
 };
 
 // ── Settings ─────────────────────────────────────────────────────────────────
@@ -153,6 +160,10 @@ interface Resolved {
   baseUrl: string;
   model: string;
   label: string;
+  /** Bundled engine: required Authorization key */
+  apiKey?: string;
+  accelerator?: string;
+  gpuError?: string;
 }
 
 let resolved: Resolved | null = null;
@@ -194,19 +205,34 @@ async function resolveProvider(): Promise<Resolved | null> {
 
   // 1. Bundled engine
   if ((want === 'auto' || want === 'bundled') && report.bundled.available && report.bundled.installed) {
-    let port: number | null = null;
+    // start_llm_server reuses a running engine when the model and GPU choice
+    // are unchanged, and switches engine when the GPU setting changed
     if (!report.bundled.running) {
-      setStatus({ state: 'starting', provider: 'bundled', model: model.name, detail: 'Loading the model into memory…' });
-      try {
-        port = (await desktop.startServer(model.gguf.file)).port;
-      } catch (e: any) {
-        setStatus({ state: 'error', provider: 'bundled', model: model.name, detail: String(e?.message ?? e) });
-        return null;
-      }
-    } else {
-      port = (await desktop.serverStatus())?.port ?? null;
+      setStatus({
+        state: 'starting',
+        provider: 'bundled',
+        model: model.name,
+        detail: settings.gpu ? 'Loading the model (checking for a GPU)…' : 'Loading the model into memory…',
+      });
     }
-    if (port) return { provider: 'bundled', baseUrl: `http://127.0.0.1:${port}`, model: model.gguf.file, label: model.name };
+    let st: desktop.ServerStatus;
+    try {
+      st = await desktop.startServer(model.gguf.file, settings.gpu);
+    } catch (e: any) {
+      setStatus({ state: 'error', provider: 'bundled', model: model.name, detail: String(e?.message ?? e) });
+      return null;
+    }
+    if (st.port) {
+      return {
+        provider: 'bundled',
+        baseUrl: `http://127.0.0.1:${st.port}`,
+        model: model.gguf.file,
+        label: model.name,
+        apiKey: st.api_key ?? undefined,
+        accelerator: st.accelerator ?? undefined,
+        gpuError: settings.gpu ? st.gpu_error ?? undefined : undefined,
+      };
+    }
   }
 
   // 2. Ollama
@@ -243,7 +269,15 @@ export async function refresh(): Promise<Resolved | null> {
   resolving = resolveProvider()
     .then((r) => {
       resolved = r;
-      if (r) setStatus({ state: 'ready', provider: r.provider, model: r.label });
+      if (r) {
+        setStatus({
+          state: 'ready',
+          provider: r.provider,
+          model: r.label,
+          accelerator: r.accelerator,
+          gpuError: r.gpuError,
+        });
+      }
       return r;
     })
     .finally(() => {
@@ -263,6 +297,12 @@ export function isReady(): boolean {
 }
 
 // ── Inference ────────────────────────────────────────────────────────────────
+
+function authHeaders(r: Resolved): Record<string, string> {
+  return r.apiKey
+    ? { 'Content-Type': 'application/json', Authorization: `Bearer ${r.apiKey}` }
+    : { 'Content-Type': 'application/json' };
+}
 
 function stripThinking(text: string): string {
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();
@@ -298,7 +338,7 @@ export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Pro
 
     res = await desktop.localFetch(`${r.baseUrl}/v1/chat/completions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(r),
       signal: ctrl.signal,
       body: JSON.stringify({
         model: r.model,
@@ -371,7 +411,7 @@ export async function chatStream(
   try {
     const res = await desktop.localFetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(r),
       signal: ctrl.signal,
       body: JSON.stringify(body),
     });
@@ -488,6 +528,19 @@ export async function pullWithOllama(): Promise<void> {
   }
   resolved = null;
   await refresh();
+}
+
+/** Try the GPU again after it failed (e.g. after a driver update). */
+export async function retryGpu(): Promise<void> {
+  await desktop.resetGpuProbe();
+  await desktop.stopServer();
+  resolved = null;
+  await refresh();
+}
+
+/** Whether this desktop build ships the Vulkan GPU engine. */
+export async function gpuEngineAvailable(): Promise<boolean> {
+  return (await desktop.serverStatus().catch(() => null))?.gpu_engine_available ?? false;
 }
 
 export async function cancelInstall(): Promise<void> {

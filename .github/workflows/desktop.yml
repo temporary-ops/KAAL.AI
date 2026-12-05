@@ -21,11 +21,16 @@ jobs:
             target: x86_64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            vulkan: true
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
+            vulkan: true
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
+    env:
+      # Same SDK version llama.cpp uses for its own Windows Vulkan releases
+      VULKAN_VERSION: 1.4.357.0
     steps:
       - uses: actions/checkout@v4
 
@@ -48,6 +53,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
 
+      - name: Vulkan SDK (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          wget -qO - https://packages.lunarg.com/lunarg-signing-key-pub.asc | sudo apt-key add -
+          sudo wget -qO /etc/apt/sources.list.d/lunarg-vulkan-jammy.list https://packages.lunarg.com/vulkan/lunarg-vulkan-jammy.list
+          sudo apt-get update -y
+          sudo apt-get install -y vulkan-sdk
+
+      - name: Vulkan SDK (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          curl.exe -o $env:RUNNER_TEMP/VulkanSDK-Installer.exe -L "https://sdk.lunarg.com/sdk/download/${env:VULKAN_VERSION}/windows/vulkansdk-windows-X64-${env:VULKAN_VERSION}.exe"
+          & "$env:RUNNER_TEMP\VulkanSDK-Installer.exe" --accept-licenses --default-answer --confirm-command install
+          Add-Content $env:GITHUB_ENV "VULKAN_SDK=C:\VulkanSDK\${env:VULKAN_VERSION}"
+          Add-Content $env:GITHUB_PATH "C:\VulkanSDK\${env:VULKAN_VERSION}\bin"
+
       - name: Cache llama.cpp build
         uses: actions/cache@v4
         with:
@@ -58,8 +80,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-      - name: Build llama-server sidecar
+      - name: Build AI engine (CPU; Metal on macOS)
         run: node scripts/build-llama-server.mjs
+        env:
+          TAURI_TARGET_TRIPLE: ${{ matrix.target }}
+
+      - name: Build AI engine (Vulkan GPU)
+        if: matrix.vulkan
+        run: node scripts/build-llama-server.mjs --vulkan
         env:
           TAURI_TARGET_TRIPLE: ${{ matrix.target }}
 
@@ -67,7 +95,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          args: --target ${{ matrix.target }}
+          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: KAAL ${{ github.ref_name }}
           releaseDraft: true

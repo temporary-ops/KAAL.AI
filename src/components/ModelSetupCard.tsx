@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { Check, Cpu, Download, Loader2, RefreshCw, Trash2, X, AlertCircle } from "lucide-react";
+import { Check, Cpu, Download, Loader2, RefreshCw, Trash2, X, AlertCircle, Zap } from "lucide-react";
 import { useLocalAI } from "../hooks/useLocalAI";
 import {
   MODELS,
@@ -18,6 +18,8 @@ import {
   systemInfo,
   getModel,
   ollamaHas,
+  retryGpu,
+  gpuEngineAvailable,
   type ProviderReport,
   type AISettings,
 } from "../services/local-ai";
@@ -42,6 +44,13 @@ export function ModelSetupCard({ compact = false }: { compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const desktop = isDesktop();
+  const [gpuEngine, setGpuEngine] = useState(false);
+  const isMac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
+  useEffect(() => {
+    if (desktop) gpuEngineAvailable().then(setGpuEngine).catch(() => {});
+  }, [desktop]);
+  // GPU option applies to the built-in engine (Vulkan on Windows/Linux, Metal on Mac)
+  const showGpu = desktop && (gpuEngine || isMac) && (settings.provider === "auto" || settings.provider === "bundled");
   const model = getModel(settings.modelId);
   const recommended = recommendModel(ramGB);
 
@@ -142,6 +151,47 @@ export function ModelSetupCard({ compact = false }: { compact?: boolean }) {
           );
         })}
       </fieldset>
+
+      {/* GPU acceleration (built-in engine) */}
+      {showGpu && (
+        <div className="space-y-2">
+          <label className="flex items-start justify-between gap-4 p-3 rounded-xl border-2 border-[#E5E7EB] bg-white cursor-pointer">
+            <span>
+              <span className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
+                <Zap className="w-4 h-4" /> Use GPU acceleration
+              </span>
+              <span className="block text-xs text-[#6B7280] mt-0.5">
+                {isMac
+                  ? "Runs the model on your Mac's GPU with Metal. Much faster replies."
+                  : "Runs the model on your graphics card with Vulkan (NVIDIA, AMD or Intel). Falls back to the CPU if the GPU can't be used."}
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="mt-1 w-5 h-5 accent-[#111827] flex-shrink-0"
+              checked={settings.gpu}
+              disabled={downloading || status.state === "starting"}
+              onChange={(e) => update({ gpu: e.target.checked })}
+            />
+          </label>
+          {settings.gpu && status.gpuError && status.state === "ready" && (
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900" role="status">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span className="flex-1">
+                Running on the CPU: {status.gpuError}
+                <button
+                  onClick={() => run(retryGpu)}
+                  disabled={busy}
+                  className="ml-2 font-semibold underline hover:no-underline disabled:opacity-60"
+                >
+                  Try the GPU again
+                </button>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Provider (full view only) */}
       {!compact && (
@@ -254,7 +304,17 @@ export function ModelSetupCard({ compact = false }: { compact?: boolean }) {
 
 function StatusLine({ status }: { status: ReturnType<typeof useLocalAI>["status"] }) {
   const map: Record<string, { color: string; label: string; icon: JSX.Element }> = {
-    ready: { color: "#10B981", label: `Ready · ${status.model ?? ""}`, icon: <Check className="w-4 h-4" /> },
+    ready: {
+      color: "#10B981",
+      label: `Ready · ${status.model ?? ""}${
+        status.provider === "bundled"
+          ? status.accelerator
+            ? ` · GPU: ${status.accelerator}`
+            : " · CPU"
+          : ""
+      }`,
+      icon: <Check className="w-4 h-4" />,
+    },
     checking: { color: "#9CA3AF", label: "Looking for a local model…", icon: <Loader2 className="w-4 h-4 animate-spin" /> },
     starting: { color: "#6366F1", label: status.detail ?? "Starting…", icon: <Loader2 className="w-4 h-4 animate-spin" /> },
     downloading: { color: "#6366F1", label: status.detail ?? "Downloading…", icon: <Download className="w-4 h-4" /> },
