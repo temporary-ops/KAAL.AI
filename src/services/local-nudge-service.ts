@@ -79,7 +79,10 @@ async function buildUserContext(userId: string): Promise<UserContext> {
     .order('created_at', { ascending: false })
     .limit(1);
   
-  const currentEnergy = energyCheckins?.[0]?.energy_level as 'low' | 'medium' | 'high' | undefined;
+  // Check-ins store 1–5; nudges think in low / medium / high
+  const toTier = (n: unknown): 'low' | 'medium' | 'high' | undefined =>
+    typeof n !== 'number' ? undefined : n <= 2 ? 'low' : n === 3 ? 'medium' : 'high';
+  const currentEnergy = toTier(energyCheckins?.[0]?.energy_level);
   
   // Calculate last visit
   const { data: profile } = await supabase
@@ -127,7 +130,7 @@ async function buildUserContext(userId: string): Promise<UserContext> {
     .from('energy_checkins')
     .select('energy_level, created_at')
     .eq('user_id', userId)
-    .eq('energy_level', 'high')
+    .gte('energy_level', 4)
     .order('created_at', { ascending: false })
     .limit(20);
   

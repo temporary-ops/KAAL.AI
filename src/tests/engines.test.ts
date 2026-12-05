@@ -133,3 +133,26 @@ describe('nudge templates', () => {
     }
   });
 });
+
+import { trainModel, predictEnergy, hasTrainedModel, clearModel } from '../lib/energyML';
+describe('on-device energy model', () => {
+  it('learns a morning-high / evening-low rhythm', async () => {
+    clearModel();
+    const rows: any[] = [];
+    for (let d = 1; d <= 14; d++) {
+      for (const [h, level] of [[9, 3], [10, 3], [14, 2], [19, 1], [21, 1]] as const) {
+        const t = new Date(2026, 10, d, h, 0, 0);
+        rows.push({ created_at: t.toISOString(), energy_level: level, tasks_done_last_2h: 0, session_duration_mins: 0, mins_since_last_break: 0 });
+      }
+    }
+    expect(await trainModel(rows.slice(0, 5))).toBeNull(); // needs 10+
+    const model = await trainModel(rows);
+    expect(model).not.toBeNull();
+    expect(hasTrainedModel()).toBe(true);
+    const ctx = { tasks_done_last_2h: 0, session_duration_mins: 0, mins_since_last_break: 0 };
+    const morning = await predictEnergy(ctx, new Date(2026, 11, 3, 9, 30));
+    const evening = await predictEnergy(ctx, new Date(2026, 11, 3, 20, 30));
+    expect(morning?.predicted_energy).toBe(3);
+    expect(evening?.predicted_energy).toBe(1);
+  });
+});

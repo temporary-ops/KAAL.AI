@@ -31,7 +31,7 @@ import {
   ThumbsUp,
   ThumbsDown,
 } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import { proactiveAI, ProactiveInsight, ProactiveNudgeType, BehaviorSignals, EnrichedBehaviorSignals } from '../services/proactive-ai';
 import { cognitiveStateEstimator, CognitiveState } from '../services/cognitive-state-estimator';
 import { storageService } from '../services/storage-service';
@@ -389,6 +389,7 @@ const STATE_COLORS: Partial<Record<CognitiveState, string>> = {
 
 // ─── Main ProactiveAICoach Component ────────────────────────────────────────
 export function ProactiveAICoach() {
+  const location = useLocation();
   const [insights, setInsights] = useState<ProactiveInsight[]>([]);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
@@ -549,13 +550,15 @@ export function ProactiveAICoach() {
     handleDismiss(insight.id);
   };
 
-  const floatingInsights = insights.slice(0, 2); // Show max 2 floating nudges
+  // One card at a time, and never on the Agent screen (it covers the chat box)
+  const onAgentScreen = location.pathname.startsWith('/agent');
+  const floatingInsights = onAgentScreen ? [] : insights.slice(0, 1);
   const totalCount = insights.length;
 
   return (
     <>
       {/* ── Floating Nudge Cards (bottom-right stack) ── */}
-      <div className="fixed bottom-28 right-6 z-[55] flex flex-col gap-2 w-80 md:w-[340px]">
+      <div className="fixed bottom-[204px] right-6 z-[55] flex flex-col gap-2 w-80 md:w-[340px]">
         <AnimatePresence mode="popLayout">
           {floatingInsights.map((insight) => (
             <NudgeCard

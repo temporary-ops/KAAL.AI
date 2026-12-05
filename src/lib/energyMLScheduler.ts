@@ -144,7 +144,8 @@ async function enrichCheckins(
 
     return {
       created_at: checkin.created_at,
-      energy_level: checkin.energy_level as 1 | 2 | 3,
+      // stored 1–5 → model classes 1 (low) / 2 (steady) / 3 (high)
+      energy_level: (checkin.energy_level <= 2 ? 1 : checkin.energy_level === 3 ? 2 : 3) as 1 | 2 | 3,
       tasks_done_last_2h,
       session_duration_mins: Math.min(session_duration_mins, 240), // cap at 4 hours
       mins_since_last_break: Math.min(mins_since_last_break, 180), // cap at 3 hours

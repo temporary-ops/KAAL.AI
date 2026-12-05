@@ -15,17 +15,11 @@ const SettingsScreen = lazy(() => import("./components/SettingsScreen").then(m =
 const KaalAgentScreen = lazy(() => import("./components/KaalAgentScreenSimplified").then(m => ({ default: m.KaalAgentScreenSimplified })));
 const CalendarScreen = lazy(() => import("./components/CalendarScreen").then(m => ({ default: m.CalendarScreen })));
 const RemindersScreen = lazy(() => import("./components/RemindersScreen").then(m => ({ default: m.RemindersScreen })));
-const MeetingsScreen = lazy(() => import("./components/MeetingsScreen").then(m => ({ default: m.MeetingsScreen })));
 const BacklogScreen = lazy(() => import("./components/BacklogScreen").then(m => ({ default: m.BacklogScreen })));
-const InboxScreen = lazy(() => import("./components/InboxScreen").then(m => ({ default: m.InboxScreen })));
 const TimelineScreen = lazy(() => import("./components/TimelineScreen").then(m => ({ default: m.TimelineScreen })));
 const WeeklyInsights = lazy(() => import("./components/WeeklyInsights").then(m => ({ default: m.WeeklyInsights })));
 const DailyCheckoutScreen = lazy(() => import("./components/DailyCheckoutScreen").then(m => ({ default: m.DailyCheckoutScreen })));
 const SaveStatesScreen = lazy(() => import("./components/SaveStatesScreen").then(m => ({ default: m.SaveStatesScreen })));
-const IntegrationsScreen = lazy(() => import("./components/IntegrationsScreen").then(m => ({ default: m.IntegrationsScreen })));
-const WorkspaceDirectoryScreen = lazy(() => import("./components/WorkspaceDirectoryScreen").then(m => ({ default: m.WorkspaceDirectoryScreen })));
-const ProjectOverviewScreen = lazy(() => import("./components/WorkspaceActivityScreen").then(m => ({ default: m.ProjectOverviewScreen })));
-const ShareScreen = lazy(() => import("./components/ShareScreen").then(m => ({ default: m.ShareScreen })));
 const CreativeCanvasScreen = lazy(() => import("./components/CreativeCanvasScreen").then(m => ({ default: m.CreativeCanvasScreen })));
 const HelpScreen = lazy(() => import("./components/HelpScreen").then(m => ({ default: m.HelpScreen })));
 
@@ -106,9 +100,7 @@ export const router = createBrowserRouter([
           // Planning
           { path: "/calendar", element: <CalendarScreen /> },
           { path: "/reminders", element: <RemindersScreen /> },
-          { path: "/meetings", element: <MeetingsScreen /> },
           { path: "/backlog", element: <BacklogScreen /> },
-          { path: "/inbox", element: <InboxScreen /> },
 
           // Reflection
           { path: "/timeline", element: <TimelineScreen /> },
@@ -116,11 +108,6 @@ export const router = createBrowserRouter([
           { path: "/checkout", element: <DailyCheckoutScreen /> },
           { path: "/save-states", element: <SaveStatesScreen /> },
 
-          // Workspaces & sharing
-          { path: "/workspace", element: <WorkspaceDirectoryScreen /> },
-          { path: "/workspace/:projectId", element: <ProjectOverviewScreen /> },
-          { path: "/share", element: <ShareScreen /> },
-          { path: "/integrations", element: <IntegrationsScreen /> },
 
           // Account
           { path: "/profile", element: <ProfileScreen /> },

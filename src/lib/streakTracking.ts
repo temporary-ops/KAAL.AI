@@ -149,3 +149,33 @@ export function getStreakDisplayText(streak: number): string {
   if (streak === 0) return '';
   return `🔥 ${streak} day streak`;
 }
+/**
+ * Consecutive days with any activity: an energy check-in, a completed task
+ * or a focus session. A streak survives until the end of the day after the
+ * last activity (so it isn't "broken" first thing in the morning).
+ */
+export async function getActivityStreak(userId: string): Promise<number> {
+  const since = new Date(Date.now() - 400 * 86_400_000).toISOString();
+  const [checkins, tasks, sessions] = await Promise.all([
+    supabase.from('energy_checkins').select('created_at').eq('user_id', userId).gte('created_at', since),
+    supabase.from('tasks').select('completed_at, updated_at, status').eq('user_id', userId).eq('status', 'completed'),
+    supabase.from('focus_sessions').select('start_time, created_at').eq('user_id', userId),
+  ]);
+  const dayKey = (v: unknown) => {
+    const d = new Date(typeof v === 'number' ? v : String(v));
+    return Number.isNaN(d.getTime()) ? null : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  };
+  const days = new Set<string>();
+  for (const r of checkins.data ?? []) { const k = dayKey(r.created_at); if (k) days.add(k); }
+  for (const r of tasks.data ?? []) { const k = dayKey(r.completed_at ?? r.updated_at); if (k) days.add(k); }
+  for (const r of sessions.data ?? []) { const k = dayKey(r.start_time ?? r.created_at); if (k) days.add(k); }
+
+  const cursor = new Date();
+  if (!days.has(dayKey(cursor.getTime())!)) cursor.setDate(cursor.getDate() - 1); // today not started yet
+  let streak = 0;
+  while (days.has(dayKey(cursor.getTime())!)) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}

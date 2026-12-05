@@ -40,6 +40,32 @@ pub fn run() {
             llm::llm_server_status,
         ])
         .setup(|app| {
+            // A previous run may have been killed before it could stop the engine
+            llm::cleanup_stale(app.handle());
+
+            // Stop the engine on logout / kill / Ctrl-C too, not only on Quit
+            #[cfg(unix)]
+            {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    use tokio::signal::unix::{signal, SignalKind};
+                    let (Ok(mut term), Ok(mut int), Ok(mut hup)) = (
+                        signal(SignalKind::terminate()),
+                        signal(SignalKind::interrupt()),
+                        signal(SignalKind::hangup()),
+                    ) else {
+                        return;
+                    };
+                    tokio::select! {
+                        _ = term.recv() => {}
+                        _ = int.recv() => {}
+                        _ = hup.recv() => {}
+                    }
+                    llm::shutdown(&handle);
+                    handle.exit(0);
+                });
+            }
+
             let open = MenuItem::with_id(app, "open", "Open KAAL", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit KAAL", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;

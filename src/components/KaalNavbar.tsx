@@ -6,9 +6,7 @@
 
 import { Link, useLocation, useNavigate } from "react-router";
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "../contexts/AuthContext";
 import { useProfile } from "../context/ProfileContext";
-import { toast } from "sonner";
 import {
   LayoutDashboard,
   CheckSquare,
@@ -16,22 +14,16 @@ import {
   BarChart2,
   Zap,
   Brain,
-  User,
   Settings,
-  LogOut,
   ChevronLeft,
   Search,
   CalendarDays,
   Bell,
-  Users,
   Archive,
-  Inbox,
   History,
   LineChart,
   Moon,
   Bookmark,
-  FolderKanban,
-  Plug,
   HelpCircle,
 } from "lucide-react";
 
@@ -50,38 +42,30 @@ const CORE_NAV: NavItem[] = [
   { icon: LayoutDashboard, label: "Home",       to: "/dashboard" },
   { icon: CheckSquare,     label: "Tasks",      to: "/tasks" },
   { icon: Timer,           label: "Focus",      to: "/focus" },
-  { icon: BarChart2,       label: "Analytics",  to: "/analytics" },
   { icon: Zap,             label: "Energy",     to: "/energy" },
-];
-
-const PLAN_NAV: NavItem[] = [
-  { icon: CalendarDays, label: "Calendar",  to: "/calendar" },
-  { icon: Bell,         label: "Reminders", to: "/reminders" },
-  { icon: Users,        label: "Meetings",  to: "/meetings" },
-  { icon: Archive,      label: "Backlog",   to: "/backlog" },
-  { icon: Inbox,        label: "Inbox",     to: "/inbox" },
-];
-
-const REFLECT_NAV: NavItem[] = [
-  { icon: History,      label: "Timeline",       to: "/timeline" },
-  { icon: LineChart,    label: "Weekly Insights", to: "/insights" },
-  { icon: Moon,         label: "Daily Checkout", to: "/checkout" },
-  { icon: Bookmark,     label: "Save States",    to: "/save-states" },
-];
-
-const WORKSPACE_NAV: NavItem[] = [
-  { icon: FolderKanban, label: "Workspaces",   to: "/workspace" },
-  { icon: Plug,         label: "Integrations", to: "/integrations" },
+  { icon: BarChart2,       label: "Analytics",  to: "/analytics" },
 ];
 
 const AI_NAV: NavItem[] = [
   { icon: Brain, label: "KAAL Agent", to: "/agent", ai: true },
 ];
 
+const PLAN_NAV: NavItem[] = [
+  { icon: CalendarDays, label: "Calendar",  to: "/calendar" },
+  { icon: Bell,         label: "Reminders", to: "/reminders" },
+  { icon: Archive,      label: "Backlog",   to: "/backlog" },
+];
+
+const REFLECT_NAV: NavItem[] = [
+  { icon: History,   label: "Timeline",        to: "/timeline" },
+  { icon: LineChart, label: "Weekly Insights", to: "/insights" },
+  { icon: Moon,      label: "Daily Checkout",  to: "/checkout" },
+  { icon: Bookmark,  label: "Save States",     to: "/save-states" },
+];
+
 const BOTTOM_NAV: NavItem[] = [
-  { icon: User,     label: "Profile",  to: "/profile" },
-  { icon: Settings, label: "Settings", to: "/settings" },
-  { icon: HelpCircle, label: "Help", to: "/help" },
+  { icon: Settings,   label: "Settings", to: "/settings" },
+  { icon: HelpCircle, label: "Help",     to: "/help" },
 ];
 
 const COLLAPSED_KEY = "kaal_sidebar_collapsed";
@@ -243,7 +227,6 @@ function SectionLabel({ label, collapsed }: { label: string; collapsed: boolean 
 export function KaalNavbar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { signOut } = useAuth();
   const { profile } = useProfile();
   const sidebarRef = useRef<HTMLElement>(null);
   const [hovered, setHovered] = useState(false);
@@ -267,14 +250,6 @@ export function KaalNavbar() {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }));
   };
 
-  const handleSignOut = async () => {
-    const result = await signOut();
-    if (result.success) {
-      toast.success("Signed out");
-    } else {
-      toast.error("Failed to sign out");
-    }
-  };
 
   const firstName = (profile.fullName || "").split(" ")[0] || "You";
   const initials = profile.fullName
@@ -428,74 +403,31 @@ export function KaalNavbar() {
         className="flex-1 overflow-y-auto overflow-x-visible"
         style={{ padding: collapsed ? "8px 10px" : "8px 12px" }}
       >
-        {/* Core section */}
-        <div className="space-y-0.5 mb-4">
+        <div className="space-y-0.5 mb-3">
           <SectionLabel label="Core" collapsed={collapsed} />
           {CORE_NAV.map(item => (
-            <NavLink
-              key={item.to}
-              item={item}
-              active={isActive(item.to)}
-              collapsed={collapsed}
-            />
+            <NavLink key={item.to} item={item} active={isActive(item.to)} collapsed={collapsed} />
           ))}
         </div>
 
-        {/* Plan section */}
-        <div className="space-y-0.5 mb-4">
-          <SectionLabel label="Plan" collapsed={collapsed} />
-          {PLAN_NAV.map(item => (
-            <NavLink
-              key={item.to}
-              item={item}
-              active={isActive(item.to)}
-              collapsed={collapsed}
-            />
-          ))}
-        </div>
-
-        {/* Reflect section */}
-        <div className="space-y-0.5 mb-4">
-          <SectionLabel label="Reflect" collapsed={collapsed} />
-          {REFLECT_NAV.map(item => (
-            <NavLink
-              key={item.to}
-              item={item}
-              active={isActive(item.to)}
-              collapsed={collapsed}
-            />
-          ))}
-        </div>
-
-        {/* Workspace section */}
-        <div className="space-y-0.5 mb-4">
-          <SectionLabel label="Workspace" collapsed={collapsed} />
-          {WORKSPACE_NAV.map(item => (
-            <NavLink
-              key={item.to}
-              item={item}
-              active={isActive(item.to)}
-              collapsed={collapsed}
-            />
-          ))}
-        </div>
-
-        {/* Divider */}
-        <div
-          className="my-3"
-          style={{ height: 1, background: "linear-gradient(to right, transparent, rgba(0,0,0,0.07), transparent)" }}
-        />
-
-        {/* AI section */}
-        <div className="space-y-0.5 mb-4">
+        <div className="space-y-0.5 mb-3">
           <SectionLabel label="AI" collapsed={collapsed} />
           {AI_NAV.map(item => (
-            <NavLink
-              key={item.to}
-              item={item}
-              active={isActive(item.to)}
-              collapsed={collapsed}
-            />
+            <NavLink key={item.to} item={item} active={isActive(item.to)} collapsed={collapsed} />
+          ))}
+        </div>
+
+        <div className="space-y-0.5 mb-3">
+          <SectionLabel label="Plan" collapsed={collapsed} />
+          {PLAN_NAV.map(item => (
+            <NavLink key={item.to} item={item} active={isActive(item.to)} collapsed={collapsed} />
+          ))}
+        </div>
+
+        <div className="space-y-0.5 ">
+          <SectionLabel label="Reflect" collapsed={collapsed} />
+          {REFLECT_NAV.map(item => (
+            <NavLink key={item.to} item={item} active={isActive(item.to)} collapsed={collapsed} />
           ))}
         </div>
 
@@ -503,7 +435,7 @@ export function KaalNavbar() {
         <div className="flex-1" />
       </nav>
 
-      {/* ── Bottom: account actions ───────────────────────────────────── */}
+      {/* ── Bottom: settings, help, profile ───────────────────────────── */}
       <div
         className="flex-shrink-0"
         style={{
@@ -521,36 +453,6 @@ export function KaalNavbar() {
             />
           ))}
 
-          {/* Sign out */}
-          <NavTooltip label="Sign Out" collapsed={collapsed}>
-            <button
-              onClick={handleSignOut}
-              className="w-full flex items-center rounded-xl transition-all duration-200 group/so"
-              style={{
-                gap: collapsed ? 0 : "10px",
-                padding: collapsed ? "10px 0" : "9px 12px",
-                justifyContent: collapsed ? "center" : "flex-start",
-                color: "#C4C9D4",
-                background: "transparent",
-                border: "1px solid transparent",
-              }}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.color = "#EF4444";
-                (e.currentTarget as HTMLElement).style.background = "rgba(239,68,68,0.05)";
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLElement).style.color = "#C4C9D4";
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            >
-              <LogOut style={{ width: 18, height: 18, strokeWidth: 1.6, flexShrink: 0 }} />
-              {!collapsed && (
-                <span className="text-sm" style={{ fontFamily: "'Inter', sans-serif", fontWeight: 450 }}>
-                  Sign Out
-                </span>
-              )}
-            </button>
-          </NavTooltip>
         </div>
 
         {/* ── User profile card ─────────────────────────────── */}

@@ -46,7 +46,7 @@ export function ModelSetupCard({ compact = false }: { compact?: boolean }) {
   const recommended = recommendModel(ramGB);
 
   useEffect(() => {
-    systemInfo().then((s) => setRamGB(s?.total_memory_gb ?? null)).catch(() => {});
+    systemInfo().then((s) => setRamGB(s?.total_memory_gb || null)).catch(() => {});
   }, []);
 
   useEffect(() => {

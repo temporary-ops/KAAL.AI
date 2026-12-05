@@ -19,6 +19,8 @@ import { AnimatePresence } from "motion/react";
 
 // ─── Intelligence Layer Imports ───────────────────────────────────────────────
 import { rankTasks, RankedTask, UserState } from "../lib/rankTasks";
+import { getActivityStreak } from "../lib/streakTracking";
+import { authService } from "../services/auth-service";
 import {
   createNudgeEngineState,
   shouldShowNudge,
@@ -252,7 +254,11 @@ export function PremiumHomeDashboard() {
   // Load streak + daily stats
   useEffect(() => {
     const load = () => {
-      setStreak(storageService.getStreak());
+      const stored = storageService.getStreak();
+      setStreak(stored);
+      getActivityStreak(authService.getUser().id).then((current) =>
+        setStreak((s) => ({ ...s, current, longest: Math.max(s.longest, current) })),
+      );
       const today = new Date().toISOString().split("T")[0];
       const stats = storageService.getDailyStats(today);
       setTodayStats({ focusMinutes: stats.focusMinutes, tasksCompleted: stats.tasksCompleted, sessionsCount: stats.sessionsCount });
@@ -311,6 +317,7 @@ export function PremiumHomeDashboard() {
       ...t,
       user_id: t.userId,
       deadline_at: t.dueDate,
+      cognitive_load_score: (t as any).cognitiveLoadScore,
       estimated_minutes: t.estimatedMinutes,
       created_at: t.createdAt,
       status: statusMap[t.status] ?? 'pending',

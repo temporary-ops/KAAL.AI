@@ -63,6 +63,29 @@ struct DownloadProgress {
 
 type CmdResult<T> = Result<T, String>;
 
+fn pid_file(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_data_dir().ok().map(|d| d.join("llama-server.pid"))
+}
+
+/// Kill a llama-server left behind by a previous run (crash, forced quit).
+/// Only kills the recorded PID, and only if it really is llama-server.
+pub fn cleanup_stale(app: &AppHandle) {
+    let Some(path) = pid_file(app) else { return };
+    let Ok(text) = std::fs::read_to_string(&path) else { return };
+    if let Ok(pid) = text.trim().parse::<u32>() {
+        if let Ok(mut sys) = sysinfo::System::new() {
+            let pid = sysinfo::Pid::from_u32(pid);
+            sys.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+            if let Some(proc_) = sys.process(pid) {
+                if proc_.name().to_string_lossy().contains("llama-server") {
+                    proc_.kill();
+                }
+            }
+        }
+    }
+    let _ = std::fs::remove_file(path);
+}
+
 fn models_dir(app: &AppHandle) -> CmdResult<PathBuf> {
     let dir = app
         .path()
@@ -94,10 +117,15 @@ fn model_path(app: &AppHandle, file: &str) -> CmdResult<PathBuf> {
 
 #[tauri::command]
 pub fn system_info() -> SystemInfo {
-    let mut sys = sysinfo::System::new();
-    sys.refresh_memory();
+    // 0 means "unknown" (the UI then recommends the default model)
+    let total = sysinfo::System::new()
+        .map(|mut sys| {
+            sys.refresh_memory();
+            sys.total_memory()
+        })
+        .unwrap_or(0);
     SystemInfo {
-        total_memory_gb: (sys.total_memory() as f64 / 1_073_741_824.0 * 10.0).round() / 10.0,
+        total_memory_gb: (total as f64 / 1_073_741_824.0 * 10.0).round() / 10.0,
         os: std::env::consts::OS.to_string(),
         arch: std::env::consts::ARCH.to_string(),
     }
@@ -236,6 +264,12 @@ fn stop_server(state: &State<'_, LlmState>) {
     }
 }
 
+fn clear_pid_file(app: &AppHandle) {
+    if let Some(p) = pid_file(app) {
+        let _ = std::fs::remove_file(p);
+    }
+}
+
 /// Start llama-server with the given model (or reuse it if already running).
 #[tauri::command]
 pub async fn start_llm_server(
@@ -306,6 +340,9 @@ pub async fn start_llm_server(
         }
     });
 
+    if let Some(p) = pid_file(&app) {
+        let _ = std::fs::write(p, child.pid().to_string());
+    }
     *state.server.lock().unwrap() = Some(RunningServer { child, port, model_file: file.clone() });
 
     // Wait for the model to load
@@ -338,8 +375,9 @@ pub async fn start_llm_server(
 }
 
 #[tauri::command]
-pub fn stop_llm_server(state: State<'_, LlmState>) {
+pub fn stop_llm_server(app: AppHandle, state: State<'_, LlmState>) {
     stop_server(&state);
+    clear_pid_file(&app);
 }
 
 #[tauri::command]
@@ -357,4 +395,5 @@ pub fn shutdown(app: &AppHandle) {
             let _ = server.child.kill();
         }
     }
+    clear_pid_file(app);
 }

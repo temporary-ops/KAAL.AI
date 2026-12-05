@@ -10,6 +10,8 @@
 import { supabase } from './supabase-client';
 import { authService } from './auth-service';
 import { createTaskCreatedEvent, createTaskCompletedEvent, createTaskDeletedEvent } from './timeline-service';
+import { autoTag } from '../lib/autoTag';
+import { autoScoreCLS } from '../lib/autoScoreCLS';
 
 // =====================================================
 // UTILITY FUNCTIONS
@@ -213,8 +215,12 @@ export async function createTask(task: Omit<Task, 'id' | 'userId' | 'createdAt' 
       return { success: false, error: 'Not authenticated' };
     }
 
+    // On-device enrichment: category tag + cognitive load (used by the ranker)
+    const category = autoTag(task.title);
     const taskData = toSnakeCase({
       ...task,
+      tags: task.tags && task.tags.length > 0 ? task.tags : category !== 'Other' ? [category] : [],
+      cognitiveLoadScore: (task as any).cognitiveLoadScore ?? autoScoreCLS(task.title),
       userId: user.id,
     });
 

@@ -1,5 +1,5 @@
 import { Brain } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 
 /**
  * GlobalOrb — Floating access button to KAAL Agent
@@ -8,6 +8,9 @@ import { useNavigate } from "react-router";
  */
 export function GlobalOrb() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // The orb opens the Agent; hide it there so it doesn't cover the chat box
+  if (location.pathname.startsWith('/agent')) return null;
 
   return (
     <>

@@ -1,4 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
+import { supabase } from '../services/supabase-client';
+import { authService } from '../services/auth-service';
+import { maybeTrainOrRetrain } from '../lib/energyMLScheduler';
 
 export interface EnergyLog {
   id: string;
@@ -61,6 +64,18 @@ export function useEnergyTracking() {
     const updatedLogs = [...energyLogs, newLog];
     saveLogs(updatedLogs);
     setCurrentEnergy(level);
+
+    // Feed the learning pipeline (energy patterns, ML scheduler, nudge timing),
+    // which reads 1–5 check-ins from the local database
+    const level5 = Math.min(5, Math.max(1, Math.round(level / 20)));
+    localStorage.setItem('kaal_last_energy_level', String(level5));
+    void supabase.from('energy_checkins').insert({
+      user_id: authService.getUser().id,
+      energy_level: level5,
+      energy_percent: level,
+      mood: newLog.mood,
+      notes: newLog.notes,
+    }).then(() => maybeTrainOrRetrain(authService.getUser().id));
     
     return newLog;
   };

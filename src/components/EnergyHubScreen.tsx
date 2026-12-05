@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useEnergyTracking } from "../hooks/useEnergyTracking";
 import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
+import { EnergyForecastChip } from "./EnergyForecastChip";
 
 export function EnergyHubScreen() {
   const [viewMode, setViewMode] = useState<"today" | "week">("today");
@@ -176,18 +177,8 @@ export function EnergyHubScreen() {
                 </div>
 
                 {/* Status Badges */}
-                <div className="flex gap-4 pt-2">
-                  <div 
-                    className="px-4 py-2 rounded-xl border text-xs font-bold tracking-wide flex items-center gap-2"
-                    style={{
-                      backgroundColor: "#FFFBEB",
-                      borderColor: "#FED7AA",
-                      color: "#92400E"
-                    }}
-                  >
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    Peaking Soon
-                  </div>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <EnergyForecastChip refreshKey={hasLogged} />
                   <div
                     className="px-4 py-2 rounded-xl border text-xs font-bold tracking-wide flex items-center gap-2"
                     style={{
