@@ -63,14 +63,12 @@ export function useTasks(options: UseTasksOptions = {}) {
     if (!options.realtime) return;
 
     const unsubscribe = subscribeToTasks((payload) => {
-      console.log('Real-time task update:', payload);
       
       if (payload.eventType === 'INSERT') {
         // Prevent duplicates - only add if task doesn't already exist
         setTasks((prev) => {
           const exists = prev.some((task) => task.id === payload.new.id);
           if (exists) {
-            console.log('⚠️ Task already exists in state, skipping duplicate INSERT');
             return prev;
           }
           return [payload.new, ...prev];
@@ -92,13 +90,13 @@ export function useTasks(options: UseTasksOptions = {}) {
     const result = await createTask(taskData);
 
     if (result.success && result.data) {
-      toast.success('Task created!');
+      toast.success('Task added');
       // OPTIMISTIC UPDATE: Add task immediately to UI even with realtime enabled
       // This prevents delay in task card display
       setTasks((prev) => [result.data!, ...prev]);
       return result.data;
     } else {
-      toast.error(result.error || 'Failed to create task');
+      toast.error(result.error || "Couldn't add the task");
       return null;
     }
   }, []);
@@ -114,7 +112,7 @@ export function useTasks(options: UseTasksOptions = {}) {
     const result = await updateTask(taskId, updates);
 
     if (result.success && result.data) {
-      toast.success('Task updated!');
+      toast.success('Saved');
       // Replace optimistic update with actual data from server
       setTasks((prev) =>
         prev.map((task) => (task.id === taskId ? result.data! : task))
@@ -123,14 +121,13 @@ export function useTasks(options: UseTasksOptions = {}) {
     } else {
       // ROLLBACK: Revert to old tasks if update failed
       setTasks(oldTasks);
-      toast.error(result.error || 'Failed to update task');
+      toast.error(result.error || "Couldn't save the task");
       return null;
     }
   }, [tasks]);
 
   // Delete task
   const remove = useCallback(async (taskId: string) => {
-    console.log('🗑️ useTasks: Starting task deletion for:', taskId);
     
     // OPTIMISTIC UPDATE - Remove from UI immediately
     setTasks((prev) => prev.filter((task) => task.id !== taskId));
@@ -138,8 +135,7 @@ export function useTasks(options: UseTasksOptions = {}) {
     const result = await deleteTask(taskId);
 
     if (result.success) {
-      console.log('✅ useTasks: Task deleted successfully');
-      toast.success('Task deleted!');
+      toast.success('Task deleted');
       return true;
     } else {
       console.error('❌ useTasks: Delete failed:', result.error);
@@ -148,34 +144,7 @@ export function useTasks(options: UseTasksOptions = {}) {
       // We need to refetch to get the correct state
       await fetchTasks();
       
-      // Check if it's a missing table error (42P01)
-      if (result.error?.includes('Missing database table') || result.error?.includes('EMERGENCY_DELETE_FIX.sql')) {
-        toast.error('⚠️ Database Setup Required', {
-          description: '📋 Run /EMERGENCY_DELETE_FIX.sql in Supabase SQL Editor. Click Help for instructions.',
-          duration: 10000,
-          action: {
-            label: 'Help',
-            onClick: () => {
-              window.open('https://supabase.com/dashboard/project/_/sql', '_blank');
-            },
-          },
-        });
-      } else if (result.error?.includes('Cannot find task')) {
-        toast.error('Task not found', {
-          description: result.error,
-          duration: 5000,
-        });
-      } else if (result.error?.includes('access denied')) {
-        toast.error('Access denied', {
-          description: result.error,
-          duration: 5000,
-        });
-      } else {
-        toast.error('Failed to delete task', {
-          description: result.error || 'Unknown error occurred',
-          duration: 5000,
-        });
-      }
+      toast.error("Couldn't delete that task", { description: result.error || undefined });
       return false;
     }
   }, [fetchTasks]);
@@ -200,7 +169,7 @@ export function useTasks(options: UseTasksOptions = {}) {
 
     if (result.success && result.data) {
       const isCompleted = result.data.status === 'completed';
-      toast.success(isCompleted ? '✓ Task completed!' : 'Task reopened');
+      toast.success(isCompleted ? 'Done' : 'Task reopened');
       // Replace optimistic update with actual data from server
       setTasks((prev) =>
         prev.map((task) => (task.id === taskId ? result.data! : task))
@@ -209,7 +178,7 @@ export function useTasks(options: UseTasksOptions = {}) {
     } else {
       // ROLLBACK: Revert to old tasks if toggle failed
       setTasks(oldTasks);
-      toast.error(result.error || 'Failed to toggle task');
+      toast.error(result.error || "Couldn't update the task");
       return null;
     }
   }, [tasks]);
