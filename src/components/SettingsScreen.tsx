@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router";
 import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
 import { NudgePreferences } from "./NudgePreferences";
-import { SentryErrorTestButton } from "./SentryErrorTestButton";
 
 interface ToggleSetting {
   id: string;
@@ -216,15 +215,6 @@ export function SettingsScreen() {
             </SettingsCard>
 
             {/* Sentry Error Test Button */}
-            <SettingsCard 
-              icon={<Bell className="w-7 h-7" />}
-              title="Sentry Error Test"
-              description="Test Sentry error reporting"
-              className="col-span-12"
-              delay="0.7s"
-            >
-              <SentryErrorTestButton />
-            </SettingsCard>
           </div>
         </div>
       </div>

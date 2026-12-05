@@ -246,7 +246,6 @@ export function useUserProfile() {
       if (data) {
         console.log('✅ Profile created successfully:', data);
         setProfile(transformFromDb(data));
-        toast.success('Profile created!');
       }
     } catch (err: any) {
       console.error('❌ Error creating profile:', err);

@@ -1,15 +1,10 @@
 /**
- * Secure Gemini Service - Centralized API Key
- * All users share one backend API key configured in Supabase
- * Zero configuration needed from users
+ * KAAL AI Service — runs on a local open model (see services/local-ai).
+ * Coaching chat, deep insights and work-pattern analysis. Every method has a
+ * heuristic fallback, so KAAL keeps working when no model is set up.
  */
 
-import { supabase } from './supabase-client';
-
-export interface GeminiConfig {
-  enabled: boolean;
-  model?: string;
-}
+import * as localAI from './local-ai';
 
 interface SessionContext {
   focusHistory: Array<{ level: number; quality: string; duration: number }>;
@@ -29,31 +24,23 @@ interface AIResponse {
   taskPrioritization?: Array<{ taskId: string; reason: string }>;
 }
 
-class GeminiServiceSecure {
-  private config: GeminiConfig = {
-    enabled: true, // Always enabled - backend handles the key
-    model: 'gemini-2.0-flash-exp'
-  };
+class KaalAIService {
   private lastAPICall = 0;
-  private MIN_API_INTERVAL = 15 * 60 * 1000; // 15 minutes minimum between API calls
+  // Local inference is free, but still costs battery: keep deep analysis occasional
+  private MIN_API_INTERVAL = 5 * 60 * 1000;
 
-  /**
-   * Initialize Gemini service - AI is always ready!
-   */
+  /** Detect a local model (bundled engine, Ollama or LM Studio). */
   async initialize() {
-    console.log('🤖 Gemini AI service enabled (centralized backend key)');
-    this.config.enabled = true;
+    await localAI.refresh();
   }
 
-  /**
-   * Check if Gemini AI is available
-   */
+  /** True when a local model is loaded and answering. */
   isAvailable(): boolean {
-    return this.config.enabled;
+    return localAI.isReady();
   }
 
   /**
-   * Generate deep insights using Gemini AI via secure Edge Function
+   * Generate deep insights with the local model
    * Only called at strategic moments, not continuously
    */
   async generateDeepInsights(context: SessionContext): Promise<AIResponse> {
@@ -67,15 +54,15 @@ class GeminiServiceSecure {
     try {
       this.lastAPICall = now;
       
-      // Construct prompt for Gemini
+      // Construct prompt for the model
       const prompt = this.buildContextPrompt(context);
       
-      // Call Gemini API via secure Edge Function
-      const response = await this.callGeminiSecure(prompt);
+      // Run on the local model
+      const response = await this.callModel(prompt, true);
       
-      return this.parseGeminiResponse(response);
+      return this.parseInsightsResponse(response);
     } catch (error) {
-      console.warn('Gemini API error, falling back to heuristics:', error);
+      console.warn('Local model unavailable, falling back to heuristics:', error);
       return this.generateHeuristicInsights(context);
     }
   }
@@ -132,7 +119,7 @@ Please provide:
 
 Format as JSON.`;
 
-      const response = await this.callGeminiSecure(prompt);
+      const response = await this.callModel(prompt, true);
       return JSON.parse(response);
     } catch (error) {
       console.warn('Pattern analysis failed, using heuristics:', error);
@@ -142,7 +129,7 @@ Format as JSON.`;
 
   /**
    * Chat with KAAL — the primary method for powering agent chat responses.
-   * Sends the full user context + conversation history to Gemini and gets
+   * Sends the full user context + conversation history to the local model and gets
    * a KAAL-style response back.
    *
    * Falls back gracefully if Supabase not connected or rate-limited.
@@ -166,11 +153,11 @@ Format as JSON.`;
     text: string;
     emotion: 'encouraging' | 'coaching' | 'celebrating' | 'warning' | 'neutral';
     suggestions: string[];
-    poweredByGemini: boolean;
+    poweredByAI: boolean;
   } | null> {
     try {
       const prompt = this.buildChatPrompt(params);
-      const raw = await this.callGeminiAny(prompt);
+      const raw = await this.callModel(prompt, true);
       return this.parseChatResponse(raw);
     } catch (err) {
       // Silently return null so the brain falls back to heuristics
@@ -178,126 +165,30 @@ Format as JSON.`;
     }
   }
 
-  /**
-   * Private: Call Gemini via Edge Function first, then VITE_GEMINI_API_KEY fallback.
-   *
-   * Edge function architecture (centralized key — no user setup needed):
-   *   POST { prompt }  →  uses GEMINI_API_KEY Supabase secret server-side
-   *   Requires the user to be signed in (JWT auto-attached by supabase.functions.invoke).
-   */
-  lastCallDiagnostic: { path: 'edge' | 'direct' | 'none'; error?: string } = { path: 'none' };
+  lastCallDiagnostic: { path: 'local' | 'none'; error?: string } = { path: 'none' };
 
-  private async callGeminiAny(prompt: string): Promise<string> {
-    // ─────────────────────────────────────────────────────────────────
-    // PATH 1 — Supabase Edge Function (centralized GEMINI_API_KEY secret)
-    // JWT is auto-attached when the user is signed in.
-    // ─────────────────────────────────────────────────────────────────
-    try {
-      const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-        body: { prompt }
-      });
-
-      if (false) { // debug mode removed — no import.meta.env in Figma Make
-        console.log('[KAAL/edge] data=', data, 'error=', error);
-      }
-
-      if (!error && data?.success && typeof data.response === 'string' && data.response.length > 0) {
-        this.lastCallDiagnostic = { path: 'edge' };
-        return data.response;
-      }
-
-      // Server secret not configured yet (admin needs to set GEMINI_API_KEY)
-      if (data?.notConfigured) {
+  /** Run a prompt on the local model. Throws 'notConfigured' when none is set up. */
+  private async callModel(prompt: string, json = false): Promise<string> {
+    if (!localAI.isReady()) {
+      await localAI.refresh();
+      if (!localAI.isReady()) {
         this.lastCallDiagnostic = { path: 'none', error: 'notConfigured' };
         throw new Error('notConfigured');
       }
-
-      // Auth error — user is not signed in
-      const isAuthErr =
-        error?.message?.includes('401') ||
-        String(data?.error ?? '').toLowerCase().includes('unauthorized');
-      if (isAuthErr) {
-        this.lastCallDiagnostic = { path: 'none', error: 'notAuthenticated' };
-        throw new Error('notAuthenticated');
-      }
-
-      const edgeErrorMsg = error?.message ?? data?.error ?? 'Edge function returned no usable response';
-      if (false) { // debug mode removed
-        console.warn('[KAAL/edge] non-fatal:', edgeErrorMsg);
-      }
-      // Fall through to PATH 2
-    } catch (edgeErr: any) {
-      if (edgeErr?.message === 'notConfigured' || edgeErr?.message === 'notAuthenticated') throw edgeErr;
-      if (false) { // debug mode removed
-        console.warn('[KAAL/edge] invoke threw:', edgeErr?.message ?? edgeErr);
-      }
-      // Fall through to PATH 2
     }
-
-    // ─────────────────────────────────────────────────────────────────
-    // PATH 2 — Direct call via localStorage key fallback
-    // ─────────────────────────────────────────────────────────────────
-    const directKey =
-      (typeof localStorage !== 'undefined' ? localStorage.getItem('kaal_gemini_key') : null);
-
-    if (directKey && directKey.length > 10) {
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${directKey}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.8, topK: 40, topP: 0.95, maxOutputTokens: 1200 }
-          })
-        });
-
-        if (!res.ok) {
-          const errText = await res.text().catch(() => res.statusText);
-          this.lastCallDiagnostic = { path: 'none', error: `Direct API ${res.status}: ${errText.slice(0, 120)}` };
-          throw new Error(`Gemini direct ${res.status}`);
-        }
-
-        const json = await res.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('Empty response from direct Gemini call');
-
-        this.lastCallDiagnostic = { path: 'direct' };
-        return text;
-      } catch (directErr: any) {
-        if (false) { // debug mode removed
-          console.warn('[KAAL/direct] failed:', directErr?.message);
-        }
-      }
-    }
-
-    this.lastCallDiagnostic = { path: 'none', error: 'notConfigured' };
-    throw new Error('notConfigured');
-  }
-
-  /**
-   * Store the user's Gemini API key via the edge function (set-api-key action).
-   * Returns null on success, or an error string on failure.
-   */
-  async storeUserApiKey(apiKey: string): Promise<string | null> {
     try {
-      const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-        body: { action: 'set-api-key', apiKey }
-      });
-      if (error) return error.message ?? 'Failed to store API key';
-      if (!data?.success) return data?.error ?? 'Unknown error storing key';
-      return null; // success
+      const text = await localAI.complete(prompt, { json, temperature: 0.7, maxTokens: 1200 });
+      this.lastCallDiagnostic = { path: 'local' };
+      return text;
     } catch (e: any) {
-      return e?.message ?? 'Network error';
+      this.lastCallDiagnostic = { path: 'none', error: String(e?.message ?? e) };
+      throw e;
     }
   }
 
-  /**
-   * Public method to call Gemini with a raw prompt (for Brain Dump task extraction, etc.)
-   * Uses Edge Function first, then falls back to localStorage API key
-   */
-  async callGemini(prompt: string): Promise<string> {
-    return this.callGeminiAny(prompt);
+  /** Alias with a clearer name for new code. */
+  async callModelRaw(prompt: string, json = false): Promise<string> {
+    return this.callModel(prompt, json);
   }
 
   /**
@@ -371,14 +262,14 @@ Respond as KAAL — reference the actual tasks above by name. Return ONLY valid 
   }
 
   /**
-   * Private: Parse the chat JSON response from Gemini.
+   * Private: Parse the chat JSON response from the model.
    * Lenient — handles markdown wrappers, partial JSON, and plain text fallback.
    */
   private parseChatResponse(raw: string): {
     text: string;
     emotion: 'encouraging' | 'coaching' | 'celebrating' | 'warning' | 'neutral';
     suggestions: string[];
-    poweredByGemini: boolean;
+    poweredByAI: boolean;
   } | null {
     if (!raw || typeof raw !== 'string' || raw.trim().length < 5) return null;
 
@@ -400,7 +291,7 @@ Respond as KAAL — reference the actual tasks above by name. Return ONLY valid 
             suggestions: Array.isArray(parsed.suggestions)
               ? parsed.suggestions.filter((s: unknown) => typeof s === 'string').slice(0, 4)
               : [],
-            poweredByGemini: true,
+            poweredByAI: true,
           };
         }
       }
@@ -423,13 +314,13 @@ Respond as KAAL — reference the actual tasks above by name. Return ONLY valid 
             suggestions: Array.isArray(parsed.suggestions)
               ? parsed.suggestions.filter((s: unknown) => typeof s === 'string').slice(0, 4)
               : [],
-            poweredByGemini: true,
+            poweredByAI: true,
           };
         }
       }
     } catch { /* try next strategy */ }
 
-    // ── Attempt 3: Gemini returned plain text (not JSON) — use it directly ───
+    // ── Attempt 3: the model returned plain text (not JSON) — use it directly ───
     // This happens when the model ignores the JSON instruction.
     const plainText = raw
       .replace(/```json\s*/gi, '')
@@ -451,42 +342,11 @@ Respond as KAAL — reference the actual tasks above by name. Return ONLY valid 
         text: plainText.slice(0, 800),
         emotion,
         suggestions: [],
-        poweredByGemini: true,
+        poweredByAI: true,
       };
     }
 
     return null;
-  }
-
-  /**
-   * Private: Call Gemini API securely via Supabase Edge Function
-   */
-  private async callGeminiSecure(prompt: string): Promise<string> {
-    try {
-      // Get auth session
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        throw new Error('Not authenticated');
-      }
-
-      // Call edge function with authentication
-      const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-        body: { prompt }
-      });
-
-      if (error) {
-        throw new Error(`Edge function error: ${error.message}`);
-      }
-
-      if (!data.success) {
-        throw new Error(data.error || 'Unknown error');
-      }
-
-      return data.response;
-    } catch (error) {
-      console.error('Secure Gemini call failed:', error);
-      throw error;
-    }
   }
 
   /**
@@ -513,9 +373,9 @@ Format as JSON with keys: insights (array), recommendations (array), focusPredic
   }
 
   /**
-   * Private: Parse Gemini response
+   * Private: Parse the insights response
    */
-  private parseGeminiResponse(response: string): AIResponse {
+  private parseInsightsResponse(response: string): AIResponse {
     try {
       // Try to extract JSON from response
       const jsonMatch = response.match(/\{[\s\S]*\}/);
@@ -523,7 +383,7 @@ Format as JSON with keys: insights (array), recommendations (array), focusPredic
         return JSON.parse(jsonMatch[0]);
       }
     } catch (error) {
-      console.warn('Failed to parse Gemini response:', error);
+      console.warn('Failed to parse model response:', error);
     }
 
     // Fallback
@@ -662,4 +522,4 @@ Format as JSON with keys: insights (array), recommendations (array), focusPredic
 }
 
 // Singleton instance
-export const geminiServiceSecure = new GeminiServiceSecure();
+export const kaalAI = new KaalAIService();

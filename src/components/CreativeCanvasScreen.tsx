@@ -10,7 +10,8 @@ import {
   ArrowRight, Cpu, MessageSquare, ChevronDown,
 } from "lucide-react";
 import { useProfile } from "../context/ProfileContext";
-import { supabase } from "../services/supabase-client";
+import { kaalAI } from "../services/kaal-ai-service";
+import { parseJsonReply } from "../services/local-ai";
 import { createTask } from "../services/task-service";
 import { useNavigate } from "react-router";
 
@@ -65,7 +66,7 @@ interface EnhancedResults {
   tasks: ProcessedTask[];
   events: ProcessedEvent[];
   insights: ProcessedInsight[];
-  aiMode: "gemini" | "local";
+  aiMode: "model" | "local";
   processedAt: Date;
 }
 
@@ -450,26 +451,17 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
     let enhancedResults: EnhancedResults | null = null;
 
     try {
-      // Try Gemini AI via Edge Function
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        try {
-          const { data, error } = await supabase.functions.invoke("gemini-proxy", { body: { prompt: buildPrompt() } });
-          if (!error && data?.success && data?.response) {
-            const jsonMatch = data.response.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-              const raw = JSON.parse(jsonMatch[0]);
-              enhancedResults = {
-                summary: raw.summary || "",
-                tasks: (raw.tasks || []).map((t: any, i: number) => ({ id: `ai-t-${i}-${Date.now()}`, ...t, actionStatus: "pending" as const })),
-                events: (raw.events || []).map((e: any, i: number) => ({ id: `ai-e-${i}-${Date.now()}`, ...e, actionStatus: "pending" as const })),
-                insights: (raw.insights || []).map((ins: any, i: number) => ({ id: `ai-ins-${i}-${Date.now()}`, ...ins })),
-                aiMode: "gemini" as const,
-                processedAt: new Date(),
-              };
-            }
-          }
-        } catch { /* fall through to local */ }
+      // Try the local model; fall back to the built-in parser below
+      if (kaalAI.isAvailable()) {
+        const raw = parseJsonReply<any>(await kaalAI.callModelRaw(buildPrompt(), true));
+        enhancedResults = {
+          summary: raw.summary || "",
+          tasks: (raw.tasks || []).map((t: any, i: number) => ({ id: `ai-t-${i}-${Date.now()}`, ...t, actionStatus: "pending" as const })),
+          events: (raw.events || []).map((e: any, i: number) => ({ id: `ai-e-${i}-${Date.now()}`, ...e, actionStatus: "pending" as const })),
+          insights: (raw.insights || []).map((ins: any, i: number) => ({ id: `ai-ins-${i}-${Date.now()}`, ...ins })),
+          aiMode: "model" as const,
+          processedAt: new Date(),
+        };
       }
     } catch { /* fall through */ }
 
@@ -498,7 +490,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
     setHistory(newHistory);
     try { localStorage.setItem("kaal_brain_dump_history", JSON.stringify(newHistory)); } catch { /* ignore */ }
 
-    const modeIcon = enhancedResults.aiMode === "gemini" ? "\u2728" : "\uD83E\uDDE0";
+    const modeIcon = enhancedResults.aiMode === "model" ? "\u2728" : "\uD83E\uDDE0";
     toast.success(`${modeIcon} Analysis Complete!`, {
       description: `${enhancedResults.tasks.length} tasks \u00B7 ${enhancedResults.events.length} events \u00B7 ${enhancedResults.insights.length} insights`,
     });
@@ -843,9 +835,9 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                 <div className="flex items-center justify-between">
                   <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>AI Results</p>
                   {results && (
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold" style={{ backgroundColor: results.aiMode === "gemini" ? "rgba(102,126,234,0.1)" : "rgba(16,185,129,0.1)", color: results.aiMode === "gemini" ? "#667EEA" : "#059669" }}>
-                      {results.aiMode === "gemini" ? <Sparkles className="w-3 h-3" /> : <Cpu className="w-3 h-3" />}
-                      {results.aiMode === "gemini" ? "Gemini AI" : "Local Parser"}
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold" style={{ backgroundColor: results.aiMode === "model" ? "rgba(102,126,234,0.1)" : "rgba(16,185,129,0.1)", color: results.aiMode === "model" ? "#667EEA" : "#059669" }}>
+                      {results.aiMode === "model" ? <Sparkles className="w-3 h-3" /> : <Cpu className="w-3 h-3" />}
+                      {results.aiMode === "model" ? "Local AI model" : "Built-in parser"}
                     </span>
                   )}
                 </div>

@@ -2,13 +2,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/globals.css';
-import { initSentry } from './services/sentry-config';
+import { ready } from './lib/local-db';
 
-// Initialize Sentry as early as possible
-initSentry();
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Load the on-device database before the first render so every screen
+// sees the user's data immediately.
+ready().finally(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

@@ -10,7 +10,7 @@ import { AISettingsModal } from './AISettingsModal';
 import type { AIInsight } from '../services/ai-engine';
 
 export function SmartInsightsPanel() {
-  const { activeInsights, dismissInsight, globalFocusState, globalEnergyPattern, geminiEnabled } = useAIContext();
+  const { activeInsights, dismissInsight, globalFocusState, globalEnergyPattern, aiReady } = useAIContext();
   const [isExpanded, setIsExpanded] = useState(true);
   const [visibleInsights, setVisibleInsights] = useState<AIInsight[]>([]);
   const [showSettings, setShowSettings] = useState(false);
@@ -100,9 +100,9 @@ export function SmartInsightsPanel() {
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               AI Insights
-              {geminiEnabled && (
+              {aiReady && (
                 <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-white/20 text-white/90">
-                  GEMINI
+                  LOCAL AI
                 </span>
               )}
             </h3>

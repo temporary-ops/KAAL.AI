@@ -5,8 +5,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { processBrainDump, getLiveFeedback } from '../lib/brainDumpOrchestrator';
 import { rankTasks, type RankedTask } from '../lib/rankTasks';
-import { selectTemplate } from '../lib/selectNudge';
-import { templates } from '../lib/nudgeTemplates';
+import { selectTemplate, getTemplateStats } from '../lib/selectNudge';
+import { templates, getUserPersona } from '../lib/nudgeTemplates';
 
 vi.spyOn(console, 'log').mockImplementation(() => {});
 vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -84,34 +84,52 @@ describe('rankTasks', () => {
 });
 
 describe('nudge templates', () => {
-  it('has templates in every category and tone used by the app', () => {
-    const tiered = ['gentle', 'active', 'intervention', 'reengagement_hours'] as const;
-    for (const k of tiered) {
-      for (const tone of ['low', 'medium', 'high'] as const) {
-        expect(templates[k][tone].length, `${k}.${tone}`).toBeGreaterThan(0);
+  it('has all 1,351 templates across 17 categories', () => {
+    const stats = getTemplateStats();
+    expect(stats.total).toBe(1351);
+    expect(Object.keys(stats.by_category)).toHaveLength(17);
+    for (const [cat, n] of Object.entries(stats.by_category)) expect(n, cat).toBeGreaterThanOrEqual(50);
+  });
+
+  it('only uses supported placeholders and has no duplicates', () => {
+    const allowed = new Set(['task', 'task_short', 'mins', 'overdue', 'done_today', 'inactive_hrs', 'inactive_days', 'streak', 'time_of_day', 'day', 'energy']);
+    const seen = new Set<string>();
+    for (const entries of Object.values(templates)) {
+      for (const e of entries) {
+        for (const m of e.text.matchAll(/\{([a-z_]+)\}/g)) expect(allowed.has(m[1]), e.text).toBe(true);
+        expect(seen.has(e.text.toLowerCase()), e.text).toBe(false);
+        seen.add(e.text.toLowerCase());
       }
-    }
-    for (const k of ['context_switch', 'break_reminder', 'reengagement_days', 'celebration', 'streak'] as const) {
-      expect(templates[k].length, k).toBeGreaterThan(0);
     }
   });
 
-  it('fills placeholders in the selected template', () => {
-    for (const nudge_type of ['gentle', 'active', 'intervention', 'celebration', 'streak', 'break_reminder']) {
-      const msg = selectTemplate({
-        nudge_type,
-        energy_level: 2,
-        task_title: 'Write the essay intro',
-        task_estimated_minutes: 25,
-        minutes_overdue: 10,
-        tasks_done_today: 2,
-        inactive_hours: 3,
-        streak_days: 4,
-        last_clicked_tone: null,
-        message_index: 0,
-      } as any);
-      expect(msg.length, nudge_type).toBeGreaterThan(0);
-      expect(msg, nudge_type).not.toMatch(/\{[a-z_]+\}/);
+  it('maps onboarding roles to personas', () => {
+    expect(getUserPersona({ role: 'Developer' })).toBe('Dev');
+    expect(getUserPersona({ role: 'Student' })).toBe('Student');
+    expect(getUserPersona({ role: 'Knowledge worker' })).toBe('KW');
+    expect(getUserPersona({ role: '' })).toBe('Universal');
+  });
+
+  it('fills every placeholder for every nudge type', () => {
+    const types = ['gentle', 'active', 'intervention', 'context_switch', 'break_reminder', 'reengagement_hours', 'reengagement_days', 'celebration', 'streak'];
+    for (const nudge_type of types) {
+      for (let message_index = 0; message_index < 160; message_index++) {
+        const msg = selectTemplate({
+          nudge_type,
+          energy_level: (message_index % 3) + 1,
+          task_title: 'Write the essay intro',
+          task_estimated_minutes: 25,
+          minutes_overdue: 10,
+          tasks_done_today: 2,
+          inactive_hours: (message_index * 7) % 30,
+          streak_days: 4,
+          last_clicked_tone: null,
+          message_index,
+          user_persona: (['Universal', 'Dev', 'Student', 'KW'] as const)[message_index % 4],
+        });
+        expect(msg.length, nudge_type).toBeGreaterThan(0);
+        expect(msg, nudge_type).not.toMatch(/\{[a-z_]+\}/);
+      }
     }
   });
 });

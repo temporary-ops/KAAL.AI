@@ -8,12 +8,10 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { SmartInsightsPanel } from "./components/SmartInsightsPanel";
 import { SkipNavigation } from "./components/SkipNavigation";
 import { Toaster } from "sonner";
-import * as Sentry from "@sentry/react";
 
 // ─── Error Boundary ───────────────────────────────────────────────────────────
 // Catches any uncaught JS error and shows it on screen instead of a blank page.
 // This is the #1 debugging aid — copy the red box text and share it.
-// Now integrated with Sentry for automatic error tracking.
 
 interface EBState { error: Error | null }
 
@@ -21,20 +19,11 @@ class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
   state: EBState = { error: null };
 
   static getDerivedStateFromError(error: Error): EBState {
-    // Send error to Sentry
-    Sentry.captureException(error);
     return { error };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // Log additional context to Sentry
-    Sentry.captureException(error, {
-      contexts: {
-        react: {
-          componentStack: errorInfo.componentStack,
-        },
-      },
-    });
+    console.error('KAAL crashed', error, errorInfo.componentStack);
   }
 
   render() {

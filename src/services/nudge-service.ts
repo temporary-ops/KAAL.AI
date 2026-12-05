@@ -1,15 +1,23 @@
 /**
  * KAAL Nudge Service
- * 
- * Handles:
- * 1. Calling the AI nudge generation API
- * 2. Logging nudge events to Supabase
- * 3. Fetching nudge history
+ *
+ * 1. Writes nudge messages from the on-device template library (1,351 lines,
+ *    persona- and tone-aware). No network, no model needed.
+ * 2. Logs nudge events locally, including the tone used, so KAAL learns which
+ *    tone this person actually responds to.
+ * 3. Reads nudge history.
  */
 
 import { supabase } from './supabase-client';
 import { NudgeType } from '../lib/nudgeEngine';
-import { projectId } from '../utils/supabase/info.tsx';
+import {
+  selectTemplate,
+  getAndIncrementMessageIndex,
+  getPreferredTone,
+  energyLevelToTone,
+} from '../lib/selectNudge';
+import { getUserPersona } from '../lib/nudgeTemplates';
+import { getLocalProfile } from '../lib/local-db';
 
 export interface NudgeGenerationRequest {
   task_title: string;
@@ -31,57 +39,49 @@ export interface NudgeEvent {
   sent_at: string;
   outcome: 'started' | 'deferred' | 'dismissed' | 'ignored' | null;
   response_delay_seconds: number | null;
+  /** Tone tier of the template shown: lets KAAL learn the tone that works. */
+  tone_tier?: 'low' | 'medium' | 'high' | null;
 }
 
-const SUPABASE_URL = `https://${projectId}.supabase.co`;
+export type ToneTier = 'low' | 'medium' | 'high';
 
 /**
- * Generate AI nudge message via Supabase Edge Function
+ * Write a nudge from the template library.
+ * Tone follows what this person has responded to before, else their energy.
  */
 export async function generateNudgeMessage(
-  request: NudgeGenerationRequest
-): Promise<{ message: string; fallback: boolean }> {
+  request: NudgeGenerationRequest & { inactive_hours?: number; streak_days?: number }
+): Promise<{ message: string; tone: ToneTier; fallback: boolean }> {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session?.access_token) {
-      throw new Error('Not authenticated');
-    }
-
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/generate-nudge`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify(request),
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return {
-      message: data.message,
-      fallback: data.fallback || false,
-    };
-
+    const { data: { user } } = await supabase.auth.getUser();
+    const learnedTone = user ? await getPreferredTone(user.id, supabase) : null;
+    const tone = learnedTone ?? energyLevelToTone(request.energy_level);
+    const message = selectTemplate({
+      nudge_type: request.nudge_type,
+      energy_level: request.energy_level,
+      task_title: request.task_title,
+      task_estimated_minutes: request.estimated_minutes,
+      minutes_overdue: request.minutes_overdue,
+      tasks_done_today: request.tasks_done_today,
+      inactive_hours: request.inactive_hours ?? 0,
+      streak_days: request.streak_days ?? 0,
+      last_clicked_tone: learnedTone,
+      message_index: getAndIncrementMessageIndex(),
+      user_persona: getUserPersona({ role: getLocalProfile()?.role }),
+    });
+    return { message, tone, fallback: false };
   } catch (error) {
     console.error('Error generating nudge:', error);
-    // Return fallback message
     return {
       message: getFallbackMessage(request.nudge_type),
+      tone: energyLevelToTone(request.energy_level),
       fallback: true,
     };
   }
 }
 
 /**
- * Log a nudge event to Supabase
+ * Log a nudge event
  */
 export async function logNudgeEvent(event: Omit<NudgeEvent, 'id'>): Promise<void> {
   try {
@@ -95,6 +95,7 @@ export async function logNudgeEvent(event: Omit<NudgeEvent, 'id'>): Promise<void
         sent_at: event.sent_at,
         outcome: event.outcome,
         response_delay_seconds: event.response_delay_seconds,
+        tone_tier: event.tone_tier ?? null,
       });
 
     if (error) {

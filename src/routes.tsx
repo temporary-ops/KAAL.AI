@@ -1,10 +1,8 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, Outlet, useNavigate } from "react-router";
-import { LandingPage } from "./components/LandingPage";
-import { SignInScreen } from "./components/SignInScreen";
-import { SignUpScreen } from "./components/SignUpScreen";
-import { ForgotPasswordScreen } from "./components/ForgotPasswordScreen";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { OnboardingScreen } from "./components/OnboardingScreen";
+import { isOnboarded } from "./lib/local-db";
 import { AppLayout } from "./components/AppLayout";
 import { RootLayout } from "./components/RootLayout";
 const PremiumHomeDashboard = lazy(() => import("./components/PremiumHomeDashboard").then(m => ({ default: m.PremiumHomeDashboard })));
@@ -63,6 +61,10 @@ function FullScreenShell() {
   );
 }
 
+function HomeRedirect() {
+  return <Navigate to={isOnboarded() ? "/dashboard" : "/welcome"} replace />;
+}
+
 function CanvasRoute() {
   const navigate = useNavigate();
   return <CreativeCanvasScreen onClose={() => navigate(-1)} />;
@@ -72,12 +74,14 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      // Public
-      { path: "/", element: <LandingPage /> },
-      { path: "/login", element: <SignInScreen /> },
-      { path: "/signin", element: <SignInScreen /> },
-      { path: "/signup", element: <SignUpScreen /> },
-      { path: "/forgot-password", element: <ForgotPasswordScreen /> },
+      // Entry: first launch goes to onboarding, afterwards straight to the dashboard
+      { path: "/", element: <HomeRedirect /> },
+      { path: "/welcome", element: <OnboardingScreen /> },
+      // Old web-app auth routes
+      { path: "/login", element: <Navigate to="/" replace /> },
+      { path: "/signin", element: <Navigate to="/" replace /> },
+      { path: "/signup", element: <Navigate to="/" replace /> },
+      { path: "/forgot-password", element: <Navigate to="/" replace /> },
 
       // Authenticated, full screen
       {

@@ -5,7 +5,8 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { aiEngine } from '../services/ai-engine';
-import { geminiServiceSecure } from '../services/gemini-service-secure';
+import { kaalAI } from '../services/kaal-ai-service';
+import { subscribe as subscribeAI } from '../services/local-ai';
 import { supabaseService } from '../services/supabase-service';
 import { storageService } from '../services/storage-service';
 import type { SessionAnalytics, FocusState, EnergyPattern, AIInsight } from '../services/ai-engine';
@@ -17,10 +18,10 @@ interface AIContextValue {
   globalFocusState: FocusState | null;
   globalEnergyPattern: EnergyPattern | null;
   activeInsights: AIInsight[];
-  geminiEnabled: boolean;
+  /** True when a local model is loaded and answering. */
+  aiReady: boolean;
   
   // Actions
-  setGeminiAPIKey: (apiKey: string) => Promise<void>;
   startSession: (sessionId: string) => void;
   endSession: () => void;
   updateFocusState: (signals: {
@@ -50,7 +51,7 @@ export function AIProvider({ children }: AIProviderProps) {
   const [globalFocusState, setGlobalFocusState] = useState<FocusState | null>(null);
   const [globalEnergyPattern, setGlobalEnergyPattern] = useState<EnergyPattern | null>(null);
   const [activeInsights, setActiveInsights] = useState<AIInsight[]>([]);
-  const [geminiEnabled, setGeminiEnabled] = useState(false);
+  const [aiReady, setAiReady] = useState(false);
   
   // Refs to prevent excessive processing
   const lastFocusUpdate = useRef(0);
@@ -67,9 +68,8 @@ export function AIProvider({ children }: AIProviderProps) {
         energyPattern: [60, 70, 85, 90, 85, 75, 70, 65, 55, 50, 60, 70]
       });
 
-      // Initialize secure Gemini service (checks for API key in Supabase)
-      await geminiServiceSecure.initialize();
-      setGeminiEnabled(geminiServiceSecure.isAvailable());
+      // Detect the local model (bundled engine / Ollama / LM Studio)
+      void kaalAI.initialize();
 
       // Subscribe to AI engine events
       const handleFocusChange = (state: FocusState) => {
@@ -81,7 +81,7 @@ export function AIProvider({ children }: AIProviderProps) {
           : 0;
         
         const energyLevel = globalEnergyPattern?.current || 75;
-        const nudgeText = geminiServiceSecure.generateQuickNudge(state.level, energyLevel, sessionDuration);
+        const nudgeText = kaalAI.generateQuickNudge(state.level, energyLevel, sessionDuration);
         
         if (nudgeText) {
           const nudge: AIInsight = {
@@ -162,7 +162,7 @@ export function AIProvider({ children }: AIProviderProps) {
         dayOfWeek: new Date().getDay()
       };
 
-      const insights = await geminiServiceSecure.generateDeepInsights(context);
+      const insights = await kaalAI.generateDeepInsights(context);
 
       // Add insights to the panel
       insights.insights.forEach((text, i) => {
@@ -305,12 +305,7 @@ export function AIProvider({ children }: AIProviderProps) {
     return globalEnergyPattern.recommendations;
   }, [globalEnergyPattern]);
 
-  const setGeminiAPIKey = useCallback(async (apiKey: string) => {
-    const err = await geminiServiceSecure.storeUserApiKey(apiKey);
-    if (err) throw new Error(err);
-    await geminiServiceSecure.initialize();
-    setGeminiEnabled(geminiServiceSecure.isAvailable());
-  }, []);
+  useEffect(() => subscribeAI((s) => setAiReady(s.state === 'ready')), []);
 
   const value: AIContextValue = {
     isInitialized,
@@ -318,8 +313,7 @@ export function AIProvider({ children }: AIProviderProps) {
     globalFocusState,
     globalEnergyPattern,
     activeInsights,
-    geminiEnabled,
-    setGeminiAPIKey,
+    aiReady,
     startSession,
     endSession,
     updateFocusState,

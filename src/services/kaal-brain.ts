@@ -19,7 +19,7 @@
 
 import { agentMemory, DailyPlan } from './agent-memory';
 import { fatigueEngine }          from './fatigue-engine';
-import { geminiServiceSecure }    from './gemini-service-secure';
+import { kaalAI } from './kaal-ai-service';
 import type {
   AgentContext, AgentTask,
   AgentEmotion, AgentMessage, AgentToolCall, AgentRichContent,
@@ -47,7 +47,7 @@ export type BrainMessage = AgentMessage & {
   decision?: AgentDecision;
   isProactive?: boolean;   // fired without user asking
   proactiveReason?: string; // "3 tasks haven't moved in 48h"
-  poweredByGemini?: boolean;
+  poweredByAI?: boolean;
 };
 
 // ─── Internal fact system ─────────────────────────────────────────────────────
@@ -683,15 +683,15 @@ class KaalBrain {
     const facts   = observe(ctx);
     const meaning = inferMeaning(userText, facts, ctx);
 
-    // Score actions against context (used for heuristic fallback + Gemini hint)
+    // Score actions against context (used for heuristic fallback + the local model hint)
     const scored  = scoreActions(facts, ctx);
     const action  = scored[0] ?? { id: 'free_time' as ActionId, score: 0.5, requiresFacts: [] };
     const biasedAction = this._biasForUserTopic(action, scored, meaning, facts);
 
-    // Build reasoning trace (always from heuristics — visible regardless of Gemini)
+    // Build reasoning trace (always from heuristics — visible regardless of the local model)
     const heuristicResponse = buildResponse(biasedAction, facts, ctx, userText);
 
-    // ── Try Gemini first ────────────────────────────────────────────────────
+    // ── Try the local model first ────────────────────────────────────────────────────
     // Return a placeholder message immediately, then upgrade it async
     const msgId = `brain-${Date.now()}-${this._msgId++}`;
 
@@ -702,10 +702,10 @@ class KaalBrain {
       ? this._reportingAck(userText, ctx)
       : '';
 
-    // Start Gemini call async — the screen will update the message once resolved
-    this._callGeminiAsync(msgId, userText, ctx, facts, biasedAction, prefix, heuristicResponse);
+    // Start the local model call async — the screen will update the message once resolved
+    this._callModelAsync(msgId, userText, ctx, facts, biasedAction, prefix, heuristicResponse);
 
-    // Return heuristic response immediately (will be upgraded if Gemini succeeds)
+    // Return heuristic response immediately (will be upgraded if the local model succeeds)
     const fullText = prefix ? `${prefix}\n\n${heuristicResponse.text}` : heuristicResponse.text;
 
     return {
@@ -718,11 +718,11 @@ class KaalBrain {
       suggestions: heuristicResponse.suggestions,
       timestamp: Date.now(),
       decision: heuristicResponse.decision,
-      poweredByGemini: false,
+      poweredByAI: false,
     };
   }
 
-  // ── Async Gemini upgrade ──────────────────────────────────────────────────
+  // ── Async the local model upgrade ──────────────────────────────────────────────────
   // Called after the heuristic response is already shown.
   // Resolves via callback if provided.
 
@@ -734,7 +734,7 @@ class KaalBrain {
     setTimeout(() => this._geminiCallbacks.delete(msgId), 30_000);
   }
 
-  private async _callGeminiAsync(
+  private async _callModelAsync(
     msgId: string,
     userText: string,
     ctx: AgentContext,
@@ -756,7 +756,7 @@ class KaalBrain {
     const overdue   = ctx.tasks.filter(t => t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'completed');
     const history   = agentMemory.getConversationHistory(6);
 
-    const geminiResult = await geminiServiceSecure.chatWithKAAL({
+    const modelResult = await kaalAI.chatWithKAAL({
       userText,
       context: {
         tasks: ctx.tasks,
@@ -773,18 +773,18 @@ class KaalBrain {
       conversationHistory: history.map(m => ({ role: m.role, text: m.text })),
     });
 
-    if (!geminiResult) return; // Gemini unavailable — keep heuristic response
+    if (!modelResult) return; // the local model unavailable — keep heuristic response
 
-    // Upgrade the message with Gemini's response
-    const fullText = prefix ? `${prefix}\n\n${geminiResult.text}` : geminiResult.text;
+    // Upgrade the message with the model's response
+    const fullText = prefix ? `${prefix}\n\n${modelResult.text}` : modelResult.text;
 
     const cb = this._geminiCallbacks.get(msgId);
     if (cb) {
       cb({
         text: fullText,
-        emotion: geminiResult.emotion as AgentEmotion,
-        suggestions: geminiResult.suggestions.length > 0 ? geminiResult.suggestions : fallback.suggestions,
-        poweredByGemini: true,
+        emotion: modelResult.emotion as AgentEmotion,
+        suggestions: modelResult.suggestions.length > 0 ? modelResult.suggestions : fallback.suggestions,
+        poweredByAI: true,
       });
       this._geminiCallbacks.delete(msgId);
     }

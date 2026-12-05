@@ -10,8 +10,6 @@
 import { supabase } from './supabase-client';
 import { authService } from './auth-service';
 import { createTaskCreatedEvent, createTaskCompletedEvent, createTaskDeletedEvent } from './timeline-service';
-import { ClarityTracking } from './clarity-service';
-import { GoogleAnalytics } from './google-analytics-service';
 
 // =====================================================
 // UTILITY FUNCTIONS
@@ -247,16 +245,6 @@ export async function createTask(task: Omit<Task, 'id' | 'userId' | 'createdAt' 
       // Don't fail the task creation if timeline logging fails
     }
 
-    // Track in Clarity
-    ClarityTracking.taskCreated();
-
-    // Track in Google Analytics
-    GoogleAnalytics.tasks.created(camelTask.id, {
-      priority: camelTask.priority,
-      has_due_date: !!camelTask.dueDate,
-      energy_level: camelTask.energyLevel,
-    });
-
     return { success: true, data: camelTask };
   } catch (error: any) {
     console.error('Error in createTask:', error);
@@ -374,12 +362,6 @@ export async function deleteTask(taskId: string): Promise<ServiceResult<void>> {
       console.error('Error creating timeline event:', timelineError);
     }
 
-    // Track in Clarity
-    ClarityTracking.taskDeleted();
-
-    // Track in Google Analytics
-    GoogleAnalytics.tasks.deleted(taskId);
-
     return { success: true };
   } catch (error: any) {
     console.error('❌ Exception in deleteTask:', error);
@@ -458,12 +440,6 @@ export async function toggleTaskComplete(taskId: string): Promise<ServiceResult<
       } catch (timelineError) {
         console.error('Error creating timeline event:', timelineError);
       }
-      
-      // Track in Clarity
-      ClarityTracking.taskCompleted();
-
-      // Track in Google Analytics
-      GoogleAnalytics.tasks.completed(camelTask.id);
     }
 
     return { success: true, data: camelTask };

@@ -219,6 +219,7 @@ function TaskRow({ task, onComplete, isTopRanked }: { task: Task; onComplete: (i
 export function PremiumHomeDashboard() {
   const [currentTime] = useState(new Date());
   const [showFocusFlowModal, setShowFocusFlowModal] = useState(false);
+  const currentNudgeToneRef = useRef<'low' | 'medium' | 'high' | null>(null);
   const [streak, setStreak] = useState({ current: 0, longest: 0, lastActive: "" });
   const [todayStats, setTodayStats] = useState<TodayStats>({ focusMinutes: 0, tasksCompleted: 0, sessionsCount: 0 });
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -341,7 +342,7 @@ export function PremiumHomeDashboard() {
 
         setNudgeLoading(true);
         const historyHint = await getNudgeHistoryHint();
-        const { message } = await generateNudgeMessage({
+        const { message, tone } = await generateNudgeMessage({
           task_title: decision.task.title || 'Untitled task',
           estimated_minutes: decision.task.estimated_minutes || 25,
           nudge_type: decision.type,
@@ -352,6 +353,7 @@ export function PremiumHomeDashboard() {
           history_hint: historyHint,
         });
         setCurrentNudgeMessage(message);
+        currentNudgeToneRef.current = tone;
         setNudgeLoading(false);
 
         const { data: { user } } = await supabase.auth.getUser();
@@ -364,6 +366,7 @@ export function PremiumHomeDashboard() {
             sent_at: new Date().toISOString(),
             outcome: null,
             response_delay_seconds: null,
+            tone_tier: currentNudgeToneRef.current,
           });
         }
       }
@@ -446,6 +449,7 @@ export function PremiumHomeDashboard() {
         user_id: user.id,
         task_id: taskId,
         nudge_type: nudgeEngine.current_nudge.type,
+        tone_tier: currentNudgeToneRef.current,
         nudge_message: currentNudgeMessage || '',
         sent_at: new Date(nudgeEngine.last_nudge_sent_at || Date.now()).toISOString(),
         outcome: 'started',
@@ -477,6 +481,7 @@ export function PremiumHomeDashboard() {
         user_id: user.id,
         task_id: taskId,
         nudge_type: nudgeEngine.current_nudge.type,
+        tone_tier: currentNudgeToneRef.current,
         nudge_message: currentNudgeMessage || '',
         sent_at: new Date(nudgeEngine.last_nudge_sent_at || Date.now()).toISOString(),
         outcome: 'deferred',
@@ -499,6 +504,7 @@ export function PremiumHomeDashboard() {
         user_id: user.id,
         task_id: nudgeEngine.current_nudge.task.id || null,
         nudge_type: nudgeEngine.current_nudge.type,
+        tone_tier: currentNudgeToneRef.current,
         nudge_message: currentNudgeMessage || '',
         sent_at: new Date(nudgeEngine.last_nudge_sent_at || Date.now()).toISOString(),
         outcome: 'dismissed',
@@ -524,6 +530,7 @@ export function PremiumHomeDashboard() {
         user_id: user.id,
         task_id: toTaskId,
         nudge_type: nudgeEngine.current_nudge.type,
+        tone_tier: currentNudgeToneRef.current,
         nudge_message: currentNudgeMessage || '',
         sent_at: new Date(nudgeEngine.last_nudge_sent_at || Date.now()).toISOString(),
         outcome: 'started',

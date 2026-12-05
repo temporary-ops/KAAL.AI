@@ -1,10 +1,9 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// KAAL Nudge Selection Engine
-// Selects the right template and injects variables
-// Runs entirely in browser, zero API cost
+// KAAL Nudge Selection Engine - 1,351 Template System
+// Persona-aware selection with behavioral learning
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { templates } from './nudgeTemplates';
+import { templates, getUserPersona, filterByPersona, type Persona, type TemplateEntry } from './nudgeTemplates';
 
 export interface NudgeContext {
   nudge_type: string;
@@ -13,26 +12,26 @@ export interface NudgeContext {
   task_estimated_minutes: number;
   minutes_overdue: number;
   tasks_done_today: number;
-  inactive_hours: number; // hours since last visit
-  streak_days: number; // current daily check-in streak
+  inactive_hours: number;
+  streak_days: number;
   last_clicked_tone: string | null; // 'low' | 'medium' | 'high' | null
-  // last_clicked_tone = the energy level category of the last notification the user clicked
-  // This is how KAAL learns which tone works for this person
-  message_index: number; // increment per session to avoid repetition
+  message_index: number;
+  user_persona?: Persona; // New: persona targeting
 }
 
 /**
- * Main selection function
+ * Main selection function with persona awareness
  * Takes user context and returns a personalized nudge message
  */
 export function selectTemplate(ctx: NudgeContext): string {
-  // Step 1: pick energy tier
-  // If we have behavioral data (last_clicked_tone), bias toward that tone
-  // Otherwise use the current energy_level
+  // Step 1: Determine persona
+  const persona = ctx.user_persona || 'Universal';
+
+  // Step 2: Pick energy tier
   let tier: 'low' | 'medium' | 'high';
   
   if (ctx.last_clicked_tone) {
-    tier = ctx.last_clicked_tone as 'low' | 'medium' | 'high'; // use what has worked before
+    tier = ctx.last_clicked_tone as 'low' | 'medium' | 'high';
   } else {
     tier =
       ctx.energy_level === 1
@@ -42,37 +41,61 @@ export function selectTemplate(ctx: NudgeContext): string {
         : 'high';
   }
 
-  // Step 2: get the right template array
+  // Step 3: Get the right template array with persona filtering
   let pool: string[] = [];
+  const nudgeType = ctx.nudge_type;
 
-  if (ctx.nudge_type === 'gentle') pool = templates.gentle[tier];
-  if (ctx.nudge_type === 'active') pool = templates.active[tier];
-  if (ctx.nudge_type === 'intervention') pool = templates.intervention[tier];
-  if (ctx.nudge_type === 'context_switch') pool = templates.context_switch;
-  if (ctx.nudge_type === 'break_reminder') pool = templates.break_reminder;
-  if (ctx.nudge_type === 'reengagement_days') pool = templates.reengagement_days;
-  if (ctx.nudge_type === 'celebration') pool = templates.celebration;
-  if (ctx.nudge_type === 'streak') pool = templates.streak;
-  if (ctx.nudge_type === 'reengagement_hours') {
-    pool =
-      ctx.inactive_hours < 6
-        ? templates.reengagement_hours.low
-        : ctx.inactive_hours < 12
-        ? templates.reengagement_hours.medium
-        : templates.reengagement_hours.high;
+  // Map nudge types to template categories
+  if (nudgeType === 'gentle') {
+    const category = tier === 'low' ? templates.gentle_low
+                   : tier === 'medium' ? templates.gentle_medium
+                   : templates.gentle_high;
+    pool = filterByPersona(category, persona);
+  }
+  else if (nudgeType === 'active') {
+    const category = tier === 'low' ? templates.active_low
+                   : tier === 'medium' ? templates.active_medium
+                   : templates.active_high;
+    pool = filterByPersona(category, persona);
+  }
+  else if (nudgeType === 'intervention') {
+    const category = tier === 'low' ? templates.intervention_low
+                   : tier === 'medium' ? templates.intervention_medium
+                   : templates.intervention_high;
+    pool = filterByPersona(category, persona);
+  }
+  else if (nudgeType === 'context_switch') {
+    pool = filterByPersona(templates.context_switch, persona);
+  }
+  else if (nudgeType === 'break_reminder') {
+    pool = filterByPersona(templates.break_reminder, persona);
+  }
+  else if (nudgeType === 'reengagement_hours') {
+    const category = ctx.inactive_hours < 6 ? templates.reengagement_hours_low
+                   : ctx.inactive_hours < 12 ? templates.reengagement_hours_medium
+                   : templates.reengagement_hours_high;
+    pool = filterByPersona(category, persona);
+  }
+  else if (nudgeType === 'reengagement_days') {
+    pool = filterByPersona(templates.reengagement_days, persona);
+  }
+  else if (nudgeType === 'celebration') {
+    pool = filterByPersona(templates.celebration, persona);
+  }
+  else if (nudgeType === 'streak') {
+    pool = filterByPersona(templates.streak, persona);
   }
 
   // Fallback if pool is empty
   if (pool.length === 0) {
-    pool = templates.gentle.medium;
+    pool = filterByPersona(templates.gentle_medium, 'Universal');
   }
 
-  // Step 3: pick from pool using message_index to avoid repetition
-  // cycle through the pool, never repeat until all have been shown
+  // Step 4: Pick from pool using message_index to avoid repetition
   const index = ctx.message_index % pool.length;
   let template = pool[index];
 
-  // Step 4: inject variables
+  // Step 5: Inject variables
   const words = ctx.task_title.split(' ');
   const task_short =
     words.length > 3 ? words.slice(0, 3).join(' ') + '...' : ctx.task_title;
@@ -113,14 +136,13 @@ export function getAndIncrementMessageIndex(): number {
   const key = 'kaal_msg_index';
   const stored = localStorage.getItem(key);
   const current = stored ? parseInt(stored, 10) : 0;
-  const next = (current + 1) % 1000; // Reset at 1000 to prevent overflow
+  const next = (current + 1) % 10000; // Reset at 10000 to cycle through all templates multiple times
   localStorage.setItem(key, String(next));
   return current;
 }
 
 /**
  * Get user's preferred tone from behavioral data
- * Query nudge_events to find which tone gets the most 'started' outcomes
  */
 export async function getPreferredTone(
   userId: string,
@@ -131,7 +153,7 @@ export async function getPreferredTone(
     .select('tone_tier')
     .eq('user_id', userId)
     .eq('outcome', 'started')
-    .gte('sent_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()) // last 30 days
+    .gte('sent_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
     .not('tone_tier', 'is', null);
 
   if (error || !data || data.length === 0) {
@@ -165,4 +187,23 @@ export function energyLevelToTone(energyLevel: number): 'low' | 'medium' | 'high
   if (energyLevel === 1) return 'low';
   if (energyLevel === 2) return 'medium';
   return 'high';
+}
+
+/**
+ * Template statistics, computed from the library itself.
+ */
+export function getTemplateStats(): {
+  total: number;
+  by_category: Record<string, number>;
+  by_persona: Record<Persona, number>;
+} {
+  const by_category: Record<string, number> = {};
+  const by_persona: Record<Persona, number> = { Student: 0, Dev: 0, KW: 0, Universal: 0 };
+  let total = 0;
+  for (const [category, entries] of Object.entries(templates)) {
+    by_category[category] = entries.length;
+    total += entries.length;
+    for (const e of entries as TemplateEntry[]) by_persona[e.persona] += 1;
+  }
+  return { total, by_category, by_persona };
 }
