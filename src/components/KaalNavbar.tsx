@@ -21,6 +21,18 @@ import {
   LogOut,
   ChevronLeft,
   Search,
+  CalendarDays,
+  Bell,
+  Users,
+  Archive,
+  Inbox,
+  History,
+  LineChart,
+  Moon,
+  Bookmark,
+  FolderKanban,
+  Plug,
+  HelpCircle,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -42,6 +54,26 @@ const CORE_NAV: NavItem[] = [
   { icon: Zap,             label: "Energy",     to: "/energy" },
 ];
 
+const PLAN_NAV: NavItem[] = [
+  { icon: CalendarDays, label: "Calendar",  to: "/calendar" },
+  { icon: Bell,         label: "Reminders", to: "/reminders" },
+  { icon: Users,        label: "Meetings",  to: "/meetings" },
+  { icon: Archive,      label: "Backlog",   to: "/backlog" },
+  { icon: Inbox,        label: "Inbox",     to: "/inbox" },
+];
+
+const REFLECT_NAV: NavItem[] = [
+  { icon: History,      label: "Timeline",       to: "/timeline" },
+  { icon: LineChart,    label: "Weekly Insights", to: "/insights" },
+  { icon: Moon,         label: "Daily Checkout", to: "/checkout" },
+  { icon: Bookmark,     label: "Save States",    to: "/save-states" },
+];
+
+const WORKSPACE_NAV: NavItem[] = [
+  { icon: FolderKanban, label: "Workspaces",   to: "/workspace" },
+  { icon: Plug,         label: "Integrations", to: "/integrations" },
+];
+
 const AI_NAV: NavItem[] = [
   { icon: Brain, label: "KAAL Agent", to: "/agent", ai: true },
 ];
@@ -49,6 +81,7 @@ const AI_NAV: NavItem[] = [
 const BOTTOM_NAV: NavItem[] = [
   { icon: User,     label: "Profile",  to: "/profile" },
   { icon: Settings, label: "Settings", to: "/settings" },
+  { icon: HelpCircle, label: "Help", to: "/help" },
 ];
 
 const COLLAPSED_KEY = "kaal_sidebar_collapsed";
@@ -220,7 +253,9 @@ export function KaalNavbar() {
   });
 
   const isActive = (path: string) =>
-    location.pathname === path || (path === "/dashboard" && location.pathname === "/");
+    location.pathname === path ||
+    (path !== "/" && location.pathname.startsWith(path + "/")) ||
+    (path === "/dashboard" && location.pathname === "/");
 
   // Persist collapse state
   useEffect(() => {
@@ -397,6 +432,45 @@ export function KaalNavbar() {
         <div className="space-y-0.5 mb-4">
           <SectionLabel label="Core" collapsed={collapsed} />
           {CORE_NAV.map(item => (
+            <NavLink
+              key={item.to}
+              item={item}
+              active={isActive(item.to)}
+              collapsed={collapsed}
+            />
+          ))}
+        </div>
+
+        {/* Plan section */}
+        <div className="space-y-0.5 mb-4">
+          <SectionLabel label="Plan" collapsed={collapsed} />
+          {PLAN_NAV.map(item => (
+            <NavLink
+              key={item.to}
+              item={item}
+              active={isActive(item.to)}
+              collapsed={collapsed}
+            />
+          ))}
+        </div>
+
+        {/* Reflect section */}
+        <div className="space-y-0.5 mb-4">
+          <SectionLabel label="Reflect" collapsed={collapsed} />
+          {REFLECT_NAV.map(item => (
+            <NavLink
+              key={item.to}
+              item={item}
+              active={isActive(item.to)}
+              collapsed={collapsed}
+            />
+          ))}
+        </div>
+
+        {/* Workspace section */}
+        <div className="space-y-0.5 mb-4">
+          <SectionLabel label="Workspace" collapsed={collapsed} />
+          {WORKSPACE_NAV.map(item => (
             <NavLink
               key={item.to}
               item={item}

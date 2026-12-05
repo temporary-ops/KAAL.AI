@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Navigate, Outlet, useNavigate } from "react-router";
 import { LandingPage } from "./components/LandingPage";
 import { SignInScreen } from "./components/SignInScreen";
 import { SignUpScreen } from "./components/SignUpScreen";
@@ -14,110 +14,105 @@ import { EnergyHubScreen } from "./components/EnergyHubScreen";
 import { ProfileScreen } from "./components/ProfileScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { KaalAgentScreenSimplified as KaalAgentScreen } from "./components/KaalAgentScreenSimplified";
+import { CalendarScreen } from "./components/CalendarScreen";
+import { RemindersScreen } from "./components/RemindersScreen";
+import { MeetingsScreen } from "./components/MeetingsScreen";
+import { BacklogScreen } from "./components/BacklogScreen";
+import { InboxScreen } from "./components/InboxScreen";
+import { TimelineScreen } from "./components/TimelineScreen";
+import { WeeklyInsights } from "./components/WeeklyInsights";
+import { DailyCheckoutScreen } from "./components/DailyCheckoutScreen";
+import { SaveStatesScreen } from "./components/SaveStatesScreen";
+import { IntegrationsScreen } from "./components/IntegrationsScreen";
+import { WorkspaceDirectoryScreen } from "./components/WorkspaceDirectoryScreen";
+import { ProjectOverviewScreen } from "./components/WorkspaceActivityScreen";
+import { ShareScreen } from "./components/ShareScreen";
+import { CreativeCanvasScreen } from "./components/CreativeCanvasScreen";
+import { HelpScreen } from "./components/HelpScreen";
+
+/** Authenticated pages that render inside the sidebar shell. */
+function AppShell() {
+  return (
+    <ProtectedRoute>
+      <AppLayout>
+        <Outlet />
+      </AppLayout>
+    </ProtectedRoute>
+  );
+}
+
+/** Authenticated full-screen pages (no sidebar). */
+function FullScreenShell() {
+  return (
+    <ProtectedRoute>
+      <Outlet />
+    </ProtectedRoute>
+  );
+}
+
+function CanvasRoute() {
+  const navigate = useNavigate();
+  return <CreativeCanvasScreen onClose={() => navigate(-1)} />;
+}
 
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
+      // Public
+      { path: "/", element: <LandingPage /> },
+      { path: "/login", element: <SignInScreen /> },
+      { path: "/signin", element: <SignInScreen /> },
+      { path: "/signup", element: <SignUpScreen /> },
+      { path: "/forgot-password", element: <ForgotPasswordScreen /> },
+
+      // Authenticated, full screen
       {
-        path: "/",
-        element: <LandingPage />,
+        element: <FullScreenShell />,
+        children: [
+          { path: "/focus", element: <FocusSessionScreen /> },
+          { path: "/canvas", element: <CanvasRoute /> },
+        ],
       },
+      { path: "/focus-session", element: <Navigate to="/focus" replace /> },
+
+      // Authenticated, inside the app shell
       {
-        path: "/login",
-        element: <SignInScreen />,
+        element: <AppShell />,
+        children: [
+          { path: "/dashboard", element: <PremiumHomeDashboard /> },
+          { path: "/tasks", element: <TasksScreen /> },
+          { path: "/analytics", element: <AnalyticsScreen /> },
+          { path: "/energy", element: <EnergyHubScreen /> },
+          { path: "/agent", element: <KaalAgentScreen /> },
+
+          // Planning
+          { path: "/calendar", element: <CalendarScreen /> },
+          { path: "/reminders", element: <RemindersScreen /> },
+          { path: "/meetings", element: <MeetingsScreen /> },
+          { path: "/backlog", element: <BacklogScreen /> },
+          { path: "/inbox", element: <InboxScreen /> },
+
+          // Reflection
+          { path: "/timeline", element: <TimelineScreen /> },
+          { path: "/insights", element: <WeeklyInsights /> },
+          { path: "/checkout", element: <DailyCheckoutScreen /> },
+          { path: "/save-states", element: <SaveStatesScreen /> },
+
+          // Workspaces & sharing
+          { path: "/workspace", element: <WorkspaceDirectoryScreen /> },
+          { path: "/workspace/:projectId", element: <ProjectOverviewScreen /> },
+          { path: "/share", element: <ShareScreen /> },
+          { path: "/integrations", element: <IntegrationsScreen /> },
+
+          // Account
+          { path: "/profile", element: <ProfileScreen /> },
+          { path: "/settings", element: <SettingsScreen /> },
+          { path: "/help", element: <HelpScreen /> },
+        ],
       },
-      {
-        path: "/signin",
-        element: <SignInScreen />,
-      },
-      {
-        path: "/signup",
-        element: <SignUpScreen />,
-      },
-      {
-        path: "/forgot-password",
-        element: <ForgotPasswordScreen />,
-      },
-      {
-        path: "/dashboard",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <PremiumHomeDashboard />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/tasks",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <TasksScreen />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/focus",
-        Component: FocusSessionScreen,
-      },
-      {
-        path: "/analytics",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <AnalyticsScreen />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/energy",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <EnergyHubScreen />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/profile",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <ProfileScreen />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/settings",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <SettingsScreen />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/agent",
-        element: (
-          <ProtectedRoute>
-            <AppLayout>
-              <KaalAgentScreen />
-            </AppLayout>
-          </ProtectedRoute>
-        ),
-      },
-      // Redirect any other routes to landing page
-      {
-        path: "*",
-        element: <LandingPage />,
-      },
+
+      { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
 ]);

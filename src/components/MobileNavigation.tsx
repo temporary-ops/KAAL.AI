@@ -9,7 +9,19 @@ import {
   Clock,
   Settings,
   Menu,
-  X
+  X,
+  Timer,
+  Bell,
+  Users,
+  Archive,
+  Inbox,
+  LineChart,
+  Moon,
+  BarChart2,
+  FolderKanban,
+  Plug,
+  User,
+  HelpCircle
 } from 'lucide-react';
 
 /**
@@ -28,9 +40,21 @@ const mainNavItems = [
 ];
 
 const secondaryNavItems = [
-  { path: '/focus-session', icon: Brain, label: 'Focus Session' },
+  { path: '/focus', icon: Timer, label: 'Focus Session' },
+  { path: '/calendar', icon: Calendar, label: 'Calendar' },
+  { path: '/reminders', icon: Bell, label: 'Reminders' },
+  { path: '/meetings', icon: Users, label: 'Meetings' },
+  { path: '/backlog', icon: Archive, label: 'Backlog' },
+  { path: '/inbox', icon: Inbox, label: 'Inbox' },
   { path: '/timeline', icon: Clock, label: 'Timeline' },
-  { path: '/settings', icon: Settings, label: 'Settings' }
+  { path: '/insights', icon: LineChart, label: 'Weekly Insights' },
+  { path: '/checkout', icon: Moon, label: 'Daily Checkout' },
+  { path: '/analytics', icon: BarChart2, label: 'Analytics' },
+  { path: '/workspace', icon: FolderKanban, label: 'Workspaces' },
+  { path: '/integrations', icon: Plug, label: 'Integrations' },
+  { path: '/profile', icon: User, label: 'Profile' },
+  { path: '/settings', icon: Settings, label: 'Settings' },
+  { path: '/help', icon: HelpCircle, label: 'Help' }
 ];
 
 export function MobileNavigation() {
