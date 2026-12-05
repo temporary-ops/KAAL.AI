@@ -52,8 +52,11 @@ everything.
   `.msi`, built by the release workflow on `windows-latest`.
 - **WebView2:** Windows 11 and up-to-date Windows 10 already have it; the
   installer includes the small bootstrapper for machines that don't.
-- **Unsigned builds:** until the app is code-signed, SmartScreen shows "Windows
-  protected your PC". Choose *More info → Run anyway*.
+- **Code signing:** release builds are signed automatically once the signing
+  secrets are added (Azure Artifact Signing or another provider for Windows;
+  Developer ID + notarization for macOS). See [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
+  Unsigned builds show SmartScreen's "Windows protected your PC": choose
+  *More info → Run anyway*.
 - **Storage:** models live in `%LOCALAPPDATA%\ai.kaal.desktop\models` (not the
   roaming profile).
 - **Engine lifetime:** the bundled engine is placed in a job object, so Windows

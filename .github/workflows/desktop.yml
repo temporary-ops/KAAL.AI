@@ -132,14 +132,60 @@ jobs:
             }
           }
 
+      # ── Code signing (docs/CODE_SIGNING.md). Each part is skipped, with a
+      # warning, when its secrets aren't set; builds then stay unsigned.
+      - name: Configure code signing
+        run: node scripts/configure-signing.mjs
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_ARTIFACT_SIGNING_ENDPOINT: ${{ secrets.AZURE_ARTIFACT_SIGNING_ENDPOINT }}
+          AZURE_ARTIFACT_SIGNING_ACCOUNT: ${{ secrets.AZURE_ARTIFACT_SIGNING_ACCOUNT }}
+          AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+          WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      # Tauri signs the app and installer; the AI engines are signed here first
+      - name: Sign AI engines (Windows)
+        if: runner.os == 'Windows' && env.KAAL_SIGNING == 'on'
+        run: node scripts/configure-signing.mjs --sign-sidecars
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_ARTIFACT_SIGNING_ENDPOINT: ${{ secrets.AZURE_ARTIFACT_SIGNING_ENDPOINT }}
+          AZURE_ARTIFACT_SIGNING_ACCOUNT: ${{ secrets.AZURE_ARTIFACT_SIGNING_ACCOUNT }}
+          AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+          WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND }}
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Used by the Windows sign command that Tauri runs (APPLE_* come from
+          # the configure step via $GITHUB_ENV)
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
-          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }} ${{ matrix.arm64 && '--bundles nsis' || '' }}
+          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }} ${{ matrix.arm64 && '--bundles nsis' || '' }} ${{ env.KAAL_SIGNING_ARGS }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: KAAL ${{ github.ref_name }}
           releaseDraft: true
+
+      - name: Verify signatures
+        if: env.KAAL_SIGNING == 'on'
+        run: node scripts/configure-signing.mjs --verify
+        env:
+          TAURI_TARGET_TRIPLE: ${{ matrix.target }}
 
       - name: Upload installers
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}

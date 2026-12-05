@@ -54,6 +54,10 @@
       "nsis": {
         "installMode": "currentUser"
       }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "hardenedRuntime": true
     }
   }
 }
