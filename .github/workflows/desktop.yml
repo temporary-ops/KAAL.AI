@@ -148,6 +148,17 @@ jobs:
             }
           }
 
+      # Release builds take their version from the tag (v0.1.2 -> 0.1.2), so
+      # installer names and the app's reported version always match the release
+      - name: Version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          echo "{\"version\": \"$v\"}" > src-tauri/tauri.version.conf.json
+          echo "KAAL_VERSION_ARGS=--config src-tauri/tauri.version.conf.json" >> "$GITHUB_ENV"
+          echo "Building version $v"
+
       # ── Code signing (docs/CODE_SIGNING.md). Each part is skipped, with a
       # warning, when its secrets aren't set; builds then stay unsigned.
       - name: Configure code signing
@@ -192,7 +203,7 @@ jobs:
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
-          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }} ${{ matrix.arm64 && '--bundles nsis' || '' }} ${{ env.KAAL_SIGNING_ARGS }}
+          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }} ${{ matrix.arm64 && '--bundles nsis' || '' }} ${{ env.KAAL_SIGNING_ARGS }} ${{ env.KAAL_VERSION_ARGS }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: KAAL ${{ github.ref_name }}
           releaseDraft: true

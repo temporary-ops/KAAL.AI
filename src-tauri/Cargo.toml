@@ -1,6 +1,6 @@
 [package]
 name = "kaal"
-version = "0.1.0"
+version = "0.1.1"
 description = "KAAL: an offline executive-function assistant"
 edition = "2021"
 rust-version = "1.80"
