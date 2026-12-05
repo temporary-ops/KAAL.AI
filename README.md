@@ -139,8 +139,8 @@ Glassmorphism design with accessibility first:
 ### **1. Clone Repository**
 
 ```bash
-git clone https://github.com/yourusername/kaal.git
-cd kaal
+git clone https://github.com/jayarama-06/KAAL.AI.git
+cd KAAL.AI
 ```
 
 ### **2. Install Dependencies**
@@ -157,18 +157,15 @@ Copy `.env.example` to `.env.local`:
 cp .env.example .env.local
 ```
 
-Edit `.env.local` and add your credentials:
+All variables are optional. Without them the app uses the project defaults in
+`src/utils/supabase/info.tsx`. Set them to point at your own services:
 
 ```bash
-# Required
-VITE_SUPABASE_URL=your-supabase-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-
-# Optional - Analytics
-VITE_GA4_MEASUREMENT_ID=your-ga4-id
-VITE_CLARITY_PROJECT_ID=your-clarity-id
-VITE_MIXPANEL_TOKEN=your-mixpanel-token
-VITE_SENTRY_DSN=your-sentry-dsn
+VITE_SUPABASE_URL=            # Supabase project URL
+VITE_SUPABASE_ANON_KEY=       # Supabase anon (public) key
+VITE_GOOGLE_CLIENT_ID=        # Enables Google Calendar sync
+VITE_ONESIGNAL_APP_ID=        # Enables push notifications
+VITE_SENTRY_DSN=              # Error tracking (disabled in `npm run dev`)
 ```
 
 ### **4. Database Setup**
@@ -182,11 +179,11 @@ npm install -g supabase
 # Link to your project
 supabase link --project-ref your-project-ref
 
-# Run migrations
-supabase db push
+# Run migrations (they live under src/supabase)
+supabase db push --workdir src
 ```
 
-Or manually run SQL files from `/supabase/migrations/` in Supabase SQL editor.
+Or run the SQL files from `src/supabase/migrations/` manually in the Supabase SQL editor.
 
 ### **5. Start Development Server**
 
@@ -194,7 +191,7 @@ Or manually run SQL files from `/supabase/migrations/` in Supabase SQL editor.
 npm run dev
 ```
 
-Open http://localhost:5173
+Open http://localhost:3000
 
 ### **6. Build for Production**
 
@@ -298,22 +295,22 @@ Monitors for burnout signals:
 ## 🧪 Testing
 
 ```bash
-# Run tests
-npm run test
-
-# Run tests with coverage
-npm run test:coverage
+# Run tests (Vitest)
+npm test
 
 # Type checking
-npm run type-check
+npm run typecheck
 
-# Linting
-npm run lint
+# Production build
+npm run build
 ```
 
 ---
 
 ## 📦 Deployment
+
+The production build goes to `build/`. `public/_redirects` sends every path to
+`index.html` so client-side routes work on Netlify.
 
 ### **Netlify (Recommended)**
 
@@ -322,7 +319,7 @@ npm run lint
 npm run build
 
 # Publish directory
-dist
+build
 
 # Environment variables
 # Add all VITE_* variables from .env.local
