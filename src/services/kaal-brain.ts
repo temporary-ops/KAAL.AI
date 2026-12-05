@@ -726,12 +726,56 @@ class KaalBrain {
   // Called after the heuristic response is already shown.
   // Resolves via callback if provided.
 
-  private _geminiCallbacks = new Map<string, (msg: Partial<BrainMessage>) => void>();
+  private _upgradeCallbacks = new Map<string, (msg: Partial<BrainMessage>) => void>();
 
   registerUpgradeCallback(msgId: string, cb: (msg: Partial<BrainMessage>) => void) {
-    this._geminiCallbacks.set(msgId, cb);
-    // Auto-expire after 30s
-    setTimeout(() => this._geminiCallbacks.delete(msgId), 30_000);
+    this._upgradeCallbacks.set(msgId, cb);
+    // Local CPU inference can be slow: allow up to 2 minutes
+    setTimeout(() => this._upgradeCallbacks.delete(msgId), 120_000);
+  }
+
+  /**
+   * Like respond(), but waits for the local model when one is running.
+   * Falls back to the instant rule-based answer if the model is unavailable
+   * or fails, so the user always gets a reply.
+   */
+  async respondAsync(
+    userText: string,
+    ctx: AgentContext,
+    onText?: (textSoFar: string) => void,
+  ): Promise<BrainMessage> {
+    const facts   = observe(ctx);
+    const meaning = inferMeaning(userText, facts, ctx);
+    const scored  = scoreActions(facts, ctx);
+    const action  = scored[0] ?? { id: 'free_time' as ActionId, score: 0.5, requiresFacts: [] };
+    const biasedAction = this._biasForUserTopic(action, scored, meaning, facts);
+    const heuristic = buildResponse(biasedAction, facts, ctx, userText);
+    const prefix = meaning.isVenting
+      ? this._ventingAck(userText, facts)
+      : meaning.isReporting
+      ? this._reportingAck(userText, ctx)
+      : '';
+    const base: BrainMessage = {
+      id: `brain-${Date.now()}-${this._msgId++}`,
+      role: 'kaal',
+      text: prefix ? `${prefix}\n\n${heuristic.text}` : heuristic.text,
+      emotion: heuristic.emotion,
+      richContent: heuristic.richContent,
+      toolCalls: heuristic.toolCalls,
+      suggestions: heuristic.suggestions,
+      timestamp: Date.now(),
+      decision: heuristic.decision,
+      poweredByAI: false,
+    };
+    if (!kaalAI.isAvailable()) return base;
+    if (onText) {
+      // Streamed plain-text reply; emotion and suggestions come from the rules
+      const withPrefix = (t: string) => (prefix ? `${prefix}\n\n${t}` : t);
+      const text = await kaalAI.streamChat(this._chatParams(userText, ctx, facts, biasedAction), (t) => onText(withPrefix(t)));
+      return text ? { ...base, text: withPrefix(text), poweredByAI: true, timestamp: Date.now() } : base;
+    }
+    const upgrade = await this._modelUpgrade(userText, ctx, facts, biasedAction, prefix, heuristic);
+    return upgrade ? { ...base, ...upgrade, timestamp: Date.now() } : base;
   }
 
   private async _callModelAsync(
@@ -743,6 +787,16 @@ class KaalBrain {
     prefix: string,
     fallback: ReturnType<typeof buildResponse>,
   ) {
+    const upgrade = await this._modelUpgrade(userText, ctx, facts, action, prefix, fallback);
+    if (!upgrade) return; // local model unavailable — keep heuristic response
+    const cb = this._upgradeCallbacks.get(msgId);
+    if (cb) {
+      cb(upgrade);
+      this._upgradeCallbacks.delete(msgId);
+    }
+  }
+
+  private _chatParams(userText: string, ctx: AgentContext, facts: Fact[], action: ScoredAction) {
     const actionLabels: Record<string, string> = {
       force_break: 'force a break immediately', suggest_break: 'suggest taking a break soon',
       tackle_overdue: 'address overdue tasks first', start_priority: 'start the top-priority task',
@@ -756,7 +810,7 @@ class KaalBrain {
     const overdue   = ctx.tasks.filter(t => t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'completed');
     const history   = agentMemory.getConversationHistory(6);
 
-    const modelResult = await kaalAI.chatWithKAAL({
+    return {
       userText,
       context: {
         tasks: ctx.tasks,
@@ -771,23 +825,26 @@ class KaalBrain {
       precomputedSignals: facts.slice(0, 6).map(f => ({ label: f.label, weight: f.weight, detail: f.detail })),
       recommendedAction: actionLabels[action.id] ?? action.id,
       conversationHistory: history.map(m => ({ role: m.role, text: m.text })),
-    });
+    };
+  }
 
-    if (!modelResult) return; // the local model unavailable — keep heuristic response
+  private async _modelUpgrade(
+    userText: string,
+    ctx: AgentContext,
+    facts: Fact[],
+    action: ScoredAction,
+    prefix: string,
+    fallback: ReturnType<typeof buildResponse>,
+  ) {
+    const modelResult = await kaalAI.chatWithKAAL(this._chatParams(userText, ctx, facts, action));
+    if (!modelResult) return null;
 
-    // Upgrade the message with the model's response
-    const fullText = prefix ? `${prefix}\n\n${modelResult.text}` : modelResult.text;
-
-    const cb = this._geminiCallbacks.get(msgId);
-    if (cb) {
-      cb({
-        text: fullText,
-        emotion: modelResult.emotion as AgentEmotion,
-        suggestions: modelResult.suggestions.length > 0 ? modelResult.suggestions : fallback.suggestions,
-        poweredByAI: true,
-      });
-      this._geminiCallbacks.delete(msgId);
-    }
+    return {
+      text: prefix ? `${prefix}\n\n${modelResult.text}` : modelResult.text,
+      emotion: modelResult.emotion as AgentEmotion,
+      suggestions: modelResult.suggestions.length > 0 ? modelResult.suggestions : fallback.suggestions,
+      poweredByAI: true,
+    } as Partial<BrainMessage>;
   }
 
   // ── Proactive check — runs on interval without user prompting ─────────────

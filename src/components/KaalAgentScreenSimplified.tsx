@@ -12,7 +12,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
   AlertTriangle, TrendingUp, Shield,
   ListChecks, X, ChevronRight
@@ -21,6 +21,8 @@ import { useTasks } from '../hooks/useTasks';
 import { storageService } from '../services/storage-service';
 import { supabase } from '../services/supabase-client';
 import { BrainDumpAgent } from './BrainDumpAgent';
+import { AskKaalChat } from './AskKaalChat';
+import type { AgentContext } from '../services/kaal-brain';
 
 // ─── Font tokens ───────────────────────────────────────────────────────────────
 const F = {
@@ -185,11 +187,26 @@ export function KaalAgentScreenSimplified() {
   
   const [userId, setUserId] = useState<string>('');
   const [userEnergyPattern, setUserEnergyPattern] = useState<Record<number, number>>({});
-  const [view, setView] = useState<'dump' | 'history'>('dump');
+  const [params, setParams] = useSearchParams();
+  const tab: 'dump' | 'chat' = params.get('tab') === 'chat' ? 'chat' : 'dump';
+  const setTab = (t: 'dump' | 'chat') => setParams(t === 'chat' ? { tab: 'chat' } : {}, { replace: true });
 
   const ctx = buildContext(tasks);
   const insights = buildInsights(ctx);
   const { hour, pending, overdue, energyLevel, streakDays, todayFocusMinutes } = ctx;
+  const agentContext: AgentContext = {
+    tasks: tasks.map((t: any) => ({
+      id: t.id, title: t.title, priority: t.priority ?? 'medium', status: t.status,
+      dueDate: t.dueDate ?? null, estimatedMinutes: t.estimatedMinutes, tags: t.tags,
+    })),
+    energyLevel,
+    focusSessionActive: false,
+    focusSessionMinutes: 0,
+    todayFocusMinutes,
+    streakDays,
+    hour,
+    dayOfWeek: new Date().getDay(),
+  };
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   // Fetch user ID and energy pattern on mount
@@ -215,7 +232,7 @@ export function KaalAgentScreenSimplified() {
           <div>
             <Label>Proactive Insights</Label>
             <p className="text-xs mt-0.5" style={{ color: '#9CA3AF', fontFamily: F.display }}>
-              Rule-based · zero API calls
+              Built-in rules · instant
             </p>
           </div>
 
@@ -271,19 +288,34 @@ export function KaalAgentScreenSimplified() {
               {greeting}.
             </h2>
             <p className="text-xs mt-0.5" style={{ color: '#9CA3AF', fontFamily: F.display }}>
-              Brain Dump → KAAL organizes everything · Zero API cost
+              {tab === 'chat' ? 'Talk it through with KAAL' : 'Brain dump → KAAL organizes everything'}
             </p>
+          </div>
+          <div className="flex p-1 rounded-xl bg-[#F3F4F6]" role="tablist" aria-label="KAAL Agent mode">
+            {([['dump', 'Brain dump'], ['chat', 'Ask KAAL']] as const).map(([id, label]) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={tab === id}
+                onClick={() => setTab(id)}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                  tab === id ? 'bg-white text-[#111827] shadow-sm' : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Content scroll area */}
         <div className="flex-1 overflow-y-auto">
-          <div className="p-6 max-w-4xl mx-auto">
-            {/* NEW: Use BrainDumpAgent component */}
-            <BrainDumpAgent 
-              userId={userId} 
-              userEnergyPattern={userEnergyPattern} 
-            />
+          <div className={`p-6 max-w-4xl mx-auto ${tab === 'chat' ? 'h-full' : ''}`}>
+            {tab === 'chat' ? (
+              <AskKaalChat context={agentContext} />
+            ) : (
+              <BrainDumpAgent userId={userId} userEnergyPattern={userEnergyPattern} />
+            )}
           </div>
         </div>
       </div>

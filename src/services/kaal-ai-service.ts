@@ -194,6 +194,29 @@ Format as JSON.`;
   /**
    * Private: Build the full KAAL chat system prompt with all context
    */
+  /**
+   * Streaming coach reply in plain text (fast first token, short answers).
+   * Returns null when no local model is available or it fails.
+   */
+  async streamChat(
+    params: Parameters<KaalAIService['chatWithKAAL']>[0],
+    onText: (textSoFar: string) => void,
+  ): Promise<string | null> {
+    if (!localAI.isReady()) return null;
+    try {
+      const prompt = this.buildChatPrompt(params, 'text');
+      const text = await localAI.chatStream([{ role: 'user', content: prompt }], onText, {
+        temperature: 0.7,
+        maxTokens: 320,
+      });
+      this.lastCallDiagnostic = { path: 'local' };
+      return text.trim() || null;
+    } catch (e: any) {
+      this.lastCallDiagnostic = { path: 'none', error: String(e?.message ?? e) };
+      return null;
+    }
+  }
+
   private buildChatPrompt(params: {
     userText: string;
     context: {
@@ -209,7 +232,7 @@ Format as JSON.`;
     precomputedSignals: Array<{ label: string; weight: number; detail: string }>;
     recommendedAction: string;
     conversationHistory: Array<{ role: 'user' | 'kaal'; text: string }>;
-  }): string {
+  }, format: 'json' | 'text' = 'json'): string {
     const { userText, context, precomputedSignals, recommendedAction, conversationHistory } = params;
     const { tasks, energyLevel, todayFocusMinutes, streakDays, hour, continuousWorkMin, completedToday, overdueCount } = context;
 
@@ -257,8 +280,12 @@ ${recentHistory || '  (start of conversation)'}
 ═══ USER SAID ═══
 "${userText}"
 
-Respond as KAAL — reference the actual tasks above by name. Return ONLY valid JSON (no markdown):
-{"text":"your response — use \\n for line breaks","emotion":"coaching|encouraging|celebrating|warning|neutral","suggestions":["action 1","action 2","action 3"]}`;
+Respond as KAAL — reference the actual tasks above by name. ${
+  format === 'text'
+    ? 'Reply in plain text only: 2 to 4 short sentences, no markdown, no lists, no preamble.'
+    : `Return ONLY valid JSON (no markdown):
+{"text":"your response — use \\n for line breaks","emotion":"coaching|encouraging|celebrating|warning|neutral","suggestions":["action 1","action 2","action 3"]}`
+}`;
   }
 
   /**

@@ -140,6 +140,12 @@ export async function detectProviders(model: ModelInfo = getModel(getSettings().
   };
 }
 
+/** "models/Qwen3.5-4B-Q4_K_M.gguf" → "Qwen3.5-4B" */
+export function prettyModelName(name: string): string {
+  const base = name.split(/[\\/]/).pop() ?? name;
+  return base.replace(/\.gguf$/i, '').replace(/[-_.](Q\d[\w]*|F16|BF16|IQ\d\w*)$/i, '');
+}
+
 // ── Resolution ───────────────────────────────────────────────────────────────
 
 interface Resolved {
@@ -180,7 +186,7 @@ async function resolveProvider(): Promise<Resolved | null> {
       return null;
     }
     const name = settings.customModel || ok?.data?.[0]?.id || 'default';
-    return { provider: 'custom', baseUrl: base, model: name, label: name };
+    return { provider: 'custom', baseUrl: base, model: name, label: prettyModelName(name) };
   }
 
   const report = await detectProviders(model);
@@ -217,7 +223,7 @@ async function resolveProvider(): Promise<Resolved | null> {
   // 3. LM Studio (uses whatever model is loaded)
   if ((want === 'auto' || want === 'lmstudio') && report.lmstudio.running && report.lmstudio.models.length) {
     const name = report.lmstudio.models[0];
-    return { provider: 'lmstudio', baseUrl: LMSTUDIO, model: name, label: `${name} (LM Studio)` };
+    return { provider: 'lmstudio', baseUrl: LMSTUDIO, model: name, label: `${prettyModelName(name)} (LM Studio)` };
   }
 
   setStatus({
@@ -301,8 +307,8 @@ export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Pro
         max_tokens: opts.maxTokens ?? 1024,
         stream: false,
         ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
-        // llama.cpp: disable reasoning traces for hybrid-thinking models
-        ...(r.provider === 'bundled' ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+        // Disable reasoning traces for hybrid-thinking models (llama.cpp / LM Studio honour this)
+        chat_template_kwargs: { enable_thinking: false },
       }),
     });
     if (!res.ok) throw new Error(`AI server error ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -311,6 +317,98 @@ export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Pro
   } catch (e: any) {
     if (e?.name === 'AbortError') throw new Error('The local model took too long to answer.');
     // Server may have died (e.g. machine slept): re-detect next time
+    resolved = null;
+    throw e;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Hides a leading <think>…</think> block while text streams in. */
+function visibleText(raw: string): string {
+  const t = raw.trimStart();
+  if (t.startsWith('<think>')) {
+    const end = t.indexOf('</think>');
+    return end === -1 ? '' : t.slice(end + 8).trimStart();
+  }
+  return raw;
+}
+
+/**
+ * Streaming chat. Calls onText with the full visible text so far as tokens
+ * arrive, and resolves with the final text.
+ */
+export async function chatStream(
+  messages: ChatMessage[],
+  onText: (textSoFar: string) => void,
+  opts: ChatOptions = {},
+): Promise<string> {
+  const r = await ensureReady();
+  const ctrl = new AbortController();
+  const timeout = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 180_000);
+  opts.signal?.addEventListener('abort', () => ctrl.abort());
+
+  const isOllama = r.provider === 'ollama';
+  const url = isOllama ? `${r.baseUrl}/api/chat` : `${r.baseUrl}/v1/chat/completions`;
+  const body = isOllama
+    ? {
+        model: r.model,
+        messages,
+        stream: true,
+        think: false,
+        options: { temperature: opts.temperature ?? 0.7, num_predict: opts.maxTokens ?? 400 },
+      }
+    : {
+        model: r.model,
+        messages,
+        stream: true,
+        temperature: opts.temperature ?? 0.7,
+        max_tokens: opts.maxTokens ?? 400,
+        chat_template_kwargs: { enable_thinking: false },
+      };
+
+  let raw = '';
+  try {
+    const res = await desktop.localFetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify(body),
+    });
+    if (!res.ok || !res.body) throw new Error(`AI server error ${res.status}`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop() ?? '';
+      for (const line of lines) {
+        const l = line.trim();
+        if (!l) continue;
+        let piece = '';
+        if (isOllama) {
+          piece = JSON.parse(l)?.message?.content ?? '';
+        } else if (l.startsWith('data:')) {
+          const data = l.slice(5).trim();
+          if (data === '[DONE]') continue;
+          piece = JSON.parse(data)?.choices?.[0]?.delta?.content ?? '';
+        }
+        if (piece) {
+          raw += piece;
+          const visible = visibleText(raw);
+          if (visible) onText(visible);
+        }
+      }
+    }
+    return stripThinking(raw);
+  } catch (e: any) {
+    if (e?.name === 'AbortError') {
+      if (raw) return stripThinking(raw);
+      throw new Error('The local model took too long to answer.');
+    }
     resolved = null;
     throw e;
   } finally {

@@ -547,7 +547,7 @@ export function PremiumHomeDashboard() {
   // Quick actions
   const quickActions = [
     { icon: CheckSquare, label: "My Tasks", sub: `${pendingTasks.length} pending`, onClick: () => navigate("/tasks"), primary: false },
-    { icon: Brain, label: "Ask KAAL", sub: "AI executive coach", onClick: () => navigate("/agent"), primary: true },
+    { icon: Brain, label: "Ask KAAL", sub: "AI executive coach", onClick: () => navigate("/agent?tab=chat"), primary: true },
     { icon: TrendingUp, label: "Energy Check-in", sub: "Log how you feel", onClick: () => navigate("/energy"), primary: false },
   ];
 

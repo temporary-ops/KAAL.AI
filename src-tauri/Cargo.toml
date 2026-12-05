@@ -1,0 +1,32 @@
+[package]
+name = "kaal"
+version = "0.1.0"
+description = "KAAL: an offline executive-function assistant"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "kaal_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-shell = "2.6"
+tauri-plugin-http = "2.10"
+tauri-plugin-notification = "2.8"
+tauri-plugin-single-instance = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util", "time", "sync", "net", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["stream", "rustls-tls"] }
+futures-util = "0.3"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

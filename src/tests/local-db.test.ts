@@ -138,3 +138,12 @@ describe('local-db auth and backup', () => {
     expect(data).toEqual([{ title: 'keep me' }]);
   });
 });
+
+import { prettyModelName } from '../services/local-ai/engine';
+describe('local-ai helpers', () => {
+  it('prettifies model file names', () => {
+    expect(prettyModelName('models/Qwen3.5-4B-Q4_K_M.gguf')).toBe('Qwen3.5-4B');
+    expect(prettyModelName('C:\\models\\gemma-4-E2B-it-Q4_0.gguf')).toBe('gemma-4-E2B-it');
+    expect(prettyModelName('qwen3.5:4b')).toBe('qwen3.5:4b');
+  });
+});
