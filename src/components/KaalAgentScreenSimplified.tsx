@@ -26,7 +26,7 @@ import type { AgentContext } from '../services/kaal-brain';
 // ─── Font tokens ───────────────────────────────────────────────────────────────
 const F = {
   display: 'var(--font-display)',
-  serif:   "'Playfair Display', serif",
+  serif:   "var(--font-sans)",
   mono:    'var(--font-mono)',
 } as const;
 
@@ -85,9 +85,9 @@ function buildInsights(ctx: ReturnType<typeof buildContext>): ProactiveInsight[]
       title: `${overdue.length} overdue task${overdue.length > 1 ? 's' : ''}`,
       body: `"${overdue[0].title}"${overdue.length > 1 ? ` +${overdue.length - 1} more` : ''} passed deadline.`,
       icon: AlertTriangle, 
-      color: '#DC2626', 
-      bg: '#FEF2F2', 
-      border: '#FECACA',
+      color: 'var(--danger)', 
+      bg: 'var(--primary-fg)', 
+      border: 'color-mix(in srgb, var(--danger) 30%, transparent)',
       action: { label: 'Review tasks', href: '/tasks' } 
     });
 
@@ -98,9 +98,9 @@ function buildInsights(ctx: ReturnType<typeof buildContext>): ProactiveInsight[]
       title: 'Task overload detected',
       body: `${pending.length} open tasks. Use brain dump to prioritize and organize.`,
       icon: Shield, 
-      color: '#7C3AED', 
-      bg: '#F5F3FF', 
-      border: '#DDD6FE'
+      color: 'var(--accent)', 
+      bg: 'var(--primary-fg)', 
+      border: 'color-mix(in srgb, var(--accent) 30%, transparent)'
     });
 
   return insights;
@@ -143,7 +143,7 @@ async function getUserEnergyPattern(userId: string): Promise<Record<number, numb
 // ─── Sub-components ────────────────────────────────────────────────────────────
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-bold uppercase tracking-widest" style={{ color: '#6B7280', fontFamily: F.display }}>
+    <p className="text-sm font-bold uppercase tracking-widest" style={{ color: 'var(--fg-muted)', fontFamily: F.display }}>
       {children}
     </p>
   );
@@ -165,7 +165,7 @@ function InsightCard({ i, onNav }: { i: ProactiveInsight; onNav: (h: string) => 
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-bold" style={{ color: i.color, fontFamily: F.display }}>{i.title}</p>
-          <p className="text-xs mt-1 leading-relaxed" style={{ color: '#4B5563' }}>{i.body}</p>
+          <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--fg-muted)' }}>{i.body}</p>
           {i.action && (
             <button onClick={() => onNav(i.action!.href)}
               className="mt-2 flex items-center gap-1 text-xs font-semibold hover:opacity-70 transition-opacity"
@@ -222,32 +222,32 @@ export function KaalAgentScreenSimplified() {
   }, []);
 
   return (
-    <div className="flex h-full overflow-hidden" style={{ background: '#F8F9FA' }}>
+    <div className="flex h-full overflow-hidden" style={{ background: 'var(--surface)' }}>
 
       {/* ── Left sidebar: rule-based insights ── */}
       <div className="hidden lg:flex flex-col w-72 xl:w-80 border-r flex-shrink-0 overflow-y-auto"
-        style={{ background: 'rgba(255,255,255,0.4)', borderColor: 'rgba(0,0,0,0.06)' }}>
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="p-5 space-y-4 pt-6">
           <div>
             <Label>Proactive Insights</Label>
-            <p className="text-xs mt-0.5" style={{ color: '#9CA3AF', fontFamily: F.display }}>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--fg-subtle)', fontFamily: F.display }}>
               Built-in rules · instant
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             {[
-              { label: 'Open',   value: pending.length,     unit: 'tasks', color: pending.length > 5 ? '#EF4444' : '#374151' },
-              { label: 'Focus',  value: todayFocusMinutes,  unit: 'min',   color: todayFocusMinutes >= 60 ? '#10B981' : '#374151' },
-              { label: 'Energy', value: `${energyLevel}/5`, unit: '',      color: energyLevel >= 4 ? '#6366F1' : energyLevel <= 2 ? '#EF4444' : '#374151' },
-              { label: 'Streak', value: streakDays,         unit: 'days',  color: streakDays >= 3 ? '#F97316' : '#374151' },
+              { label: 'Open',   value: pending.length,     unit: 'tasks', color: pending.length > 5 ? 'var(--danger)' : 'var(--fg-muted)' },
+              { label: 'Focus',  value: todayFocusMinutes,  unit: 'min',   color: todayFocusMinutes >= 60 ? 'var(--success)' : 'var(--fg-muted)' },
+              { label: 'Energy', value: `${energyLevel}/5`, unit: '',      color: energyLevel >= 4 ? 'var(--accent)' : energyLevel <= 2 ? 'var(--danger)' : 'var(--fg-muted)' },
+              { label: 'Streak', value: streakDays,         unit: 'days',  color: streakDays >= 3 ? 'var(--warning)' : 'var(--fg-muted)' },
             ].map(s => (
               <div key={s.label} className="p-3 rounded-2xl border text-center"
-                style={{ background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(255,255,255,0.5)' }}>
-                <p className="text-xs" style={{ color: '#9CA3AF', fontFamily: F.display }}>{s.label}</p>
-                <p className="text-lg font-medium italic mt-0.5" style={{ fontFamily: F.serif, color: s.color }}>
+                style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+                <p className="text-xs" style={{ color: 'var(--fg-subtle)', fontFamily: F.display }}>{s.label}</p>
+                <p className="text-lg font-medium  mt-0.5" style={{ fontFamily: F.serif, color: s.color }}>
                   {s.value}
-                  {s.unit && <span className="text-xs not-italic ml-0.5" style={{ color: '#9CA3AF', fontFamily: F.display }}> {s.unit}</span>}
+                  {s.unit && <span className="text-xs  ml-0.5" style={{ color: 'var(--fg-subtle)', fontFamily: F.display }}> {s.unit}</span>}
                 </p>
               </div>
             ))}
@@ -265,9 +265,9 @@ export function KaalAgentScreenSimplified() {
               <div className="mt-2 space-y-1.5">
                 {overdue.slice(0, 4).map(t => (
                   <div key={t.id} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border"
-                    style={{ background: '#FEF2F2', borderColor: '#FECACA' }}>
-                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#EF4444' }} />
-                    <span className="text-xs flex-1 truncate" style={{ color: '#374151' }}>{t.title}</span>
+                    style={{ background: 'var(--surface)', borderColor: 'color-mix(in srgb, var(--danger) 30%, transparent)' }}>
+                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: 'var(--danger)' }} />
+                    <span className="text-xs flex-1 truncate" style={{ color: 'var(--fg-muted)' }}>{t.title}</span>
                   </div>
                 ))}
               </div>
@@ -281,12 +281,12 @@ export function KaalAgentScreenSimplified() {
 
         {/* Sub-header */}
         <div className="px-6 pt-5 pb-4 flex items-center justify-between border-b flex-shrink-0"
-          style={{ borderColor: 'rgba(0,0,0,0.06)', background: 'rgba(255,255,255,0.6)' }}>
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
           <div>
-            <h2 className="font-medium italic" style={{ fontFamily: F.serif, color: '#111827', fontSize: 22 }}>
+            <h2 className="font-medium " style={{ fontFamily: F.serif, color: 'var(--fg)', fontSize: 22 }}>
               {greeting}.
             </h2>
-            <p className="text-xs mt-0.5" style={{ color: '#9CA3AF', fontFamily: F.display }}>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--fg-subtle)', fontFamily: F.display }}>
               Brain dump → KAAL organizes everything
             </p>
           </div>

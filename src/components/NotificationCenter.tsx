@@ -147,13 +147,13 @@ export function NotificationCenter() {
   const getIconColor = (type: Notification["type"]) => {
     switch (type) {
       case "success":
-        return { bg: "rgba(220, 252, 231, 0.8)", color: "#16a34a" };
+        return { bg: "var(--success)", color: "var(--success)" };
       case "warning":
-        return { bg: "rgba(254, 243, 199, 0.8)", color: "#d97706" };
+        return { bg: "var(--warning)", color: "var(--warning)" };
       case "reminder":
-        return { bg: "rgba(219, 234, 254, 0.8)", color: "#2563eb" };
+        return { bg: "var(--accent)", color: "var(--accent)" };
       default:
-        return { bg: "rgba(243, 244, 246, 0.8)", color: "#6B7280" };
+        return { bg: "var(--fg-subtle)", color: "var(--fg-muted)" };
     }
   };
 
@@ -171,15 +171,15 @@ export function NotificationCenter() {
       {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-gray-500 hover:text-gray-900 transition-colors hover:bg-white/50 rounded-full"
+        className="relative p-2 text-fg-muted hover:text-fg transition-colors hover:bg-surface rounded-full"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
           <span
-            className="absolute top-1.5 right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full text-[10px] font-bold text-white px-1"
+            className="absolute top-1.5 right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full text-[10px] font-bold text-primary-fg px-1"
             style={{
-              backgroundColor: "#EF4444",
-              boxShadow: "0 0 10px rgba(239, 68, 68, 0.5)",
+              backgroundColor: "var(--danger)",
+              boxShadow: "var(--shadow-sm)",
             }}
           >
             {unreadCount}
@@ -192,28 +192,26 @@ export function NotificationCenter() {
         <div
           className="absolute right-0 top-full mt-2 w-96 rounded-2xl overflow-hidden z-50"
           style={{
-            background: "rgba(255, 255, 255, 0.95)",
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            border: "1px solid rgba(255, 255, 255, 0.6)",
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
             boxShadow:
-              "0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255,255,255,0.3)",
+              "var(--shadow-md)",
             animation: "notifSlideIn 0.2s ease-out",
           }}
         >
           {/* Header */}
           <div
             className="flex items-center justify-between px-5 py-4 border-b"
-            style={{ borderColor: "rgba(229, 231, 235, 0.5)" }}
+            style={{ borderColor: "var(--border)" }}
           >
             <div>
               <h3
                 className="text-sm font-semibold"
-                style={{ color: "#111827" }}
+                style={{ color: "var(--fg)" }}
               >
                 Notifications
               </h3>
-              <p className="text-[11px]" style={{ color: "#9CA3AF" }}>
+              <p className="text-[11px]" style={{ color: "var(--fg-subtle)" }}>
                 {unreadCount} unread
               </p>
             </div>
@@ -221,17 +219,17 @@ export function NotificationCenter() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="text-[11px] font-medium px-2 py-1 rounded-lg transition-colors hover:bg-gray-100"
-                  style={{ color: "#6B7280" }}
+                  className="text-[11px] font-medium px-2 py-1 rounded-lg transition-colors hover:bg-surface-2"
+                  style={{ color: "var(--fg-muted)" }}
                 >
                   Mark all read
                 </button>
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
+                className="p-1 rounded-lg hover:bg-surface-2 transition-colors"
               >
-                <X className="w-4 h-4" style={{ color: "#9CA3AF" }} />
+                <X className="w-4 h-4" style={{ color: "var(--fg-subtle)" }} />
               </button>
             </div>
           </div>
@@ -242,9 +240,9 @@ export function NotificationCenter() {
               <div className="py-12 text-center">
                 <Bell
                   className="w-8 h-8 mx-auto mb-3"
-                  style={{ color: "#D1D5DB" }}
+                  style={{ color: "var(--fg-subtle)" }}
                 />
-                <p className="text-sm" style={{ color: "#9CA3AF" }}>
+                <p className="text-sm" style={{ color: "var(--fg-subtle)" }}>
                   All caught up!
                 </p>
               </div>
@@ -258,24 +256,24 @@ export function NotificationCenter() {
                     style={{
                       backgroundColor: notif.read
                         ? "transparent"
-                        : "rgba(249, 250, 251, 0.8)",
+                        : "var(--surface)",
                     }}
                     onClick={() => markAsRead(notif.id)}
                     onMouseEnter={(e) => {
                       if (notif.read)
                         e.currentTarget.style.backgroundColor =
-                          "rgba(249, 250, 251, 0.5)";
+                          "var(--surface)";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = notif.read
                         ? "transparent"
-                        : "rgba(249, 250, 251, 0.8)";
+                        : "var(--surface)";
                     }}
                   >
                     {!notif.read && (
                       <div
                         className="absolute left-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: "#3B82F6" }}
+                        style={{ backgroundColor: "var(--accent)" }}
                       />
                     )}
                     <div
@@ -292,7 +290,7 @@ export function NotificationCenter() {
                         <span
                           className="text-sm font-medium truncate"
                           style={{
-                            color: "#111827",
+                            color: "var(--fg)",
                             opacity: notif.read ? 0.7 : 1,
                           }}
                         >
@@ -300,7 +298,7 @@ export function NotificationCenter() {
                         </span>
                         <span
                           className="text-[10px] flex-shrink-0"
-                          style={{ color: "#9CA3AF" }}
+                          style={{ color: "var(--fg-subtle)" }}
                         >
                           {formatTime(notif.timestamp)}
                         </span>
@@ -308,7 +306,7 @@ export function NotificationCenter() {
                       <p
                         className="text-xs mt-0.5 line-clamp-2"
                         style={{
-                          color: "#6B7280",
+                          color: "var(--fg-muted)",
                           opacity: notif.read ? 0.6 : 1,
                         }}
                       >
@@ -320,11 +318,11 @@ export function NotificationCenter() {
                         e.stopPropagation();
                         dismissNotification(notif.id);
                       }}
-                      className="p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-100 flex-shrink-0 self-center"
+                      className="p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-surface-2 flex-shrink-0 self-center"
                     >
                       <Trash2
                         className="w-3.5 h-3.5"
-                        style={{ color: "#9CA3AF" }}
+                        style={{ color: "var(--fg-subtle)" }}
                       />
                     </button>
                   </div>
@@ -337,13 +335,13 @@ export function NotificationCenter() {
           <div
             className="px-5 py-3 border-t text-center"
             style={{
-              borderColor: "rgba(229, 231, 235, 0.5)",
-              backgroundColor: "rgba(249, 250, 251, 0.5)",
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
             }}
           >
             <button
               className="text-[11px] font-medium transition-colors hover:underline"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted)" }}
               onClick={() => {
                 setIsOpen(false);
                 toast.info("Opening all notifications...");

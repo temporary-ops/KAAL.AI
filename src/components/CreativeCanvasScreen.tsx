@@ -85,12 +85,12 @@ interface BrainDumpSession {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CONTEXT_TAGS = [
-  { id: "work", label: "Work", emoji: "\uD83D\uDCBC", color: "#3B82F6" },
-  { id: "personal", label: "Personal", emoji: "\uD83C\uDFE0", color: "#10B981" },
-  { id: "urgent", label: "Urgent", emoji: "\uD83D\uDD25", color: "#EF4444" },
-  { id: "idea", label: "Idea", emoji: "\uD83D\uDCA1", color: "#F59E0B" },
-  { id: "meeting", label: "Meeting", emoji: "\uD83D\uDCC5", color: "#8B5CF6" },
-  { id: "project", label: "Project", emoji: "\uD83D\uDE80", color: "#6366F1" },
+  { id: "work", label: "Work", emoji: "\uD83D\uDCBC", color: "var(--accent)" },
+  { id: "personal", label: "Personal", emoji: "\uD83C\uDFE0", color: "var(--success)" },
+  { id: "urgent", label: "Urgent", emoji: "\uD83D\uDD25", color: "var(--danger)" },
+  { id: "idea", label: "Idea", emoji: "\uD83D\uDCA1", color: "var(--warning)" },
+  { id: "meeting", label: "Meeting", emoji: "\uD83D\uDCC5", color: "var(--accent)" },
+  { id: "project", label: "Project", emoji: "\uD83D\uDE80", color: "var(--accent)" },
 ];
 
 const QUICK_TEMPLATES = [
@@ -420,7 +420,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
 
   const buildPrompt = () => {
     const name = profile.fullName || "User";
-    let prompt = `You are KAAL, an executive function AI. Analyze this brain dump and extract actionable items.\nUSER: ${name} | DATE: ${new Date().toLocaleDateString()} | TAGS: ${selectedTags.join(", ") || "none"}\nBRAIN DUMP:\n`;
+    let prompt = `You are KAAL, a personal assistant. Analyze this brain dump and extract actionable items.\nUSER: ${name} | DATE: ${new Date().toLocaleDateString()} | TAGS: ${selectedTags.join(", ") || "none"}\nBRAIN DUMP:\n`;
     items.forEach((item, i) => {
       prompt += `\n${i + 1}. [${item.type.toUpperCase()}] `;
       if (item.type === "text" || item.type === "voice") prompt += item.content;
@@ -567,7 +567,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex flex-col"
-      style={{ background: "rgba(248,249,250,0.97)", backdropFilter: "blur(40px) saturate(180%)", WebkitBackdropFilter: "blur(40px) saturate(180%)" }}
+      style={{ background: "var(--surface)", }}
     >
       {/* ── Header ── */}
       <motion.div
@@ -575,32 +575,32 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="flex items-center justify-between px-8 py-4 border-b shrink-0"
-        style={{ borderColor: "rgba(0,0,0,0.07)", background: "rgba(255,255,255,0.7)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
+        style={{ borderColor: "var(--border)", background: "var(--surface)", }}
       >
         {/* Title */}
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-lg" style={{ background: "linear-gradient(135deg, #667EEA, #764BA2)" }}>
+          <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-primary-fg shadow-lg" style={{ background: "var(--accent)" }}>
             <Brain className="w-5 h-5" strokeWidth={2} />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>KAAL Creative Canvas</p>
-            <p className="text-xl italic" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>AI Brain Dump</p>
+            <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "var(--fg-subtle)" }}>KAAL Creative Canvas</p>
+            <p className="text-xl " style={{ color: "var(--fg)" }}>AI Brain Dump</p>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 bg-gray-100/80 rounded-xl p-1 backdrop-blur-sm">
+        <div className="flex items-center gap-1 bg-surface-2 rounded-xl p-1 ">
           {([{ id: "dump", label: "Dump", icon: Brain }, { id: "history", label: "History", icon: History }] as const).map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
-              style={{ backgroundColor: activeTab === tab.id ? "white" : "transparent", color: activeTab === tab.id ? "#111827" : "#6B7280", boxShadow: activeTab === tab.id ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}
+              style={{ backgroundColor: activeTab === tab.id ? "var(--surface)" : "transparent", color: activeTab === tab.id ? "var(--fg)" : "var(--fg-muted)", boxShadow: activeTab === tab.id ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}
             >
               <tab.icon className="w-3.5 h-3.5" />
               {tab.label}
               {tab.id === "history" && history.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 bg-gray-200 rounded-full text-[9px] font-bold">{history.length}</span>
+                <span className="ml-1 px-1.5 py-0.5 bg-surface-3 rounded-full text-[9px] font-bold">{history.length}</span>
               )}
             </button>
           ))}
@@ -609,11 +609,11 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
         {/* Actions */}
         <div className="flex items-center gap-2">
           {items.length > 0 && (
-            <button onClick={clearAll} className="px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-all hover:bg-red-50" style={{ borderColor: "rgba(239,68,68,0.3)", color: "#EF4444" }}>
+            <button onClick={clearAll} className="px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-all hover:bg-danger-soft" style={{ borderColor: "color-mix(in srgb, var(--danger) 30%, transparent)", color: "var(--danger)" }}>
               <RotateCcw className="w-3.5 h-3.5" /> Reset
             </button>
           )}
-          <button onClick={onClose} className="p-2.5 rounded-full hover:bg-gray-100 transition-colors" style={{ color: "#6B7280" }}>
+          <button onClick={onClose} className="p-2.5 rounded-full hover:bg-surface-2 transition-colors" style={{ color: "var(--fg-muted)" }}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -637,30 +637,30 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                 {/* Textarea card */}
                 <div
                   className="flex-1 rounded-2xl p-5 border flex flex-col min-h-0"
-                  style={{ background: "rgba(255,255,255,0.85)", borderColor: isRecording ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.9)", backdropFilter: "blur(12px)", boxShadow: isRecording ? "0 0 0 2px rgba(239,68,68,0.15), 0 10px 30px -10px rgba(0,0,0,0.08)" : "0 10px 30px -10px rgba(0,0,0,0.08)" }}
+                  style={{ background: "var(--surface)", borderColor: isRecording ? "var(--danger)" : "var(--border)", boxShadow: isRecording ? "0 0 0 2px rgba(239,68,68,0.15), 0 10px 30px -10px rgba(0,0,0,0.08)" : "0 10px 30px -10px rgba(0,0,0,0.08)" }}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-base italic" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>
+                    <h3 className="text-base " style={{ color: "var(--fg)" }}>
                       Dump your thoughts&hellip;
                     </h3>
                     {/* Voice button */}
                     <button
                       onClick={toggleVoice}
                       className="p-2 rounded-xl transition-all flex-shrink-0 relative"
-                      style={{ backgroundColor: isRecording ? "#EF4444" : "rgba(102,126,234,0.1)", color: isRecording ? "white" : "#667EEA" }}
+                      style={{ backgroundColor: isRecording ? "var(--danger)" : "var(--accent-soft)", color: isRecording ? "var(--primary-fg)" : "var(--accent)" }}
                       title={isRecording ? "Stop voice" : "Start voice input"}
                     >
                       {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                      {isRecording && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-400 rounded-full animate-ping" />}
+                      {isRecording && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-danger rounded-full animate-ping" />}
                     </button>
                   </div>
 
                   {/* Recording indicator */}
                   {isRecording && (
-                    <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-red-50 rounded-xl border border-red-100">
-                      <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                      <span className="text-xs font-medium text-red-600">Recording&hellip;</span>
-                      {voiceInterim && <span className="text-xs text-red-400 italic truncate">{voiceInterim}</span>}
+                    <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-danger-soft rounded-xl border border-danger/30">
+                      <div className="w-2 h-2 rounded-full bg-danger animate-pulse" />
+                      <span className="text-xs font-medium text-danger">Recording&hellip;</span>
+                      {voiceInterim && <span className="text-xs text-danger  truncate">{voiceInterim}</span>}
                     </div>
                   )}
 
@@ -671,16 +671,16 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                     onChange={e => setTextInput(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleAdd(); }}
                     className="flex-1 w-full text-sm font-light leading-relaxed resize-none bg-transparent border-none outline-none"
-                    style={{ color: "#111827", minHeight: "100px" }}
+                    style={{ color: "var(--fg)", minHeight: "100px" }}
                     placeholder={"Type anything...\n\n\u2022 \"Need to email Sarah by tomorrow\"\n\u2022 \"Team standup at 3pm Monday\"\n\u2022 Paste a Zoom/Meet/Teams link\n\n\u2318+Enter to add item"}
                   />
 
-                  <div className="mt-3 pt-3 border-t flex gap-2" style={{ borderColor: "#F3F4F6" }}>
+                  <div className="mt-3 pt-3 border-t flex gap-2" style={{ borderColor: "var(--border)" }}>
                     <button
                       onClick={handleAdd}
                       disabled={!textInput.trim()}
                       className="flex-1 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                      style={{ backgroundColor: textInput.trim() ? "#111827" : "#E5E7EB", color: textInput.trim() ? "white" : "#9CA3AF" }}
+                      style={{ backgroundColor: textInput.trim() ? "var(--primary)" : "var(--surface-3)", color: textInput.trim() ? "var(--primary-fg)" : "var(--fg-subtle)" }}
                     >
                       <Plus className="w-4 h-4" /> Add Item
                     </button>
@@ -689,8 +689,8 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                     <div className="relative">
                       <button
                         onClick={() => setShowTemplates(s => !s)}
-                        className="px-3 py-2.5 rounded-xl border text-sm font-medium transition-all hover:bg-gray-50"
-                        style={{ borderColor: "#E5E7EB", color: "#6B7280" }}
+                        className="px-3 py-2.5 rounded-xl border text-sm font-medium transition-all hover:bg-surface-2"
+                        style={{ borderColor: "var(--border)", color: "var(--fg-muted)" }}
                         title="Quick templates"
                       >
                         <Layers className="w-4 h-4" />
@@ -702,16 +702,16 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 6 }}
                             className="absolute bottom-full mb-2 right-0 w-52 rounded-2xl border p-2 shadow-xl z-20"
-                            style={{ background: "white", borderColor: "#E5E7EB" }}
+                            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
                           >
                             {QUICK_TEMPLATES.map(t => (
                               <button
                                 key={t.label}
                                 onClick={() => { setTextInput(t.text); setShowTemplates(false); textareaRef.current?.focus(); toast.success(`Template: ${t.label}`); }}
-                                className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-2"
+                                className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-2 transition-colors flex items-center gap-2"
                               >
                                 <span>{t.emoji}</span>
-                                <span className="text-xs font-medium" style={{ color: "#111827" }}>{t.label}</span>
+                                <span className="text-xs font-medium" style={{ color: "var(--fg)" }}>{t.label}</span>
                               </button>
                             ))}
                           </motion.div>
@@ -722,15 +722,15 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                 </div>
 
                 {/* Context Tags */}
-                <div className="rounded-2xl p-4 border" style={{ background: "rgba(255,255,255,0.75)", borderColor: "rgba(255,255,255,0.9)" }}>
-                  <p className="text-[10px] font-bold tracking-widest uppercase mb-2.5" style={{ color: "#9CA3AF" }}>Context Tags</p>
+                <div className="rounded-2xl p-4 border" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+                  <p className="text-[10px] font-bold tracking-widest uppercase mb-2.5" style={{ color: "var(--fg-subtle)" }}>Context Tags</p>
                   <div className="flex flex-wrap gap-1.5">
                     {CONTEXT_TAGS.map(tag => (
                       <button
                         key={tag.id}
                         onClick={() => toggleTag(tag.id)}
                         className="px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all"
-                        style={{ backgroundColor: selectedTags.includes(tag.id) ? tag.color : "transparent", borderColor: selectedTags.includes(tag.id) ? tag.color : "#E5E7EB", color: selectedTags.includes(tag.id) ? "white" : "#6B7280" }}
+                        style={{ backgroundColor: selectedTags.includes(tag.id) ? tag.color : "transparent", borderColor: selectedTags.includes(tag.id) ? tag.color : "var(--fg-subtle)", color: selectedTags.includes(tag.id) ? "var(--primary-fg)" : "var(--fg-muted)" }}
                       >
                         {tag.emoji} {tag.label}
                       </button>
@@ -739,14 +739,14 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                 </div>
 
                 {/* File Upload */}
-                <div className="rounded-2xl border" style={{ background: "rgba(255,255,255,0.75)", borderColor: "rgba(255,255,255,0.9)" }}>
+                <div className="rounded-2xl border" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
                   <input ref={fileInputRef} type="file" multiple accept=".pdf,.txt,.doc,.docx,image/*" onChange={handleFileUpload} className="hidden" />
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     className="w-full py-3 px-4 flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-xs font-medium transition-all"
-                    style={{ borderColor: "rgba(102,126,234,0.3)", color: "#667EEA", backgroundColor: "rgba(102,126,234,0.04)" }}
-                    onMouseEnter={e => { e.currentTarget.style.backgroundColor = "rgba(102,126,234,0.1)"; e.currentTarget.style.borderColor = "#667EEA"; }}
-                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = "rgba(102,126,234,0.04)"; e.currentTarget.style.borderColor = "rgba(102,126,234,0.3)"; }}
+                    style={{ borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)", color: "var(--accent)", backgroundColor: "var(--accent-soft)" }}
+                    onMouseEnter={e => { e.currentTarget.style.backgroundColor = "var(--accent-soft)"; e.currentTarget.style.borderColor = "var(--accent)"; }}
+                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = "var(--accent-soft)"; e.currentTarget.style.borderColor = "color-mix(in srgb, var(--accent) 30%, transparent)"; }}
                   >
                     <Upload className="w-3.5 h-3.5" /> Upload PDF, Image, or Text File
                   </button>
@@ -756,8 +756,8 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                 <button
                   onClick={processWithAI}
                   disabled={items.length === 0 || isProcessing}
-                  className="py-4 rounded-2xl font-bold text-white flex items-center justify-center gap-3 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
-                  style={{ background: items.length > 0 && !isProcessing ? "linear-gradient(135deg, #667EEA, #764BA2)" : "#E5E7EB", color: items.length > 0 && !isProcessing ? "white" : "#9CA3AF" }}
+                  className="py-4 rounded-2xl font-bold text-primary-fg flex items-center justify-center gap-3 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
+                  style={{ background: items.length > 0 && !isProcessing ? "var(--accent)" : "var(--surface-3)", color: items.length > 0 && !isProcessing ? "var(--primary-fg)" : "var(--fg-subtle)" }}
                 >
                   {isProcessing ? <><Loader2 className="w-5 h-5 animate-spin" /> Analysing&hellip;</> : <><Wand2 className="w-5 h-5" /> Process with AI{items.length > 0 ? ` (${items.length})` : ""}</>}
                 </button>
@@ -766,20 +766,20 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
               {/* MIDDLE — Items Queue */}
               <div className="w-[22%] flex flex-col gap-3 min-h-0">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>
+                  <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "var(--fg-subtle)" }}>
                     Queued ({items.length})
                   </p>
                   {items.length > 0 && (
-                    <button onClick={() => { setItems([]); setResults(null); }} className="text-[10px] font-medium hover:text-red-500 transition-colors" style={{ color: "#9CA3AF" }}>
+                    <button onClick={() => { setItems([]); setResults(null); }} className="text-[10px] font-medium hover:text-danger transition-colors" style={{ color: "var(--fg-subtle)" }}>
                       Clear
                     </button>
                   )}
                 </div>
 
-                <div className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-0" style={{ scrollbarWidth: "thin", scrollbarColor: "#E5E7EB transparent" }}>
+                <div className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-0" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--fg-subtle) transparent" }}>
                   <AnimatePresence>
                     {items.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-2xl h-64" style={{ borderColor: "rgba(229,231,235,0.6)", color: "#D1D5DB" }}>
+                      <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-2xl h-64" style={{ borderColor: "var(--border)", color: "var(--fg-subtle)" }}>
                         <MessageSquare className="w-10 h-10 mb-3 opacity-40" />
                         <p className="text-xs font-medium">Nothing yet</p>
                         <p className="text-[10px] mt-1 opacity-70">Type + ⌘Enter to add</p>
@@ -793,13 +793,13 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                           exit={{ opacity: 0, scale: 0.95 }}
                           transition={{ delay: idx * 0.025 }}
                           className="p-3 rounded-xl border group relative"
-                          style={{ background: "rgba(255,255,255,0.85)", borderColor: item.status === "processed" ? "rgba(16,185,129,0.3)" : "rgba(229,231,235,0.6)" }}
+                          style={{ background: "var(--surface)", borderColor: item.status === "processed" ? "color-mix(in srgb, var(--success) 30%, transparent)" : "var(--border)" }}
                         >
                           <div className="flex gap-2 items-start">
                             <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
                               style={{
-                                backgroundColor: item.type === "text" || item.type === "voice" ? "#F3F4F6" : item.type === "link" ? "#EEF2FF" : item.type === "image" ? "#FEF3C7" : "#DBEAFE",
-                                color: item.type === "text" || item.type === "voice" ? "#6B7280" : item.type === "link" ? "#667EEA" : item.type === "image" ? "#F59E0B" : "#3B82F6",
+                                backgroundColor: item.type === "text" || item.type === "voice" ? "var(--surface-2)" : item.type === "link" ? "var(--surface-2)" : item.type === "image" ? "var(--warning-soft)" : "var(--accent-soft)",
+                                color: item.type === "text" || item.type === "voice" ? "var(--fg-muted)" : item.type === "link" ? "var(--accent)" : item.type === "image" ? "var(--warning)" : "var(--accent)",
                               }}
                             >
                               {item.type === "text" && <Edit3 className="w-3 h-3" />}
@@ -809,17 +809,17 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                               {item.type === "file" && <FileText className="w-3 h-3" />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[11px] leading-relaxed line-clamp-2" style={{ color: "#374151" }}>
+                              <p className="text-[11px] leading-relaxed line-clamp-2" style={{ color: "var(--fg-muted)" }}>
                                 {(item.type === "file" || item.type === "image") ? item.fileName : item.content.length > 70 ? item.content.substring(0, 70) + "\u2026" : item.content}
                               </p>
                               <div className="flex items-center justify-between mt-1">
-                                <p className="text-[9px]" style={{ color: "#9CA3AF" }}>
+                                <p className="text-[9px]" style={{ color: "var(--fg-subtle)" }}>
                                   {item.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                 </p>
-                                {item.status === "processed" && <span className="text-[9px] text-green-600 font-bold">\u2713</span>}
+                                {item.status === "processed" && <span className="text-[9px] text-success font-bold">\u2713</span>}
                               </div>
                             </div>
-                            <button onClick={() => setItems(prev => prev.filter(i => i.id !== item.id))} className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-red-50 transition-all" style={{ color: "#EF4444" }}>
+                            <button onClick={() => setItems(prev => prev.filter(i => i.id !== item.id))} className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-danger-soft transition-all" style={{ color: "var(--danger)" }}>
                               <X className="w-3 h-3" />
                             </button>
                           </div>
@@ -833,32 +833,32 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
               {/* RIGHT — Results */}
               <div className="flex-1 flex flex-col gap-3 min-h-0 min-w-0">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>AI Results</p>
+                  <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "var(--fg-subtle)" }}>AI Results</p>
                   {results && (
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold" style={{ backgroundColor: results.aiMode === "model" ? "rgba(102,126,234,0.1)" : "rgba(16,185,129,0.1)", color: results.aiMode === "model" ? "#667EEA" : "#059669" }}>
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold" style={{ backgroundColor: results.aiMode === "model" ? "var(--accent-soft)" : "var(--success-soft)", color: results.aiMode === "model" ? "var(--accent)" : "var(--success)" }}>
                       {results.aiMode === "model" ? <Sparkles className="w-3 h-3" /> : <Cpu className="w-3 h-3" />}
                       {results.aiMode === "model" ? "Local AI model" : "Built-in parser"}
                     </span>
                   )}
                 </div>
 
-                <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-0" style={{ scrollbarWidth: "thin", scrollbarColor: "#E5E7EB transparent" }}>
+                <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-0" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--fg-subtle) transparent" }}>
                   {/* Processing steps */}
                   {isProcessing && (
-                    <div className="p-6 rounded-2xl border" style={{ background: "rgba(255,255,255,0.85)", borderColor: "#E5E7EB" }}>
+                    <div className="p-6 rounded-2xl border" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
                       <div className="flex items-center gap-3 mb-5">
-                        <Loader2 className="w-5 h-5 animate-spin" style={{ color: "#667EEA" }} />
-                        <p className="text-sm font-medium" style={{ color: "#111827" }}>Analysing your brain dump&hellip;</p>
+                        <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--accent)" }} />
+                        <p className="text-sm font-medium" style={{ color: "var(--fg)" }}>Analysing your brain dump&hellip;</p>
                       </div>
                       <div className="space-y-3">
                         {PROCESSING_STEPS.map((step, i) => (
                           <div key={i} className="flex items-center gap-3">
                             <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-500"
-                              style={{ backgroundColor: processingStep > i ? "#667EEA" : processingStep === i ? "rgba(102,126,234,0.15)" : "rgba(229,231,235,0.5)", color: processingStep > i ? "white" : processingStep === i ? "#667EEA" : "#D1D5DB" }}
+                              style={{ backgroundColor: processingStep > i ? "var(--accent)" : processingStep === i ? "var(--accent-soft)" : "var(--surface-2)", color: processingStep > i ? "var(--primary-fg)" : processingStep === i ? "var(--accent)" : "var(--fg-subtle)" }}
                             >
                               {processingStep > i ? <Check className="w-3 h-3" /> : processingStep === i ? <div className="w-2 h-2 rounded-full bg-current animate-pulse" /> : <div className="w-1.5 h-1.5 rounded-full bg-current" />}
                             </div>
-                            <p className="text-xs transition-all" style={{ color: processingStep > i ? "#059669" : processingStep === i ? "#111827" : "#9CA3AF", fontWeight: processingStep === i ? 600 : 400 }}>
+                            <p className="text-xs transition-all" style={{ color: processingStep > i ? "var(--success)" : processingStep === i ? "var(--fg)" : "var(--fg-subtle)", fontWeight: processingStep === i ? 600 : 400 }}>
                               {step}
                             </p>
                           </div>
@@ -869,7 +869,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
 
                   {/* Empty */}
                   {!results && !isProcessing && (
-                    <div className="flex flex-col items-center justify-center text-center p-12 border-2 border-dashed rounded-2xl h-80" style={{ borderColor: "rgba(229,231,235,0.5)", color: "#D1D5DB" }}>
+                    <div className="flex flex-col items-center justify-center text-center p-12 border-2 border-dashed rounded-2xl h-80" style={{ borderColor: "var(--border)", color: "var(--fg-subtle)" }}>
                       <Sparkles className="w-14 h-14 mb-4 opacity-30" />
                       <p className="text-sm font-medium mb-1 opacity-60">Waiting for analysis</p>
                       <p className="text-xs opacity-40 max-w-40">Add items then click &ldquo;Process with AI&rdquo;</p>
@@ -880,33 +880,33 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                   {results && !isProcessing && (
                     <>
                       {/* Summary */}
-                      <div className="p-4 rounded-2xl border" style={{ background: "linear-gradient(135deg, rgba(102,126,234,0.06), rgba(118,75,162,0.04))", borderColor: "rgba(102,126,234,0.2)" }}>
-                        <p className="text-[10px] font-bold tracking-widest uppercase mb-2" style={{ color: "#667EEA" }}>\u2728 Summary</p>
-                        <p className="text-xs leading-relaxed" style={{ color: "#374151" }}>{results.summary}</p>
+                      <div className="p-4 rounded-2xl border" style={{ background: "var(--accent-soft)", borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)" }}>
+                        <p className="text-[10px] font-bold tracking-widest uppercase mb-2" style={{ color: "var(--accent)" }}>\u2728 Summary</p>
+                        <p className="text-xs leading-relaxed" style={{ color: "var(--fg-muted)" }}>{results.summary}</p>
                       </div>
 
                       {/* Tasks */}
                       {results.tasks.length > 0 && (
-                        <div className="rounded-2xl border overflow-hidden" style={{ background: "rgba(255,255,255,0.85)", borderColor: "#E5E7EB" }}>
-                          <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "#F3F4F6" }}>
-                            <h4 className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "#6B7280" }}>
+                        <div className="rounded-2xl border overflow-hidden" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+                          <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--border)" }}>
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--fg-muted)" }}>
                               <CheckSquare className="w-3.5 h-3.5" />
                               Tasks ({results.tasks.filter(t => t.actionStatus !== "dismissed").length})
-                              {createdCount > 0 && <span className="text-green-600">&middot; {createdCount} created</span>}
+                              {createdCount > 0 && <span className="text-success">&middot; {createdCount} created</span>}
                             </h4>
                             {pendingCount > 0 && (
-                              <button onClick={createAllPending} className="text-[10px] px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1 transition-all hover:opacity-90" style={{ backgroundColor: "#111827", color: "white" }}>
+                              <button onClick={createAllPending} className="text-[10px] px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1 transition-all hover:opacity-90" style={{ backgroundColor: "var(--primary)", color: "var(--primary-fg)" }}>
                                 <ListPlus className="w-3 h-3" /> Create All ({pendingCount})
                               </button>
                             )}
                             {createdCount > 0 && pendingCount === 0 && (
-                              <button onClick={() => { navigate("/tasks"); onClose(); }} className="text-[10px] px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1" style={{ backgroundColor: "#10B981", color: "white" }}>
+                              <button onClick={() => { navigate("/tasks"); onClose(); }} className="text-[10px] px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1" style={{ backgroundColor: "var(--success)", color: "var(--primary-fg)" }}>
                                 <ArrowRight className="w-3 h-3" /> View Tasks
                               </button>
                             )}
                           </div>
 
-                          <div className="divide-y divide-gray-50">
+                          <div className="divide-y divide-border">
                             {results.tasks.map(task => (
                               <AnimatePresence key={task.id}>
                                 {task.actionStatus !== "dismissed" && (
@@ -915,7 +915,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0, height: 0 }}
                                     className="px-4 py-3"
-                                    style={{ backgroundColor: task.actionStatus === "created" ? "rgba(16,185,129,0.03)" : "transparent" }}
+                                    style={{ backgroundColor: task.actionStatus === "created" ? "var(--success-soft)" : "transparent" }}
                                   >
                                     {task.actionStatus === "editing" ? (
                                       <div className="space-y-2">
@@ -924,14 +924,14 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                                           value={task.editTitle ?? task.title}
                                           onChange={e => setResults(prev => prev ? { ...prev, tasks: prev.tasks.map(t => t.id === task.id ? { ...t, editTitle: e.target.value } : t) } : null)}
                                           className="w-full text-sm font-medium px-3 py-2 rounded-lg border outline-none"
-                                          style={{ borderColor: "#E5E7EB", color: "#111827" }}
+                                          style={{ borderColor: "var(--border)", color: "var(--fg)" }}
                                         />
                                         <div className="flex gap-2">
                                           <select
                                             value={task.editPriority ?? task.priority}
                                             onChange={e => setResults(prev => prev ? { ...prev, tasks: prev.tasks.map(t => t.id === task.id ? { ...t, editPriority: e.target.value as any } : t) } : null)}
                                             className="flex-1 text-xs px-2 py-1.5 rounded-lg border outline-none"
-                                            style={{ borderColor: "#E5E7EB", color: "#6B7280" }}
+                                            style={{ borderColor: "var(--border)", color: "var(--fg-muted)" }}
                                           >
                                             <option value="low">Low</option>
                                             <option value="medium">Medium</option>
@@ -942,14 +942,14 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                                             value={task.editDueDate ?? task.dueDate ?? ""}
                                             onChange={e => setResults(prev => prev ? { ...prev, tasks: prev.tasks.map(t => t.id === task.id ? { ...t, editDueDate: e.target.value } : t) } : null)}
                                             className="flex-1 text-xs px-2 py-1.5 rounded-lg border outline-none"
-                                            style={{ borderColor: "#E5E7EB", color: "#6B7280" }}
+                                            style={{ borderColor: "var(--border)", color: "var(--fg-muted)" }}
                                           />
                                         </div>
                                         <div className="flex gap-2">
-                                          <button onClick={() => createOne(task.id)} className="flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 text-white" style={{ backgroundColor: "#111827" }}>
+                                          <button onClick={() => createOne(task.id)} className="flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 text-primary-fg" style={{ backgroundColor: "var(--primary)" }}>
                                             <Check className="w-3 h-3" /> Save &amp; Create
                                           </button>
-                                          <button onClick={() => cancelEdit(task.id)} className="px-3 py-1.5 rounded-lg text-xs border hover:bg-gray-50" style={{ borderColor: "#E5E7EB", color: "#6B7280" }}>
+                                          <button onClick={() => cancelEdit(task.id)} className="px-3 py-1.5 rounded-lg text-xs border hover:bg-surface-2" style={{ borderColor: "var(--border)", color: "var(--fg-muted)" }}>
                                             Cancel
                                           </button>
                                         </div>
@@ -958,33 +958,33 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                                       <div className="flex items-start gap-2">
                                         <div className="flex-1 min-w-0">
                                           <div className="flex items-center gap-1.5 flex-wrap">
-                                            <p className={`text-xs font-medium ${task.actionStatus === "created" ? "line-through opacity-40" : ""}`} style={{ color: "#111827" }}>
+                                            <p className={`text-xs font-medium ${task.actionStatus === "created" ? "line-through opacity-40" : ""}`} style={{ color: "var(--fg)" }}>
                                               {task.editTitle ?? task.title}
                                             </p>
-                                            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${(task.editPriority ?? task.priority) === "high" ? "bg-red-50 text-red-600 border border-red-100" : (task.editPriority ?? task.priority) === "medium" ? "bg-amber-50 text-amber-600 border border-amber-100" : "bg-gray-100 text-gray-500"}`}>
+                                            <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${(task.editPriority ?? task.priority) === "high" ? "bg-danger-soft text-danger border border-danger/30" : (task.editPriority ?? task.priority) === "medium" ? "bg-warning-soft text-warning border border-warning/30" : "bg-surface-2 text-fg-muted"}`}>
                                               {task.editPriority ?? task.priority}
                                             </span>
                                           </div>
                                           {(task.editDueDate ?? task.dueDate) && (
-                                            <p className="text-[10px] flex items-center gap-1 mt-0.5" style={{ color: "#9CA3AF" }}>
+                                            <p className="text-[10px] flex items-center gap-1 mt-0.5" style={{ color: "var(--fg-subtle)" }}>
                                               <Clock className="w-2.5 h-2.5" />
                                               {new Date(task.editDueDate ?? task.dueDate!).toLocaleDateString()}
                                             </p>
                                           )}
                                           {task.category && task.category !== "General" && (
-                                            <span className="text-[9px] mt-0.5 inline-block px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">{task.category}</span>
+                                            <span className="text-[9px] mt-0.5 inline-block px-1.5 py-0.5 rounded bg-surface-2 text-fg-muted">{task.category}</span>
                                           )}
                                         </div>
                                         <div className="flex items-center gap-0.5 flex-shrink-0">
                                           {task.actionStatus === "created" ? (
-                                            <span className="text-[10px] text-green-600 font-bold flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Done</span>
+                                            <span className="text-[10px] text-success font-bold flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Done</span>
                                           ) : task.actionStatus === "creating" ? (
-                                            <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-400" />
+                                            <Loader2 className="w-3.5 h-3.5 animate-spin text-fg-subtle" />
                                           ) : (
                                             <>
-                                              <button onClick={() => createOne(task.id)} className="p-1.5 rounded-lg hover:bg-green-50 transition-colors" style={{ color: "#10B981" }} title="Create task"><Check className="w-3.5 h-3.5" /></button>
-                                              <button onClick={() => startEdit(task.id)} className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors" style={{ color: "#3B82F6" }} title="Edit"><Pencil className="w-3 h-3" /></button>
-                                              <button onClick={() => dismiss(task.id)} className="p-1.5 rounded-lg hover:bg-red-50 transition-colors" style={{ color: "#EF4444" }} title="Dismiss"><XCircle className="w-3 h-3" /></button>
+                                              <button onClick={() => createOne(task.id)} className="p-1.5 rounded-lg hover:bg-success-soft transition-colors" style={{ color: "var(--success)" }} title="Create task"><Check className="w-3.5 h-3.5" /></button>
+                                              <button onClick={() => startEdit(task.id)} className="p-1.5 rounded-lg hover:bg-accent-soft transition-colors" style={{ color: "var(--accent)" }} title="Edit"><Pencil className="w-3 h-3" /></button>
+                                              <button onClick={() => dismiss(task.id)} className="p-1.5 rounded-lg hover:bg-danger-soft transition-colors" style={{ color: "var(--danger)" }} title="Dismiss"><XCircle className="w-3 h-3" /></button>
                                             </>
                                           )}
                                         </div>
@@ -1000,33 +1000,33 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
 
                       {/* Events */}
                       {results.events.filter(e => e.actionStatus !== "dismissed").length > 0 && (
-                        <div className="rounded-2xl border overflow-hidden" style={{ background: "rgba(255,255,255,0.85)", borderColor: "#E5E7EB" }}>
-                          <div className="px-4 py-3 border-b" style={{ borderColor: "#F3F4F6" }}>
-                            <h4 className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "#6B7280" }}>
+                        <div className="rounded-2xl border overflow-hidden" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+                          <div className="px-4 py-3 border-b" style={{ borderColor: "var(--border)" }}>
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--fg-muted)" }}>
                               <Calendar className="w-3.5 h-3.5" /> Events ({results.events.filter(e => e.actionStatus !== "dismissed").length})
                             </h4>
                           </div>
-                          <div className="divide-y divide-gray-50">
+                          <div className="divide-y divide-border">
                             {results.events.filter(e => e.actionStatus !== "dismissed").map(ev => (
                               <div key={ev.id} className="px-4 py-3 flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <p className="text-xs font-medium" style={{ color: "#111827" }}>{ev.title}</p>
-                                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${ev.type === "meeting" ? "bg-blue-50 text-blue-600" : ev.type === "deadline" ? "bg-red-50 text-red-600" : "bg-purple-50 text-purple-600"}`}>
+                                    <p className="text-xs font-medium" style={{ color: "var(--fg)" }}>{ev.title}</p>
+                                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${ev.type === "meeting" ? "bg-accent-soft text-accent" : ev.type === "deadline" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent"}`}>
                                       {ev.type}
                                     </span>
                                   </div>
-                                  <p className="text-[10px] flex items-center gap-1 mt-0.5" style={{ color: "#9CA3AF" }}>
+                                  <p className="text-[10px] flex items-center gap-1 mt-0.5" style={{ color: "var(--fg-subtle)" }}>
                                     <Calendar className="w-2.5 h-2.5" />
                                     {new Date(ev.date).toLocaleDateString()}{ev.time && ` \u00B7 ${ev.time}`}{ev.duration && ` \u00B7 ${ev.duration}min`}
                                   </p>
                                   {ev.link && (
-                                    <a href={ev.link} target="_blank" rel="noopener noreferrer" className="text-[10px] text-blue-600 hover:underline flex items-center gap-1 mt-1">
+                                    <a href={ev.link} target="_blank" rel="noopener noreferrer" className="text-[10px] text-accent hover:underline flex items-center gap-1 mt-1">
                                       <Video className="w-2.5 h-2.5" /> Join <ExternalLink className="w-2 h-2" />
                                     </a>
                                   )}
                                 </div>
-                                <button onClick={() => setResults(prev => prev ? { ...prev, events: prev.events.map(e => e.id === ev.id ? { ...e, actionStatus: "dismissed" } : e) } : null)} className="p-1 rounded hover:bg-red-50 transition-colors flex-shrink-0" style={{ color: "#EF4444" }}>
+                                <button onClick={() => setResults(prev => prev ? { ...prev, events: prev.events.map(e => e.id === ev.id ? { ...e, actionStatus: "dismissed" } : e) } : null)} className="p-1 rounded hover:bg-danger-soft transition-colors flex-shrink-0" style={{ color: "var(--danger)" }}>
                                   <XCircle className="w-3.5 h-3.5" />
                                 </button>
                               </div>
@@ -1037,18 +1037,18 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
 
                       {/* Insights */}
                       {results.insights.length > 0 && (
-                        <div className="rounded-2xl border overflow-hidden" style={{ background: "rgba(255,255,255,0.85)", borderColor: "#E5E7EB" }}>
-                          <div className="px-4 py-3 border-b" style={{ borderColor: "#F3F4F6" }}>
-                            <h4 className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "#6B7280" }}>
+                        <div className="rounded-2xl border overflow-hidden" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+                          <div className="px-4 py-3 border-b" style={{ borderColor: "var(--border)" }}>
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: "var(--fg-muted)" }}>
                               <Zap className="w-3.5 h-3.5" /> Insights ({results.insights.length})
                             </h4>
                           </div>
-                          <div className="divide-y divide-gray-50">
+                          <div className="divide-y divide-border">
                             {results.insights.map(ins => (
                               <div key={ins.id} className="px-4 py-3">
-                                <p className="text-xs font-medium mb-0.5" style={{ color: "#111827" }}>{ins.title}</p>
-                                <p className="text-[11px] leading-relaxed" style={{ color: "#6B7280" }}>{ins.description}</p>
-                                <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-600 font-bold">{ins.category}</span>
+                                <p className="text-xs font-medium mb-0.5" style={{ color: "var(--fg)" }}>{ins.title}</p>
+                                <p className="text-[11px] leading-relaxed" style={{ color: "var(--fg-muted)" }}>{ins.description}</p>
+                                <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded-full bg-accent-soft text-accent font-bold">{ins.category}</span>
                               </div>
                             ))}
                           </div>
@@ -1057,7 +1057,7 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
 
                       {/* Go to Tasks CTA */}
                       {createdCount > 0 && (
-                        <button onClick={() => { navigate("/tasks"); onClose(); }} className="w-full py-3 rounded-2xl font-bold text-white flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-md" style={{ background: "linear-gradient(135deg, #10B981, #059669)" }}>
+                        <button onClick={() => { navigate("/tasks"); onClose(); }} className="w-full py-3 rounded-2xl font-bold text-primary-fg flex items-center justify-center gap-2 transition-all hover:opacity-90 shadow-md" style={{ background: "var(--success)" }}>
                           <ArrowRight className="w-4 h-4" /> View {createdCount} Created Task{createdCount !== 1 ? "s" : ""}
                         </button>
                       )}
@@ -1079,10 +1079,10 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
               style={{ scrollbarWidth: "thin" }}
             >
               <div className="max-w-2xl mx-auto">
-                <h3 className="text-2xl italic mb-6" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>Recent Brain Dumps</h3>
+                <h3 className="text-2xl  mb-6" style={{ color: "var(--fg)" }}>Recent Brain Dumps</h3>
 
                 {history.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center text-center p-12 border-2 border-dashed rounded-2xl" style={{ borderColor: "rgba(229,231,235,0.5)", color: "#D1D5DB" }}>
+                  <div className="flex flex-col items-center justify-center text-center p-12 border-2 border-dashed rounded-2xl" style={{ borderColor: "var(--border)", color: "var(--fg-subtle)" }}>
                     <History className="w-12 h-12 mb-3 opacity-40" />
                     <p className="text-sm opacity-70">No history yet</p>
                     <p className="text-xs mt-1 opacity-50">Process your first brain dump to see sessions here</p>
@@ -1096,31 +1096,31 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.05 }}
                         className="p-5 rounded-2xl border hover:shadow-md transition-all"
-                        style={{ background: "rgba(255,255,255,0.85)", borderColor: "#E5E7EB" }}
+                        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
                       >
                         <div className="flex items-start justify-between mb-2">
                           <div>
-                            <p className="text-sm font-medium" style={{ color: "#111827" }}>
+                            <p className="text-sm font-medium" style={{ color: "var(--fg)" }}>
                               {session.timestamp.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                             </p>
-                            <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>
+                            <p className="text-xs mt-0.5" style={{ color: "var(--fg-subtle)" }}>
                               {session.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} &middot; {session.itemCount} item{session.itemCount !== 1 ? "s" : ""} dumped
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
                             {session.tasksExtracted > 0 && (
-                              <span className="text-[10px] px-2 py-1 rounded-full font-bold bg-green-50 text-green-600 border border-green-100">
+                              <span className="text-[10px] px-2 py-1 rounded-full font-bold bg-success-soft text-success border border-success/30">
                                 {session.tasksExtracted} tasks
                               </span>
                             )}
                             {session.eventsExtracted > 0 && (
-                              <span className="text-[10px] px-2 py-1 rounded-full font-bold bg-blue-50 text-blue-600 border border-blue-100">
+                              <span className="text-[10px] px-2 py-1 rounded-full font-bold bg-accent-soft text-accent border border-accent/30">
                                 {session.eventsExtracted} events
                               </span>
                             )}
                           </div>
                         </div>
-                        <p className="text-xs leading-relaxed" style={{ color: "#6B7280" }}>{session.summary}</p>
+                        <p className="text-xs leading-relaxed" style={{ color: "var(--fg-muted)" }}>{session.summary}</p>
                         {session.tags.length > 0 && (
                           <div className="flex gap-1.5 mt-3 flex-wrap">
                             {session.tags.map(tagId => {
@@ -1144,9 +1144,9 @@ export function CreativeCanvasScreen({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* ── Footer hints ── */}
-      <div className="shrink-0 px-8 py-3 border-t flex items-center justify-center gap-8 text-[10px]" style={{ borderColor: "rgba(0,0,0,0.06)", color: "#9CA3AF", background: "rgba(255,255,255,0.6)" }}>
-        <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded font-mono">\u2318+Enter</kbd> Add item</span>
-        <span><kbd className="bg-gray-100 px-1.5 py-0.5 rounded font-mono">Esc</kbd> Close</span>
+      <div className="shrink-0 px-8 py-3 border-t flex items-center justify-center gap-8 text-[10px]" style={{ borderColor: "var(--border)", color: "var(--fg-subtle)", background: "var(--surface)" }}>
+        <span><kbd className="bg-surface-2 px-1.5 py-0.5 rounded font-mono">Ctrl+Enter</kbd> Add item</span>
+        <span><kbd className="bg-surface-2 px-1.5 py-0.5 rounded font-mono">Esc</kbd> Close</span>
         <span className="flex items-center gap-1"><Mic className="w-3 h-3" /> Voice input supported</span>
         <span className="flex items-center gap-1"><Cpu className="w-3 h-3" /> Works offline with local parser</span>
       </div>

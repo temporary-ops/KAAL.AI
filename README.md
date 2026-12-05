@@ -1,16 +1,17 @@
-# KAAL — an offline executive-function assistant
+# KAAL — an offline personal assistant
 
-KAAL is a desktop app for people with ADHD and executive dysfunction. It turns
-brain dumps into ranked tasks, learns your energy rhythm, nudges you gently, and
-coaches you through getting unstuck, **entirely on your own computer**. There is
-no account, no cloud and no tracking. Even the AI model runs locally.
+KAAL is a desktop assistant for getting things done. Ask it anything about your
+day, dump everything on your mind and get ranked tasks back, and let it learn
+your energy rhythm and nudge you at the right moments, **entirely on your own
+computer**. There is no account, no cloud and no tracking. The AI model is
+included in the installer and runs locally.
 
 ## What it does
 
 - **Brain dump → plan.** Type everything on your mind. A local 8-engine parser
   separates tasks, worries, ideas and blockers, detects deadlines ("by Friday",
   "tonight"), dependencies and duplicates, and schedules around your energy.
-- **Ask KAAL.** A coaching chat that knows your tasks, energy and focus today.
+- **Ask KAAL.** The home screen is a chat that knows your tasks, energy and focus today.
   Replies stream from a local open model. Without a model, a built-in
   rule-based coach still answers.
 - **Task ranking.** Tasks are scored against your current energy, cognitive
@@ -27,18 +28,21 @@ no account, no cloud and no tracking. Even the AI model runs locally.
 ## Local AI
 
 KAAL ships with [llama.cpp](https://github.com/ggml-org/llama.cpp)'s
-`llama-server` and downloads a model on first launch (from Hugging Face, the
-only time it goes online). It also detects **Ollama** and **LM Studio**, or any
+`llama-server` and **includes the Qwen3.5 2B model in the installer**, so it
+answers from the first launch with no download (installers are about 1.3 GB).
+Larger models are optional downloads from Hugging Face, the only time KAAL goes
+online. It also detects **Ollama** and **LM Studio**, or any
 OpenAI-compatible server you point it at.
 
-| Model | Download | Good for |
+| Model | Size | Good for |
 | --- | --- | --- |
-| **Qwen3.5 4B** (default) | 3.0 GB | 8 GB+ RAM; strong structured output |
+| **Qwen3.5 2B** (included) | 1.3 GB | Any machine; fast replies |
+| Qwen3.5 4B (optional upgrade) | 3.0 GB | 8 GB+ RAM; stronger reasoning and structured output |
 | Gemma 4 E4B | 4.6 GB | 12 GB+ RAM; natural, warm writing |
 | Gemma 4 E2B | 2.8 GB | Older or low-memory machines |
 | Phi-4 mini | 2.5 GB | Smallest download |
 
-All four are Apache 2.0 or MIT licensed. Switch any time in **Settings → Local AI**.
+All five are Apache 2.0 or MIT licensed. Switch any time in **Settings → Local AI**.
 
 ## Your data
 
@@ -48,8 +52,8 @@ everything.
 
 ## Windows
 
-- **Installers:** `KAAL_x.y.z_x64-setup.exe` (per-user, no admin needed) or
-  `.msi`, built by the release workflow on `windows-latest`.
+- **Installers:** `KAAL_x.y.z_x64-setup.exe` (per-user, no admin needed),
+  built by the release workflow on `windows-latest`.
 - **WebView2:** Windows 11 and up-to-date Windows 10 already have it; the
   installer includes the small bootstrapper for machines that don't.
 - **Code signing:** release builds are signed automatically once the signing
@@ -122,11 +126,12 @@ Checks:
 npm run typecheck && npm test
 ```
 
-Build installers for your OS (`.dmg`, `.msi`/`.exe`, `.deb`/`.AppImage`;
-use `desktop:build:vulkan` on Windows/Linux to include GPU support):
+Build installers for your OS (`.dmg`, `.exe`, `.deb`/`.AppImage`).
+`desktop:build:full` fetches the bundled model first and includes GPU support;
+`desktop:build` makes a small installer without the model:
 
 ```bash
-npm run desktop:build
+npm run desktop:build:full
 ```
 
 Pushing a `v*` tag runs `.github/workflows/desktop.yml`, which builds installers
@@ -136,7 +141,8 @@ for macOS (Apple Silicon and Intel), Windows (x64 and ARM64) and Linux.
 
 ```
 src/
-  components/        Screens and UI
+  components/        Screens and UI (kit.tsx holds the shared primitives)
+  styles/globals.css Design tokens, light and dark themes (docs/DESIGN_SYSTEM.md)
   lib/
     local-db/        On-device database with a Supabase-compatible API
     brainDumpParser/ The brain-dump engines

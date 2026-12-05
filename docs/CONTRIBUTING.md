@@ -612,6 +612,6 @@ All contributors will be:
 
 **Thank you for contributing to KAAL! 🚀**
 
-Your contributions help people with ADHD and executive dysfunction work better.
+Your contributions help people get more done with less stress.
 
 </div>

@@ -55,9 +55,7 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
       <div 
         className="absolute inset-0 transition-all duration-500"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.2)",
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)"
+          backgroundColor: "var(--surface)",
         }}
         onClick={onClose}
       />
@@ -66,24 +64,22 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
       <div 
         className="w-full max-w-2xl relative rounded-3xl p-8 md:p-10 transform transition-all duration-300 scale-100 opacity-100"
         style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(40px) saturate(180%)",
-          WebkitBackdropFilter: "blur(40px) saturate(180%)",
-          border: "1px solid rgba(255, 255, 255, 0.5)",
-          borderTop: "1px solid rgba(255, 255, 255, 0.8)",
-          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255,255,255,0.6)"
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderTop: "1px solid var(--border)",
+          boxShadow: "var(--shadow-md)"
         }}
       >
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 rounded-full transition-colors hover:bg-black/5"
-          style={{ color: "#6B7280" }}
+          className="absolute top-6 right-6 p-2 rounded-full transition-colors hover:bg-surface-2"
+          style={{ color: "var(--fg-muted)" }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#111827";
+            e.currentTarget.style.color = "var(--fg)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = "#6B7280";
+            e.currentTarget.style.color = "var(--fg-muted)";
           }}
         >
           <X className="w-5 h-5" />
@@ -94,15 +90,15 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
           <h2 
             className="text-4xl font-medium tracking-tight mb-2"
             style={{ 
-              fontFamily: "'Playfair Display', serif",
-              color: "#111827"
+
+              color: "var(--fg)"
             }}
           >
             Add to Backlog
           </h2>
           <p 
             className="font-light text-sm tracking-wide"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted)" }}
           >
             Capture now, schedule later.
           </p>
@@ -117,11 +113,11 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="What needs to be done?"
-              className="w-full text-2xl border-0 rounded-lg p-4 placeholder-gray-300 transition-all duration-300 focus:ring-0 focus:outline-none"
+              className="w-full text-2xl border-0 rounded-lg p-4 placeholder-fg-subtle transition-all duration-300 focus:ring-0 focus:outline-none"
               style={{
-                fontFamily: "'Playfair Display', serif",
-                background: "white",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.03)"
+
+                background: "var(--surface)",
+                boxShadow: "var(--shadow-md)"
               }}
             />
           </div>
@@ -133,16 +129,16 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add details, context, or subtasks..."
               rows={3}
-              className="w-full border-0 rounded-xl px-4 py-3 text-sm placeholder-gray-400 resize-none transition-all duration-300 focus:ring-0 focus:outline-none shadow-inner"
+              className="w-full border-0 rounded-xl px-4 py-3 text-sm placeholder-fg-subtle resize-none transition-all duration-300 focus:ring-0 focus:outline-none shadow-inner"
               style={{
-                backgroundColor: "rgba(255, 255, 255, 0.4)",
-                color: "#111827"
+                backgroundColor: "var(--surface)",
+                color: "var(--fg)"
               }}
               onFocus={(e) => {
-                e.currentTarget.style.backgroundColor = "white";
+                e.currentTarget.style.backgroundColor = "var(--surface)";
               }}
               onBlur={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.4)";
+                e.currentTarget.style.backgroundColor = "var(--surface)";
               }}
             />
           </div>
@@ -153,15 +149,15 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
             <div className="space-y-3">
               <label 
                 className="text-[10px] font-bold uppercase tracking-[0.15em] ml-1"
-                style={{ color: "#6B7280" }}
+                style={{ color: "var(--fg-muted)" }}
               >
                 Energy Requirement
               </label>
               <div className="flex gap-3">
                 {[
-                  { value: "low", color: "#22C55E", label: "Low" },
-                  { value: "medium", color: "#FB923C", label: "Med" },
-                  { value: "high", color: "#EF4444", label: "High" }
+                  { value: "low", color: "var(--success)", label: "Low" },
+                  { value: "medium", color: "var(--warning)", label: "Med" },
+                  { value: "high", color: "var(--danger)", label: "High" }
                 ].map((option) => (
                   <label key={option.value} className="flex-1 cursor-pointer group">
                     <input
@@ -173,10 +169,10 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
                       className="hidden"
                     />
                     <div 
-                      className="h-24 rounded-2xl border flex flex-col items-center justify-center gap-2 transition-all duration-300 hover:bg-white/60"
+                      className="h-24 rounded-2xl border flex flex-col items-center justify-center gap-2 transition-all duration-300 hover:bg-surface"
                       style={{
-                        backgroundColor: energy === option.value ? "#fff" : "rgba(255, 255, 255, 0.3)",
-                        borderColor: energy === option.value ? "rgba(0,0,0,0.1)" : "rgba(255, 255, 255, 0.5)",
+                        backgroundColor: energy === option.value ? "var(--surface)" : "var(--surface)",
+                        borderColor: energy === option.value ? "var(--border)" : "var(--border)",
                         boxShadow: energy === option.value ? "0 4px 12px rgba(0,0,0,0.05)" : "none",
                         transform: energy === option.value ? "translateY(-2px)" : "translateY(0)"
                       }}
@@ -188,7 +184,7 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
                       />
                       <span 
                         className="text-xs font-medium transition-colors"
-                        style={{ color: energy === option.value ? "#111827" : "#6B7280" }}
+                        style={{ color: energy === option.value ? "var(--fg)" : "var(--fg-muted)" }}
                       >
                         {option.label}
                       </span>
@@ -204,15 +200,15 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
               <div className="space-y-3">
                 <label 
                   className="text-[10px] font-bold uppercase tracking-[0.15em] ml-1"
-                  style={{ color: "#6B7280" }}
+                  style={{ color: "var(--fg-muted)" }}
                 >
                   Priority Level
                 </label>
                 <div 
                   className="flex p-1 rounded-lg border shadow-inner"
                   style={{
-                    backgroundColor: "rgba(243, 244, 246, 0.5)",
-                    borderColor: "rgba(255, 255, 255, 0.4)"
+                    backgroundColor: "var(--surface-2)",
+                    borderColor: "var(--border)"
                   }}
                 >
                   {["low", "medium", "high"].map((level) => (
@@ -228,10 +224,10 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
                       <span 
                         className="block text-center py-2 rounded-md text-xs font-medium transition-all duration-300"
                         style={{
-                          backgroundColor: priority === level ? "white" : "transparent",
-                          color: priority === level ? "#111827" : "#6B7280",
+                          backgroundColor: priority === level ? "var(--surface)" : "transparent",
+                          color: priority === level ? "var(--fg)" : "var(--fg-muted)",
                           boxShadow: priority === level ? "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)" : "none",
-                          borderColor: priority === level ? "rgba(255,255,255,0.8)" : "transparent"
+                          borderColor: priority === level ? "var(--border)" : "transparent"
                         }}
                       >
                         {level === "medium" ? "Med" : level.charAt(0).toUpperCase() + level.slice(1)}
@@ -245,28 +241,28 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
               <div className="space-y-3">
                 <label 
                   className="text-[10px] font-bold uppercase tracking-[0.15em] ml-1"
-                  style={{ color: "#6B7280" }}
+                  style={{ color: "var(--fg-muted)" }}
                 >
                   Estimated Time
                 </label>
                 <div className="relative">
                   <Clock 
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px]"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   />
                   <select
                     value={estimatedTime}
                     onChange={(e) => setEstimatedTime(e.target.value)}
                     className="w-full border-0 rounded-xl pl-9 pr-4 py-3 text-sm cursor-pointer appearance-none transition-colors focus:ring-0 focus:outline-none shadow-sm"
                     style={{
-                      backgroundColor: "rgba(255, 255, 255, 0.5)",
-                      color: "#111827"
+                      backgroundColor: "var(--surface)",
+                      color: "var(--fg)"
                     }}
                     onFocus={(e) => {
-                      e.currentTarget.style.backgroundColor = "white";
+                      e.currentTarget.style.backgroundColor = "var(--surface)";
                     }}
                     onBlur={(e) => {
-                      e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.5)";
+                      e.currentTarget.style.backgroundColor = "var(--surface)";
                     }}
                   >
                     <option>15 mins</option>
@@ -278,7 +274,7 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
                   </select>
                   <ChevronDown 
                     className="absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] pointer-events-none"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   />
                 </div>
               </div>
@@ -289,11 +285,11 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
           <div className="pt-6 flex justify-end">
             <button
               type="submit"
-              className="group relative text-white pl-8 pr-10 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 overflow-hidden hover:scale-[1.02] active:scale-[0.98]"
-              style={{ backgroundColor: "#111827" }}
+              className="group relative text-primary-fg pl-8 pr-10 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 overflow-hidden hover:scale-[1.02] active:scale-[0.98]"
+              style={{ backgroundColor: "var(--primary)" }}
             >
               <div 
-                className="absolute inset-0 bg-white/5 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+                className="absolute inset-0 bg-surface-2 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
               />
               <span className="relative font-bold tracking-wide text-sm">
                 Add to Hub
@@ -301,7 +297,7 @@ export function AddBacklogModal({ isOpen, onClose, onAddItem }: AddBacklogModalP
               <ArrowRight className="w-4 h-4 relative group-hover:translate-x-1 transition-transform" />
               <span 
                 className="absolute right-3 top-3 w-1.5 h-1.5 rounded-full animate-pulse"
-                style={{ backgroundColor: "#4ADE80" }}
+                style={{ backgroundColor: "var(--success)" }}
               />
             </button>
           </div>

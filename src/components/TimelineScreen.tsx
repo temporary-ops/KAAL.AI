@@ -68,17 +68,17 @@ export function TimelineScreen() {
             <h2 
               className="text-5xl font-medium tracking-tight leading-tight"
               style={{
-                fontFamily: "'Playfair Display', serif",
-                color: "#111827",
+
+                color: "var(--fg)",
                 animation: "settle 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards"
               }}
             >
-              Activity <span className="italic" style={{ color: "rgba(107, 114, 128, 0.5)" }}>Timeline.</span>
+              Activity <span className="" style={{ color: "var(--fg-muted)" }}>Timeline.</span>
             </h2>
             <p 
               className="mt-3 text-lg font-light tracking-wide max-w-lg opacity-0"
               style={{ 
-                color: "#6B7280",
+                color: "var(--fg-muted)",
                 animation: "fadeInUp 0.8s ease-out 0.2s forwards"
               }}
             >
@@ -90,21 +90,20 @@ export function TimelineScreen() {
           <div 
             className="flex gap-3 items-center p-2 rounded-2xl border shadow-sm"
             style={{
-              backgroundColor: "rgba(255, 255, 255, 0.3)",
-              borderColor: "rgba(255, 255, 255, 0.4)",
-              backdropFilter: "blur(4px)"
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
             }}
           >
             <button 
               className="w-10 h-10 flex items-center justify-center rounded-xl transition-all"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted)" }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "white";
-                e.currentTarget.style.color = "#111827";
+                e.currentTarget.style.backgroundColor = "var(--surface)";
+                e.currentTarget.style.color = "var(--fg)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = "transparent";
-                e.currentTarget.style.color = "#6B7280";
+                e.currentTarget.style.color = "var(--fg-muted)";
               }}
             >
               <ChevronLeft className="w-5 h-5" />
@@ -112,14 +111,14 @@ export function TimelineScreen() {
             
             <div 
               className="px-4 font-medium text-lg min-w-[140px] text-center"
-              style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+              style={{ color: "var(--fg)" }}
             >
               {currentMonth}
             </div>
             
             <button 
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white shadow-sm transition-all"
-              style={{ color: "#111827" }}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface shadow-sm transition-all"
+              style={{ color: "var(--fg)" }}
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -131,11 +130,9 @@ export function TimelineScreen() {
           <div 
             className="rounded-3xl p-8 border relative overflow-hidden opacity-0"
             style={{
-              background: "rgba(255, 255, 255, 0.55)",
-              backdropFilter: "blur(24px) saturate(180%)",
-              WebkitBackdropFilter: "blur(24px) saturate(180%)",
-              borderColor: "rgba(255, 255, 255, 0.6)",
-              boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)",
+              background: "var(--surface)",
+              borderColor: "var(--border)",
+              boxShadow: "var(--shadow-md)",
               animation: "fadeInUp 0.8s ease-out 0.5s forwards"
             }}
           >
@@ -143,7 +140,7 @@ export function TimelineScreen() {
             <div 
               className="absolute -top-20 -right-20 w-80 h-80 rounded-full pointer-events-none"
               style={{ 
-                backgroundColor: "#DBEAFE",
+                backgroundColor: "var(--accent-soft)",
                 filter: "blur(80px)",
                 opacity: 0.3
               }}
@@ -151,10 +148,10 @@ export function TimelineScreen() {
             
             <div className="relative z-10">
               <h3 
-                className="text-2xl italic font-medium flex items-center gap-3 mb-6"
-                style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                className="text-2xl  font-medium flex items-center gap-3 mb-6"
+                style={{ color: "var(--fg)" }}
               >
-                <History className="w-7 h-7" style={{ color: "#6B7280" }} />
+                <History className="w-7 h-7" style={{ color: "var(--fg-muted)" }} />
                 Recent Activity
               </h3>
 
@@ -168,17 +165,17 @@ export function TimelineScreen() {
                 <button 
                   className="mt-5 w-full py-2.5 rounded-xl border transition-all text-sm font-medium"
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.4)",
-                    borderColor: "rgba(255, 255, 255, 0.6)",
-                    color: "#6B7280"
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--fg-muted)"
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.7)";
-                    e.currentTarget.style.color = "#111827";
+                    e.currentTarget.style.backgroundColor = "var(--surface)";
+                    e.currentTarget.style.color = "var(--fg)";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.4)";
-                    e.currentTarget.style.color = "#6B7280";
+                    e.currentTarget.style.backgroundColor = "var(--surface)";
+                    e.currentTarget.style.color = "var(--fg-muted)";
                   }}
                 >
                   View All {timelineEvents.length} Events
@@ -192,11 +189,9 @@ export function TimelineScreen() {
         <div 
           className="rounded-3xl p-10 border relative overflow-hidden opacity-0"
           style={{
-            background: "rgba(255, 255, 255, 0.55)",
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            borderColor: "rgba(255, 255, 255, 0.6)",
-            boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)",
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+            boxShadow: "var(--shadow-md)",
             animation: "fadeInUp 0.8s ease-out 0.7s forwards"
           }}
         >
@@ -204,7 +199,7 @@ export function TimelineScreen() {
           <div 
             className="absolute top-0 right-0 w-64 h-64 rounded-full pointer-events-none"
             style={{ 
-              backgroundColor: "#EFF6FF",
+              backgroundColor: "var(--surface-2)",
               filter: "blur(80px)",
               opacity: 0.4
             }}
@@ -212,7 +207,7 @@ export function TimelineScreen() {
           <div 
             className="absolute bottom-0 left-0 w-96 h-96 rounded-full pointer-events-none"
             style={{ 
-              backgroundColor: "#F3F4F6",
+              backgroundColor: "var(--surface-2)",
               filter: "blur(100px)",
               opacity: 0.4
             }}
@@ -221,40 +216,40 @@ export function TimelineScreen() {
           {/* Header */}
           <div className="flex items-center justify-between mb-12 relative z-10">
             <h3 
-              className="text-xl italic font-medium flex items-center gap-2"
-              style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+              className="text-xl  font-medium flex items-center gap-2"
+              style={{ color: "var(--fg)" }}
             >
-              <History className="w-6 h-6" style={{ color: "#6B7280" }} />
+              <History className="w-6 h-6" style={{ color: "var(--fg-muted)" }} />
               History Log
             </h3>
 
-            <div className="flex gap-4 text-xs font-bold uppercase tracking-widest" style={{ color: "rgba(107, 114, 128, 0.6)" }}>
+            <div className="flex gap-4 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--fg-muted)" }}>
               <span className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-green-400"></div>
+                <div className="w-2 h-2 rounded-full bg-success"></div>
                 High Productivity
               </span>
               <span className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-orange-400"></div>
+                <div className="w-2 h-2 rounded-full bg-warning"></div>
                 Moderate
               </span>
             </div>
           </div>
 
           {/* Timeline */}
-          <div className="relative pl-8 pr-4 pb-4 max-h-[800px] overflow-y-auto scroll-smooth" style={{ scrollbarWidth: "thin", scrollbarColor: "#D1D5DB #F3F4F6" }}>
+          <div className="relative pl-8 pr-4 pb-4 max-h-[800px] overflow-y-auto scroll-smooth" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--fg-subtle) var(--fg-subtle)" }}>
             {/* Vertical Line */}
             <div 
               className="absolute top-4 bottom-10 w-[2px] z-0"
               style={{
                 left: "139px",
-                background: "linear-gradient(to bottom, rgba(209, 213, 219, 0.1), rgba(209, 213, 219, 0.8) 10%, rgba(209, 213, 219, 0.8) 90%, rgba(209, 213, 219, 0.1))"
+                background: "var(--border)"
               }}
             />
 
             {/* Timeline Entries */}
             <div className="space-y-14">
               {timelineEntries.length === 0 && (
-                <p className="py-8 text-sm text-center" style={{ color: "#6B7280" }}>
+                <p className="py-8 text-sm text-center" style={{ color: "var(--fg-muted)" }}>
                   Your history fills in as you complete tasks and focus sessions.
                 </p>
               )}
@@ -296,15 +291,15 @@ function TimelineEventCard({ event }: TimelineEventCardProps) {
   const getEventColor = (type: TimelineEvent['type']) => {
     switch (type) {
       case 'task_created':
-        return { bg: '#EFF6FF', text: '#3B82F6', border: 'rgba(59, 130, 246, 0.2)' };
+        return { bg: 'var(--fg-subtle)', text: 'var(--accent)', border: 'color-mix(in srgb, var(--accent) 30%, transparent)' };
       case 'task_completed':
-        return { bg: '#D1FAE5', text: '#10B981', border: 'rgba(16, 185, 129, 0.2)' };
+        return { bg: 'color-mix(in srgb, var(--success) 30%, transparent)', text: 'var(--success)', border: 'color-mix(in srgb, var(--success) 30%, transparent)' };
       case 'task_deleted':
-        return { bg: '#FEF2F2', text: '#DC2626', border: 'rgba(239, 68, 68, 0.2)' };
+        return { bg: 'var(--border)', text: 'var(--danger)', border: 'color-mix(in srgb, var(--danger) 30%, transparent)' };
       case 'milestone':
-        return { bg: '#F3E8FF', text: '#8B5CF6', border: 'rgba(139, 92, 246, 0.2)' };
+        return { bg: 'var(--border)', text: 'var(--accent)', border: 'color-mix(in srgb, var(--accent) 30%, transparent)' };
       default:
-        return { bg: '#F3F4F6', text: '#6B7280', border: 'rgba(107, 114, 128, 0.2)' };
+        return { bg: 'var(--border)', text: 'var(--border-strong)', border: 'var(--border-strong)' };
     }
   };
 
@@ -314,9 +309,8 @@ function TimelineEventCard({ event }: TimelineEventCardProps) {
     <div
       className="group p-3.5 rounded-xl border transition-all duration-300 cursor-pointer relative"
       style={{
-        backgroundColor: isHovered ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.5)",
-        borderColor: isHovered ? color.border : "rgba(255, 255, 255, 0.8)",
-        backdropFilter: "blur(8px)",
+        backgroundColor: isHovered ? "var(--surface)" : "var(--surface)",
+        borderColor: isHovered ? color.border : "var(--border)",
         boxShadow: isHovered ? "0 6px 12px -2px rgba(0,0,0,0.08)" : "0 1px 2px 0 rgba(0,0,0,0.04)",
         transform: isHovered ? "translateY(-1px)" : "translateY(0)"
       }}
@@ -328,8 +322,8 @@ function TimelineEventCard({ event }: TimelineEventCardProps) {
         className="absolute inset-0 rounded-xl opacity-80 pointer-events-none"
         style={{
           padding: "1px",
-          background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.6))",
-          WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+          background: "var(--surface)",
+          WebkitMask: "linear-gradient(var(--surface) 0 0) content-box, linear-gradient(var(--surface) 0 0)",
           WebkitMaskComposite: "xor",
           maskComposite: "exclude"
         }}
@@ -348,30 +342,30 @@ function TimelineEventCard({ event }: TimelineEventCardProps) {
         </div>
         
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-xs truncate leading-tight mb-0.5" style={{ color: "#111827" }}>
+          <h4 className="font-semibold text-xs truncate leading-tight mb-0.5" style={{ color: "var(--fg)" }}>
             {event.title}
           </h4>
           {event.description && (
-            <p className="text-[11px] line-clamp-1 mb-1.5" style={{ color: "#6B7280", lineHeight: "1.4" }}>
+            <p className="text-[11px] line-clamp-1 mb-1.5" style={{ color: "var(--fg-muted)", lineHeight: "1.4" }}>
               {event.description}
             </p>
           )}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-medium" style={{ color: "#9CA3AF" }}>
+            <span className="text-[10px] font-medium" style={{ color: "var(--fg-subtle)" }}>
               {event.day}, {event.date}
             </span>
             {event.metadata?.priority && (
               <span 
                 className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
                 style={{
-                  backgroundColor: event.metadata.priority === 'urgent' ? '#FEE2E2' :
-                                   event.metadata.priority === 'high' ? '#FED7AA' :
-                                   event.metadata.priority === 'medium' ? '#DBEAFE' :
-                                   '#F3F4F6',
-                  color: event.metadata.priority === 'urgent' ? '#DC2626' :
-                         event.metadata.priority === 'high' ? '#EA580C' :
-                         event.metadata.priority === 'medium' ? '#2563EB' :
-                         '#6B7280'
+                  backgroundColor: event.metadata.priority === 'urgent' ? 'var(--danger-soft)' :
+                                   event.metadata.priority === 'high' ? 'var(--warning-soft)' :
+                                   event.metadata.priority === 'medium' ? 'var(--accent-soft)' :
+                                   'var(--fg-subtle)',
+                  color: event.metadata.priority === 'urgent' ? 'var(--danger)' :
+                         event.metadata.priority === 'high' ? 'var(--warning)' :
+                         event.metadata.priority === 'medium' ? 'var(--accent)' :
+                         'var(--fg-muted)'
                 }}
               >
                 {event.metadata.priority}
@@ -392,8 +386,8 @@ function TimelineItem({ entry }: TimelineItemProps) {
   const [isHovered, setIsHovered] = useState(false);
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return { bg: "#10B981", light: "#D1FAE5", text: "#059669" };
-    return { bg: "#F59E0B", light: "#FED7AA", text: "#D97706" };
+    if (score >= 80) return { bg: "var(--success)", light: "var(--success)", text: "var(--success)" };
+    return { bg: "var(--warning)", light: "var(--warning)", text: "var(--warning)" };
   };
 
   const scoreColor = getScoreColor(entry.score);
@@ -411,15 +405,15 @@ function TimelineItem({ entry }: TimelineItemProps) {
         <span 
           className="block text-2xl font-medium"
           style={{ 
-            fontFamily: "'Playfair Display', serif",
-            color: isDayMuted ? "rgba(107, 114, 128, 0.7)" : "#111827"
+
+            color: isDayMuted ? "var(--fg-muted)" : "var(--fg)"
           }}
         >
           {entry.day}
         </span>
         <span 
           className="block text-xs font-bold tracking-widest uppercase mt-0.5"
-          style={{ color: isDayMuted ? "rgba(107, 114, 128, 0.5)" : "#6B7280" }}
+          style={{ color: isDayMuted ? "var(--fg-muted)" : "var(--fg-muted)" }}
         >
           {entry.date}
         </span>
@@ -434,9 +428,9 @@ function TimelineItem({ entry }: TimelineItemProps) {
             left: entry.dotSize === "large" ? "-9px" : "-7px",
             width: entry.dotSize === "large" ? "20px" : "16px",
             height: entry.dotSize === "large" ? "20px" : "16px",
-            backgroundColor: entry.dotSize === "large" ? "white" : "#E5E7EB",
+            backgroundColor: entry.dotSize === "large" ? "var(--surface)" : "var(--surface-3)",
             borderWidth: entry.dotSize === "large" ? "4px" : "2px",
-            borderColor: entry.dotSize === "large" ? "#F3F4F6" : "white",
+            borderColor: entry.dotSize === "large" ? "var(--border)" : "var(--border)",
             boxShadow: entry.dotSize === "large" ? "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)" : "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
             transform: isHovered ? "scale(1.1)" : "scale(1)"
           }}
@@ -483,13 +477,13 @@ function TimelineItem({ entry }: TimelineItemProps) {
 
           {/* Minimal Type */}
           {entry.type === "minimal" && (
-            <div className="col-span-12 p-5 rounded-2xl border flex items-center justify-between" style={{ backgroundColor: "transparent", borderColor: "rgba(229, 231, 235, 0.5)" }}>
+            <div className="col-span-12 p-5 rounded-2xl border flex items-center justify-between" style={{ backgroundColor: "transparent", borderColor: "var(--border)" }}>
               <div className="flex items-center gap-4">
-                <span className="text-2xl font-serif" style={{ color: "#111827" }}>{entry.score}%</span>
-                <div className="h-8 w-px bg-gray-300"></div>
-                <p className="text-sm" style={{ color: "#6B7280" }}>{entry.description}</p>
+                <span className="text-2xl font-serif" style={{ color: "var(--fg)" }}>{entry.score}%</span>
+                <div className="h-8 w-px bg-surface-3"></div>
+                <p className="text-sm" style={{ color: "var(--fg-muted)" }}>{entry.description}</p>
               </div>
-              <button className="text-xs font-bold uppercase tracking-wider hover:text-gray-900 transition-colors" style={{ color: "#6B7280" }}>
+              <button className="text-xs font-bold uppercase tracking-wider hover:text-fg transition-colors" style={{ color: "var(--fg-muted)" }}>
                 Expand Details
               </button>
             </div>
@@ -513,9 +507,8 @@ function ProductivityCard({ score, tasks, deepWork, scoreColor, muted }: Product
     <div 
       className="col-span-12 md:col-span-4 p-6 rounded-2xl border shadow-sm flex flex-col justify-between h-full transition-all duration-300"
       style={{
-        backgroundColor: muted ? "rgba(255, 255, 255, 0.4)" : "rgba(255, 255, 255, 0.6)",
-        borderColor: muted ? "rgba(255, 255, 255, 0.6)" : "white",
-        backdropFilter: "blur(4px)"
+        backgroundColor: muted ? "var(--surface)" : "var(--surface)",
+        borderColor: muted ? "var(--border)" : "var(--border)",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)";
@@ -526,14 +519,14 @@ function ProductivityCard({ score, tasks, deepWork, scoreColor, muted }: Product
     >
       <div className="flex justify-between items-start mb-4">
         <div className="flex flex-col">
-          <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#6B7280" }}>
+          <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--fg-muted)" }}>
             Productivity Score
           </span>
           <span 
             className="text-3xl font-bold mt-1"
             style={{ 
-              fontFamily: "'Playfair Display', serif",
-              color: muted ? "#6B7280" : "#111827"
+
+              color: muted ? "var(--fg-muted)" : "var(--fg)"
             }}
           >
             {score}%
@@ -551,7 +544,7 @@ function ProductivityCard({ score, tasks, deepWork, scoreColor, muted }: Product
         </div>
       </div>
 
-      <div className="w-full bg-gray-200 rounded-full h-1">
+      <div className="w-full bg-surface-3 rounded-full h-1">
         <div 
           className="h-1 rounded-full transition-all duration-500"
           style={{ 
@@ -561,7 +554,7 @@ function ProductivityCard({ score, tasks, deepWork, scoreColor, muted }: Product
         ></div>
       </div>
 
-      <div className="mt-3 flex gap-4 text-xs font-medium" style={{ color: "#6B7280" }}>
+      <div className="mt-3 flex gap-4 text-xs font-medium" style={{ color: "var(--fg-muted)" }}>
         <span>{tasks} Tasks Done</span>
         <span>•</span>
         <span>{deepWork} Deep Work</span>
@@ -585,8 +578,8 @@ function MilestoneCard({ milestone, isHovered }: MilestoneCardProps) {
     <div 
       className="col-span-12 md:col-span-8 p-0.5 rounded-2xl relative overflow-hidden transition-transform duration-500"
       style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.2), transparent)",
-        boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.07)",
+        background: "var(--surface)",
+        boxShadow: "var(--shadow-md)",
         transform: isHovered ? "translateY(-4px)" : "translateY(0)"
       }}
     >
@@ -594,7 +587,7 @@ function MilestoneCard({ milestone, isHovered }: MilestoneCardProps) {
       <div 
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 70%)",
+          background: "var(--surface)",
           opacity: isHovered ? 1 : 0,
           animation: isHovered ? "shimmer 3s infinite" : "none"
         }}
@@ -603,15 +596,14 @@ function MilestoneCard({ milestone, isHovered }: MilestoneCardProps) {
       <div 
         className="p-6 rounded-[14px] h-full flex flex-col justify-center relative overflow-hidden"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.4)",
-          backdropFilter: "blur(12px)"
+          backgroundColor: "var(--surface)",
         }}
       >
         {/* Purple Blur */}
         <div 
           className="absolute -right-10 -top-10 w-40 h-40 rounded-full mix-blend-multiply"
           style={{ 
-            backgroundColor: "#DDD6FE",
+            backgroundColor: "var(--accent-soft)",
             filter: "blur(48px)",
             opacity: 0.3
           }}
@@ -621,30 +613,30 @@ function MilestoneCard({ milestone, isHovered }: MilestoneCardProps) {
           <span 
             className="px-2 py-1 rounded text-[10px] font-bold border uppercase tracking-wider"
             style={{
-              backgroundColor: "#FAF5FF",
-              color: "#7C3AED",
-              borderColor: "#E9D5FF"
+              backgroundColor: "var(--surface)",
+              color: "var(--accent)",
+              borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)"
             }}
           >
             {milestone.tag}
           </span>
           <span 
-            className="text-xs italic"
+            className="text-xs "
             style={{ 
-              color: "#6B7280",
-              fontFamily: "'Playfair Display', serif"
+              color: "var(--fg-muted)",
+
             }}
           >
             {milestone.time}
           </span>
         </div>
 
-        <h4 className="font-bold text-lg mb-1 relative z-10" style={{ color: "#111827" }}>
+        <h4 className="font-bold text-lg mb-1 relative z-10" style={{ color: "var(--fg)" }}>
           {milestone.title}
         </h4>
         <p 
           className="text-sm relative z-10 line-clamp-2"
-          style={{ color: "#6B7280" }}
+          style={{ color: "var(--fg-muted)" }}
         >
           {milestone.description}
         </p>
@@ -665,11 +657,9 @@ function SimpleEventCard({ title, description }: SimpleEventCardProps) {
     <div 
       className="col-span-12 md:col-span-8 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer relative"
       style={{
-        background: "rgba(255, 255, 255, 0.55)",
-        backdropFilter: "blur(24px) saturate(180%)",
-        WebkitBackdropFilter: "blur(24px) saturate(180%)",
-        border: "1px solid rgba(255, 255, 255, 0.4)",
-        boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.05)"
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        boxShadow: "var(--shadow-md)"
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -679,8 +669,8 @@ function SimpleEventCard({ title, description }: SimpleEventCardProps) {
         className="absolute inset-0 rounded-2xl opacity-80 pointer-events-none"
         style={{
           padding: "1px",
-          background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.6))",
-          WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+          background: "var(--surface)",
+          WebkitMask: "linear-gradient(var(--surface) 0 0) content-box, linear-gradient(var(--surface) 0 0)",
           WebkitMaskComposite: "xor",
           maskComposite: "exclude"
         }}
@@ -690,15 +680,15 @@ function SimpleEventCard({ title, description }: SimpleEventCardProps) {
         <div className="flex items-center gap-3 mb-2">
           <div 
             className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: "#EFF6FF", color: "#2563EB" }}
+            style={{ backgroundColor: "var(--surface-2)", color: "var(--accent)" }}
           >
             <FileText className="w-4 h-4" />
           </div>
           <h4 
-            className="font-semibold text-lg group-hover:text-blue-900 transition-colors"
+            className="font-semibold text-lg group-hover:text-accent transition-colors"
             style={{ 
-              fontFamily: "'Playfair Display', serif",
-              color: "#111827" 
+
+              color: "var(--fg)" 
             }}
           >
             {title}
@@ -707,7 +697,7 @@ function SimpleEventCard({ title, description }: SimpleEventCardProps) {
 
         <p 
           className="text-sm font-light ml-12"
-          style={{ color: "#6B7280" }}
+          style={{ color: "var(--fg-muted)" }}
         >
           {description}
         </p>

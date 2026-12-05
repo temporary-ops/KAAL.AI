@@ -139,13 +139,13 @@ export function DailyCheckoutScreen() {
     <div 
       className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden"
       style={{
-        backgroundColor: "#F3F4F6",
+        backgroundColor: "var(--surface-2)",
         backgroundImage: `
-          radial-gradient(at 0% 0%, rgba(167, 139, 250, 0.3) 0px, transparent 50%),
-          radial-gradient(at 100% 0%, rgba(251, 191, 36, 0.2) 0px, transparent 50%),
-          radial-gradient(at 100% 100%, rgba(167, 139, 250, 0.3) 0px, transparent 50%),
-          radial-gradient(at 0% 100%, rgba(251, 191, 36, 0.2) 0px, transparent 50%),
-          radial-gradient(at 50% 50%, rgba(255, 255, 255, 0.8) 0px, transparent 50%)
+          var(--accent-soft),
+          var(--warning-soft),
+          var(--accent-soft),
+          var(--warning-soft),
+          var(--surface)
         `,
         backgroundSize: "150% 150%",
         opacity: isSigningOff ? 0 : 1,
@@ -155,7 +155,7 @@ export function DailyCheckoutScreen() {
     >
       {/* Noise Texture */}
       <div 
-        className="absolute inset-0 z-0 pointer-events-none mix-blend-overlay opacity-40"
+        className="absolute inset-0 z-0 pointer-events-none opacity-40"
         style={{
           backgroundImage: "url('data:image/svg+xml,%3Csvg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cfilter id=\"noiseFilter\"%3E%3CfeTurbulence type=\"fractalNoise\" baseFrequency=\"0.65\" numOctaves=\"3\" stitchTiles=\"stitch\"/%3E%3C/filter%3E%3Crect width=\"100%25\" height=\"100%25\" filter=\"url(%23noiseFilter)\" opacity=\"0.04\"/%3E%3C/svg%3E')"
         }}
@@ -167,7 +167,7 @@ export function DailyCheckoutScreen() {
         style={{
           width: "40vw",
           height: "40vw",
-          backgroundColor: "rgba(139, 92, 246, 0.2)",
+          backgroundColor: "var(--accent-soft)",
           animation: "pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite"
         }}
       />
@@ -176,7 +176,7 @@ export function DailyCheckoutScreen() {
         style={{
           width: "40vw",
           height: "40vw",
-          backgroundColor: "rgba(251, 191, 36, 0.3)",
+          backgroundColor: "var(--warning-soft)",
           animation: "pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite 2s"
         }}
       />
@@ -191,20 +191,19 @@ export function DailyCheckoutScreen() {
           <div 
             className="flex items-center gap-3 px-6 py-2 rounded-full border shadow-sm"
             style={{
-              backgroundColor: "rgba(255, 255, 255, 0.3)",
-              backdropFilter: "blur(12px)",
-              borderColor: "rgba(255, 255, 255, 0.4)"
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)"
             }}
           >
             <div 
-              className="w-6 h-6 text-white rounded flex items-center justify-center font-serif font-bold text-sm"
-              style={{ backgroundColor: "#111827" }}
+              className="w-6 h-6 text-primary-fg rounded flex items-center justify-center font-serif font-bold text-sm"
+              style={{ backgroundColor: "var(--primary)" }}
             >
               K
             </div>
             <span 
               className="text-sm font-bold tracking-[0.2em] font-serif uppercase"
-              style={{ color: "rgba(17, 24, 39, 0.8)" }}
+              style={{ color: "var(--fg)" }}
             >
               Daily Close
             </span>
@@ -215,11 +214,9 @@ export function DailyCheckoutScreen() {
         <div 
           className="rounded-[2rem] p-12 w-full shadow-lg relative overflow-hidden opacity-0"
           style={{
-            background: "rgba(255, 255, 255, 0.65)",
-            backdropFilter: "blur(20px) saturate(160%)",
-            WebkitBackdropFilter: "blur(20px) saturate(160%)",
-            border: "1px solid rgba(255, 255, 255, 0.6)",
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.1)",
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            boxShadow: "var(--shadow-md)",
             animation: "slideUp 0.8s ease-out 0.3s forwards"
           }}
         >
@@ -227,7 +224,7 @@ export function DailyCheckoutScreen() {
           <div 
             className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-1/2 opacity-50 blur-xl pointer-events-none"
             style={{
-              background: "linear-gradient(to bottom, rgba(255, 255, 255, 0.6), transparent)"
+              background: "var(--surface)"
             }}
           />
 
@@ -237,44 +234,44 @@ export function DailyCheckoutScreen() {
               <div 
                 className="absolute inset-0 rounded-full blur-2xl opacity-20"
                 style={{
-                  backgroundColor: "#10B981",
+                  backgroundColor: "var(--success)",
                   animation: "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite"
                 }}
               />
               <div 
                 className="w-20 h-20 rounded-full border shadow-lg flex items-center justify-center relative z-10"
                 style={{
-                  background: "linear-gradient(to bottom right, #ECFDF5, #D1FAE5)",
-                  borderColor: "#A7F3D0",
+                  background: "var(--success-soft)",
+                  borderColor: "color-mix(in srgb, var(--success) 30%, transparent)",
                   animation: "float 8s ease-in-out infinite"
                 }}
               >
                 <CheckCircle 
-                  className="w-10 h-10 fill-green-600" 
-                  style={{ color: "#059669" }}
+                  className="w-10 h-10 fill-success" 
+                  style={{ color: "var(--success)" }}
                 />
               </div>
             </div>
 
             {/* Title */}
             <h1 
-              className="text-5xl md:text-6xl font-medium mb-4 tracking-tight"
+              className="text-3xl md:text-4xl font-semibold mb-4 tracking-tight"
               style={{ 
-                fontFamily: "'Playfair Display', serif",
-                color: "#111827"
+
+                color: "var(--fg)"
               }}
             >
-              Excellence{" "}
-              <span className="italic" style={{ color: "#1F2937" }}>
-                Achieved
+              Day{" "}
+              <span className="" style={{ color: "var(--fg)" }}>
+                wrapped
               </span>
             </h1>
 
             <p 
               className="text-lg font-light tracking-wide mb-12 max-w-md mx-auto"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted)" }}
             >
-              You've completed your schedule for today. Take a moment to reflect on your progress.
+              Here's what you got done today.
             </p>
 
             {/* Stats Grid */}
@@ -285,14 +282,14 @@ export function DailyCheckoutScreen() {
                     key={i}
                     className="rounded-2xl p-6 flex flex-col items-center justify-center gap-3 animate-pulse"
                     style={{
-                      background: "rgba(255, 255, 255, 0.4)",
-                      border: "1px solid rgba(255, 255, 255, 0.5)",
+                      background: "var(--surface)",
+                      border: "1px solid var(--border)",
                       minHeight: "180px"
                     }}
                   >
-                    <div className="w-12 h-12 rounded-full bg-gray-200" />
-                    <div className="w-16 h-10 bg-gray-200 rounded" />
-                    <div className="w-32 h-4 bg-gray-200 rounded" />
+                    <div className="w-12 h-12 rounded-full bg-surface-3" />
+                    <div className="w-16 h-10 bg-surface-3 rounded" />
+                    <div className="w-32 h-4 bg-surface-3 rounded" />
                   </div>
                 ))}
               </div>
@@ -302,23 +299,23 @@ export function DailyCheckoutScreen() {
                   icon={<Brain className="w-6 h-6" />}
                   value={stats.deepWorkSessions.toString()}
                   label="Deep Work Sessions"
-                  bgColor="rgba(237, 233, 254, 1)"
-                  iconColor="#7C3AED"
+                  bgColor="var(--fg-subtle)"
+                  iconColor="var(--accent)"
                 />
                 <StatCard
                   icon={<Hourglass className="w-6 h-6" />}
                   value={stats.focusHours.toString()}
                   label="Focus Hours"
-                  bgColor="rgba(254, 243, 199, 1)"
-                  iconColor="#D97706"
+                  bgColor="var(--warning)"
+                  iconColor="var(--warning)"
                 />
                 <StatCard
                   icon={<Flame className="w-6 h-6" />}
                   value={stats.currentStreak.toString()}
                   suffix="days"
                   label="Daily Streak Maintained"
-                  bgColor="rgba(219, 234, 254, 1)"
-                  iconColor="#2563EB"
+                  bgColor="var(--accent)"
+                  iconColor="var(--accent)"
                 />
               </div>
             )}
@@ -327,7 +324,7 @@ export function DailyCheckoutScreen() {
             <div 
               className="w-full h-px mb-10 opacity-50"
               style={{
-                background: "linear-gradient(to right, transparent, #D1D5DB, transparent)"
+                background: "var(--border)"
               }}
             />
 
@@ -337,26 +334,26 @@ export function DailyCheckoutScreen() {
               <div 
                 className="flex items-start gap-4 text-left max-w-md p-4 rounded-xl border shadow-sm"
                 style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.4)",
-                  borderColor: "rgba(255, 255, 255, 0.5)"
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)"
                 }}
               >
                 <Heart 
                   className="w-5 h-5 mt-1 flex-shrink-0" 
-                  style={{ color: "#8B5CF6" }}
+                  style={{ color: "var(--accent)" }}
                 />
                 <div>
                   <h4 
                     className="text-sm font-bold uppercase tracking-wide mb-1"
-                    style={{ color: "#111827" }}
+                    style={{ color: "var(--fg)" }}
                   >
-                    Cognitive Recovery Tip
+                    Before you go
                   </h4>
                   <p 
                     className="text-sm leading-relaxed"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   >
-                    Consider a 15-minute disconnect from screens to lower cortisol levels before your evening routine.
+                    Step away from screens for 15 minutes before your evening starts.
                   </p>
                 </div>
               </div>
@@ -364,17 +361,17 @@ export function DailyCheckoutScreen() {
               {/* Sign Off Button */}
               <button
                 onClick={handleSignOff}
-                className="group relative overflow-hidden rounded-full text-white shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] active:scale-95 pl-8 pr-2 py-2 flex items-center gap-4 border w-full md:w-auto justify-between md:justify-start"
+                className="group relative overflow-hidden rounded-full text-primary-fg shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] active:scale-95 pl-8 pr-2 py-2 flex items-center gap-4 border w-full md:w-auto justify-between md:justify-start"
                 style={{
-                  backgroundColor: "#111827",
-                  borderColor: "rgba(255, 255, 255, 0.1)"
+                  backgroundColor: "var(--primary)",
+                  borderColor: "var(--border)"
                 }}
               >
                 {/* Shine Effect */}
                 <div 
                   className="absolute inset-0 opacity-20 pointer-events-none"
                   style={{
-                    background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)",
+                    background: "var(--surface)",
                     backgroundSize: "200% 100%",
                     animation: "shine 3s infinite linear"
                   }}
@@ -385,8 +382,8 @@ export function DailyCheckoutScreen() {
                 </span>
                 
                 <div 
-                  className="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/20 transition-colors z-10"
-                  style={{ backgroundColor: "rgba(255, 255, 255, 0.1)" }}
+                  className="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-surface transition-colors z-10"
+                  style={{ backgroundColor: "var(--surface-2)" }}
                 >
                   <LogOut 
                     className="w-5 h-5 group-hover:rotate-[-45deg] transition-transform duration-500" 
@@ -404,9 +401,9 @@ export function DailyCheckoutScreen() {
         >
           <p 
             className="text-xs font-medium tracking-widest uppercase"
-            style={{ color: "rgba(107, 114, 128, 0.6)" }}
+            style={{ color: "var(--fg-muted)" }}
           >
-            Kaal OS v2.4 • Pursuit of Mastery
+            See you tomorrow
           </p>
         </footer>
       </main>
@@ -448,17 +445,17 @@ function StatCard({ icon, value, suffix, label, bgColor, iconColor }: StatCardPr
     <div 
       className="rounded-2xl p-6 flex flex-col items-center justify-center gap-3 group transition-all duration-300 hover:scale-[1.02]"
       style={{
-        background: "rgba(255, 255, 255, 0.4)",
-        border: "1px solid rgba(255, 255, 255, 0.5)",
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
         cursor: "default"
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.background = "rgba(255, 255, 255, 0.7)";
+        e.currentTarget.style.background = "var(--surface)";
         e.currentTarget.style.transform = "translateY(-2px)";
         e.currentTarget.style.boxShadow = "0 10px 30px -5px rgba(0,0,0,0.05)";
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.background = "rgba(255, 255, 255, 0.4)";
+        e.currentTarget.style.background = "var(--surface)";
         e.currentTarget.style.transform = "translateY(0)";
         e.currentTarget.style.boxShadow = "none";
       }}
@@ -473,15 +470,15 @@ function StatCard({ icon, value, suffix, label, bgColor, iconColor }: StatCardPr
       <div 
         className="text-4xl font-bold flex items-start"
         style={{ 
-          fontFamily: "'Playfair Display', serif",
-          color: "#111827"
+
+          color: "var(--fg)"
         }}
       >
         {value}
         {suffix && (
           <span 
             className="text-sm font-sans font-normal mt-1 ml-1"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted)" }}
           >
             {suffix}
           </span>
@@ -490,7 +487,7 @@ function StatCard({ icon, value, suffix, label, bgColor, iconColor }: StatCardPr
       
       <div 
         className="text-xs font-bold uppercase tracking-widest text-center"
-        style={{ color: "rgba(107, 114, 128, 0.7)" }}
+        style={{ color: "var(--fg-muted)" }}
       >
         {label}
       </div>

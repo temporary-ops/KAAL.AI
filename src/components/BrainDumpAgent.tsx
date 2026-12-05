@@ -153,7 +153,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
     <div className="space-y-6">
       {/* Brain Dump Textarea */}
       <div className="space-y-3">
-        <label className="text-sm font-bold uppercase tracking-widest text-gray-500">
+        <label className="text-sm font-bold uppercase tracking-widest text-fg-muted">
           Brain Dump
         </label>
         <textarea
@@ -162,13 +162,13 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
           placeholder="Dump everything on your mind... tasks, worries, ideas, blockers..."
           maxLength={2000}
           rows={8}
-          className="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-sm 
-            resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500
-            text-sm leading-relaxed placeholder:text-gray-400"
+          className="w-full px-4 py-3 rounded-2xl border border-border bg-surface  
+            resize-none focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent
+            text-sm leading-relaxed placeholder:text-fg-subtle"
         />
 
         {/* Live Feedback */}
-        <div className="flex items-center gap-4 text-xs text-gray-500">
+        <div className="flex items-center gap-4 text-xs text-fg-muted">
           <span>{text.length}/2000</span>
           
           {liveFeedback.itemCount > 0 && (
@@ -196,7 +196,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
 
       {/* Intent Buttons */}
       <div className="space-y-3">
-        <label className="text-sm font-bold uppercase tracking-widest text-gray-500">
+        <label className="text-sm font-bold uppercase tracking-widest text-fg-muted">
           How are you feeling?
         </label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -207,8 +207,8 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
               className={`
                 px-4 py-3 rounded-xl text-sm font-medium transition-all
                 ${selectedIntent === intent.value
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
-                  : 'bg-white/80 backdrop-blur-sm text-gray-700 border border-gray-200 hover:border-indigo-300'
+                  ? 'bg-accent text-primary-fg shadow-lg shadow-indigo-500/20'
+                  : 'bg-surface  text-fg border border-border hover:border-accent/30'
                 }
               `}
             >
@@ -222,7 +222,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
       {/* Process Button */}
       <div className="space-y-2">
         {/* Time & Timezone Context Indicator */}
-        <div className="flex items-center justify-center gap-3 text-xs text-gray-500">
+        <div className="flex items-center justify-center gap-3 text-xs text-fg-muted">
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" />
             <span>
@@ -245,14 +245,14 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
         <button
           onClick={handleProcess}
           disabled={!text.trim() || processing}
-          className="w-full px-6 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 
-            text-white font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-xl 
+          className="w-full px-6 py-4 rounded-2xl  bg-accent  
+            text-primary-fg font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-xl 
             disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center 
             justify-center gap-2"
         >
           {processing ? (
             <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-border border-t-white rounded-full animate-spin" />
               Processing...
             </>
           ) : (
@@ -292,10 +292,10 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
                     <p className="font-semibold text-lg" style={{ color: emotionalLoadTreatment.bannerColor }}>
                       {emotionalLoadTreatment.bannerText}
                     </p>
-                    <p className="text-gray-700 mt-2">{result.response_opening}</p>
+                    <p className="text-fg mt-2">{result.response_opening}</p>
                     
                     {result.emotional_load.show_break_suggestion && (
-                      <p className="text-sm text-gray-600 mt-3">
+                      <p className="text-sm text-fg-muted mt-3">
                         💡 Take 5 deep breaths before starting. You've got this.
                       </p>
                     )}
@@ -308,18 +308,18 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
             {result.tasks.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold uppercase tracking-widest text-gray-500">
+                  <label className="text-sm font-bold uppercase tracking-widest text-fg-muted">
                     Tasks ({result.tasks.length})
                   </label>
                   <button
                     onClick={handleCreateTasks}
                     disabled={creatingTasks}
-                    className="px-4 py-2 rounded-xl bg-green-600 text-white text-sm font-semibold 
-                      hover:bg-green-700 disabled:opacity-50 transition-all flex items-center gap-2"
+                    className="px-4 py-2 rounded-xl bg-success text-primary-fg text-sm font-semibold 
+                      hover:bg-success disabled:opacity-50 transition-all flex items-center gap-2"
                   >
                     {creatingTasks ? (
                       <>
-                        <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <div className="w-3 h-3 border-2 border-border border-t-white rounded-full animate-spin" />
                         Creating...
                       </>
                     ) : (
@@ -338,7 +338,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="p-4 rounded-2xl bg-white/80 backdrop-blur-sm border border-gray-200 
+                      className="p-4 rounded-2xl bg-surface  border border-border 
                         hover:shadow-md transition-all"
                       style={emotionalLoadTreatment?.fontSize === 'large' && i === 0 ? { 
                         fontSize: '1.125rem', 
@@ -351,9 +351,9 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
                           style={{ backgroundColor: getUrgencyColor(task.urgency_score || 0) }}
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900">{task.text}</p>
+                          <p className="font-medium text-fg">{task.text}</p>
                           
-                          <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-600">
+                          <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-fg-muted">
                             {task.deadline_at && (
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" />
@@ -369,7 +369,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
                             )}
 
                             {task.urgency_score >= 4 && (
-                              <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">
+                              <span className="px-2 py-0.5 rounded-full bg-danger-soft text-danger font-semibold">
                                 Urgent
                               </span>
                             )}
@@ -380,7 +380,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
                   ))}
 
                   {result.total_hidden > 0 && (
-                    <p className="text-sm text-gray-500 text-center py-2">
+                    <p className="text-sm text-fg-muted text-center py-2">
                       + {result.total_hidden} more tasks (collapsed for focus)
                     </p>
                   )}
@@ -391,7 +391,7 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
             {/* Worries Section */}
             {result.worries.length > 0 && (
               <div className="space-y-3">
-                <label className="text-sm font-bold uppercase tracking-widest text-gray-500">
+                <label className="text-sm font-bold uppercase tracking-widest text-fg-muted">
                   Things you're carrying (not tasks)
                 </label>
                 <div className="space-y-2">
@@ -401,10 +401,10 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="p-4 rounded-2xl bg-gray-50 border border-gray-200"
+                      className="p-4 rounded-2xl bg-surface-2 border border-border"
                     >
-                      <p className="text-gray-600 text-sm">{worry.text}</p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-fg-muted text-sm">{worry.text}</p>
+                      <p className="text-xs text-fg-muted mt-1">
                         It's okay to feel this way. This isn't a task to complete.
                       </p>
                     </motion.div>
@@ -416,16 +416,16 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
             {/* Dependencies */}
             {result.dependency_chains.length > 0 && (
               <div className="space-y-3">
-                <label className="text-sm font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2">
+                <label className="text-sm font-bold uppercase tracking-widest text-fg-muted flex items-center gap-2">
                   <Link2 className="w-4 h-4" />
                   Task Dependencies
                 </label>
                 <div className="space-y-2">
                   {result.dependency_chains.map((dep, i) => (
-                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 border border-blue-200">
-                      <span className="text-sm text-gray-700">{dep.before}</span>
-                      <ArrowRight className="w-4 h-4 text-blue-600" />
-                      <span className="text-sm text-gray-700">{dep.after}</span>
+                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-accent-soft border border-accent/30">
+                      <span className="text-sm text-fg">{dep.before}</span>
+                      <ArrowRight className="w-4 h-4 text-accent" />
+                      <span className="text-sm text-fg">{dep.after}</span>
                     </div>
                   ))}
                 </div>
@@ -435,19 +435,19 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
             {/* Duplicates */}
             {result.duplicate_clusters.length > 0 && (
               <div className="space-y-3">
-                <label className="text-sm font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2">
+                <label className="text-sm font-bold uppercase tracking-widest text-fg-muted flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" />
                   Duplicate Tasks Detected
                 </label>
                 <div className="space-y-2">
                   {result.duplicate_clusters.map((cluster, i) => (
-                    <div key={i} className="p-4 rounded-xl bg-yellow-50 border border-yellow-200">
-                      <p className="text-sm font-semibold text-yellow-900 mb-2">
+                    <div key={i} className="p-4 rounded-xl bg-warning-soft border border-warning/30">
+                      <p className="text-sm font-semibold text-warning mb-2">
                         ⚠️ These tasks look similar:
                       </p>
                       <ul className="space-y-1">
                         {cluster.map((task, j) => (
-                          <li key={j} className="text-sm text-gray-700">• {task}</li>
+                          <li key={j} className="text-sm text-fg">• {task}</li>
                         ))}
                       </ul>
                     </div>
@@ -459,25 +459,25 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
             {/* Schedule */}
             {result.schedule.length > 0 && (
               <div className="space-y-3">
-                <label className="text-sm font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2">
+                <label className="text-sm font-bold uppercase tracking-widest text-fg-muted flex items-center gap-2">
                   <Zap className="w-4 h-4" />
                   Energy-Aware Schedule
                 </label>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-fg-muted">
                   Total focus time: {formatFocusTime(result.schedule.reduce((sum, s) => sum + (s.task.estimated_minutes || 25), 0))}
                 </p>
                 <div className="space-y-2">
                   {result.schedule.map((scheduled, i) => (
-                    <div key={i} className="p-4 rounded-xl bg-white border border-gray-200 hover:shadow-md transition-all">
+                    <div key={i} className="p-4 rounded-xl bg-surface border border-border hover:shadow-md transition-all">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
-                          <p className="font-medium text-gray-900">{scheduled.task.text}</p>
-                          <p className="text-xs text-gray-500 mt-1">
+                          <p className="font-medium text-fg">{scheduled.task.text}</p>
+                          <p className="text-xs text-fg-muted mt-1">
                             {scheduled.starts_at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · {scheduled.reason}
                           </p>
                         </div>
-                        <button className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold 
-                          hover:bg-indigo-700 transition-all flex items-center gap-1.5">
+                        <button className="px-3 py-1.5 rounded-lg bg-accent text-primary-fg text-xs font-semibold 
+                          hover:bg-accent transition-all flex items-center gap-1.5">
                           <Play className="w-3 h-3" />
                           Start
                         </button>
@@ -493,12 +493,12 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
               <div className="grid md:grid-cols-2 gap-4">
                 {result.ideas.length > 0 && (
                   <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2">
+                    <label className="text-sm font-bold uppercase tracking-widest text-fg-muted flex items-center gap-2">
                       <Lightbulb className="w-4 h-4" />
                       Ideas
                     </label>
                     {result.ideas.map((idea, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-purple-50 border border-purple-200 text-sm text-gray-700">
+                      <div key={i} className="p-3 rounded-xl bg-accent-soft border border-accent/30 text-sm text-fg">
                         {idea.text}
                       </div>
                     ))}
@@ -507,12 +507,12 @@ export function BrainDumpAgent({ userId, userEnergyPattern = {} }: BrainDumpAgen
 
                 {result.blockers.length > 0 && (
                   <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2">
+                    <label className="text-sm font-bold uppercase tracking-widest text-fg-muted flex items-center gap-2">
                       <Ban className="w-4 h-4" />
                       Blockers
                     </label>
                     {result.blockers.map((blocker, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-gray-700">
+                      <div key={i} className="p-3 rounded-xl bg-danger-soft border border-danger/30 text-sm text-fg">
                         {blocker.text}
                       </div>
                     ))}

@@ -46,11 +46,11 @@ const FAQ = [
   },
   {
     q: "Does KAAL need the internet?",
-    a: "No. The only time it goes online is when you choose to download an AI model (from Hugging Face). Everything else, including the model itself, runs offline.",
+    a: "No. The AI model comes with the app and runs offline. KAAL only goes online if you choose to download a larger model (from Hugging Face).",
   },
   {
     q: "Which AI model should I use?",
-    a: "Qwen3.5 4B is the default and works well on laptops with 8 GB of memory or more. On older or low-memory machines, pick Gemma 4 E2B or Phi-4 mini. Change it any time in Settings → Local AI.",
+    a: "Qwen3.5 2B is included and runs well on any recent computer. If you have 8 GB of memory or more, Qwen3.5 4B gives better answers and is a one-click download. Change it any time in Settings → Local AI.",
   },
   {
     q: "The AI answers slowly. What can I do?",
@@ -85,26 +85,26 @@ export function HelpScreen() {
   }, [query]);
 
   return (
-    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: "#F8F9FA" }}>
+    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: "var(--surface)" }}>
       <ScreenHeader label="Help" title="How KAAL works" />
 
       <div className="max-w-5xl mx-auto px-6 md:px-10 py-10 space-y-12">
         {/* Getting started */}
         <section>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#6B7280] mb-4">Getting started</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-fg-muted mb-4">Getting started</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {GUIDES.map((g) => (
-              <div key={g.title} className="p-6 rounded-2xl bg-white border border-[#E5E7EB] flex flex-col">
-                <div className="w-10 h-10 rounded-xl bg-[#111827] text-white flex items-center justify-center mb-4">
+              <div key={g.title} className="p-6 rounded-2xl bg-surface border border-border flex flex-col">
+                <div className="w-10 h-10 rounded-xl bg-primary text-primary-fg flex items-center justify-center mb-4">
                   <g.icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg text-[#111827] mb-2" style={{ fontFamily: "Playfair Display, serif" }}>
+                <h3 className="text-lg text-fg mb-2" style={{ }}>
                   {g.title}
                 </h3>
-                <p className="text-sm text-[#4B5563] leading-relaxed flex-1">{g.text}</p>
+                <p className="text-sm text-fg-muted leading-relaxed flex-1">{g.text}</p>
                 <button
                   onClick={() => navigate(g.action.to)}
-                  className="mt-4 self-start text-sm font-semibold text-[#111827] hover:underline"
+                  className="mt-4 self-start text-sm font-semibold text-fg hover:underline"
                 >
                   {g.action.label} →
                 </button>
@@ -115,19 +115,19 @@ export function HelpScreen() {
 
         {/* Shortcuts + privacy */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB]">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[#111827] mb-4">
+          <div className="p-6 rounded-2xl bg-surface border border-border">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-fg mb-4">
               <Keyboard className="w-4 h-4" /> Keyboard shortcuts
             </h2>
             <ul className="space-y-3">
               {SHORTCUTS.map((s) => (
                 <li key={s.label} className="flex items-center justify-between gap-4 text-sm">
-                  <span className="text-[#4B5563]">{s.label}</span>
+                  <span className="text-fg-muted">{s.label}</span>
                   <span className="flex gap-1">
                     {s.keys.map((k) => (
                       <kbd
                         key={k}
-                        className="px-2 py-0.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#111827]"
+                        className="px-2 py-0.5 rounded-md border border-border bg-surface text-xs font-medium text-fg"
                       >
                         {k}
                       </kbd>
@@ -137,11 +137,11 @@ export function HelpScreen() {
               ))}
             </ul>
           </div>
-          <div className="p-6 rounded-2xl bg-[#111827] text-white">
+          <div className="p-6 rounded-2xl bg-primary text-primary-fg">
             <h2 className="flex items-center gap-2 text-base font-semibold mb-3">
               <Lock className="w-4 h-4" /> Private by design
             </h2>
-            <ul className="space-y-2 text-sm text-gray-300 leading-relaxed">
+            <ul className="space-y-2 text-sm text-fg-subtle leading-relaxed">
               <li>• No account, no sign-in, no analytics or trackers.</li>
               <li>• Your tasks, check-ins and history never leave this computer.</li>
               <li>• The AI model runs locally; prompts are never sent anywhere.</li>
@@ -153,20 +153,20 @@ export function HelpScreen() {
         {/* FAQ */}
         <section>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#6B7280]">Questions</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-fg-muted">Questions</h2>
             <label className="relative w-full sm:w-72">
               <span className="sr-only">Search questions</span>
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search questions…"
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-sm focus:outline-none focus:border-[#111827]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-surface text-sm focus:outline-none focus:border-fg"
               />
             </label>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] divide-y divide-[#F3F4F6]">
-            {faq.length === 0 && <p className="p-5 text-sm text-[#6B7280]">No questions match “{query}”.</p>}
+          <div className="rounded-2xl bg-surface border border-border divide-y divide-border">
+            {faq.length === 0 && <p className="p-5 text-sm text-fg-muted">No questions match “{query}”.</p>}
             {faq.map((f, i) => (
               <div key={f.q}>
                 <button
@@ -174,10 +174,10 @@ export function HelpScreen() {
                   aria-expanded={open === i}
                   className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
                 >
-                  <span className="text-sm font-medium text-[#111827]">{f.q}</span>
-                  <ChevronDown className={`w-4 h-4 text-[#6B7280] transition-transform ${open === i ? "rotate-180" : ""}`} />
+                  <span className="text-sm font-medium text-fg">{f.q}</span>
+                  <ChevronDown className={`w-4 h-4 text-fg-muted transition-transform ${open === i ? "rotate-180" : ""}`} />
                 </button>
-                {open === i && <p className="px-5 pb-4 -mt-1 text-sm text-[#4B5563] leading-relaxed">{f.a}</p>}
+                {open === i && <p className="px-5 pb-4 -mt-1 text-sm text-fg-muted leading-relaxed">{f.a}</p>}
               </div>
             ))}
           </div>

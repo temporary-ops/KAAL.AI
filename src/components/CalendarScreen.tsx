@@ -65,8 +65,8 @@ export function CalendarScreen() {
       day: new Date().getDay() === 0 ? 6 : new Date().getDay() - 1, // Convert to Mon=0
       top: 120,
       height: 120,
-      color: "rgba(255, 255, 255, 0.7)",
-      borderColor: "#34D399",
+      color: "var(--primary-fg)",
+      borderColor: "var(--success)",
       animationDelay: "0s"
     };
     setCalendarEvents(prev => [...prev, newEvent]);
@@ -164,22 +164,20 @@ export function CalendarScreen() {
   const allEvents = [...events, ...calendarEvents];
 
   return (
-    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "#F8F9FA" }}>
+    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "var(--surface)" }}>
       {/* Header */}
       <header 
         className="h-24 border-b flex items-center justify-between px-10 sticky top-0 z-20"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.8)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
-          borderColor: "rgba(255, 255, 255, 0.5)",
-          boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+          backgroundColor: "var(--surface)",
+          borderColor: "var(--border)",
+          boxShadow: "var(--shadow-sm)"
         }}
       >
         <div className="flex flex-col">
           <h1 
             className="text-sm font-semibold tracking-wide uppercase opacity-60"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted)" }}
           >
             Calendar View
           </h1>
@@ -187,27 +185,27 @@ export function CalendarScreen() {
             <div className="flex items-center gap-2">
               <button 
                 onClick={handlePrevWeek}
-                className="hover:bg-black/5 rounded-full p-1 transition-colors"
+                className="hover:bg-surface-2 rounded-full p-1 transition-colors"
               >
-                <ChevronLeft className="w-7 h-7" strokeWidth={1.5} style={{ color: "#111827" }} />
+                <ChevronLeft className="w-7 h-7" strokeWidth={1.5} style={{ color: "var(--fg)" }} />
               </button>
               <span 
                 className="text-3xl cursor-pointer hover:opacity-70 transition-opacity"
-                style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                style={{ color: "var(--fg)" }}
                 onClick={handleToday}
               >
                 {currentMonthDisplay}
               </span>
               <button 
                 onClick={handleNextWeek}
-                className="hover:bg-black/5 rounded-full p-1 transition-colors"
+                className="hover:bg-surface-2 rounded-full p-1 transition-colors"
               >
-                <ChevronRight className="w-7 h-7" strokeWidth={1.5} style={{ color: "#111827" }} />
+                <ChevronRight className="w-7 h-7" strokeWidth={1.5} style={{ color: "var(--fg)" }} />
               </button>
             </div>
             <span 
               className="text-sm font-medium uppercase tracking-widest"
-              style={{ color: "rgba(107, 114, 128, 0.6)" }}
+              style={{ color: "var(--fg-muted)" }}
             >
               Week {weekNumber}
             </span>
@@ -219,9 +217,8 @@ export function CalendarScreen() {
           <div 
             className="flex p-1 rounded-full border"
             style={{
-              backgroundColor: "rgba(255, 255, 255, 0.4)",
-              borderColor: "rgba(255, 255, 255, 0.6)",
-              backdropFilter: "blur(4px)"
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
             }}
           >
             {(["week", "month", "day"] as ViewMode[]).map((mode) => (
@@ -230,8 +227,8 @@ export function CalendarScreen() {
                 onClick={() => setViewMode(mode)}
                 className="px-4 py-1.5 rounded-full text-xs font-bold capitalize transition-colors"
                 style={{
-                  backgroundColor: viewMode === mode ? "white" : "transparent",
-                  color: viewMode === mode ? "#111827" : "#6B7280",
+                  backgroundColor: viewMode === mode ? "var(--surface)" : "transparent",
+                  color: viewMode === mode ? "var(--fg)" : "var(--fg-muted)",
                   boxShadow: viewMode === mode ? "0 1px 2px 0 rgba(0, 0, 0, 0.05)" : "none"
                 }}
               >
@@ -240,7 +237,7 @@ export function CalendarScreen() {
             ))}
           </div>
 
-          <div className="h-10 w-px bg-gray-200"></div>
+          <div className="h-10 w-px bg-surface-3"></div>
 
           <NotificationCenter />
 
@@ -254,18 +251,17 @@ export function CalendarScreen() {
         <div 
           className="grid grid-cols-8 border-b"
           style={{
-            borderColor: "rgba(255, 255, 255, 0.4)",
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
-            backdropFilter: "blur(4px)"
+            borderColor: "var(--border)",
+            backgroundColor: "var(--surface-2)",
           }}
         >
           <div 
             className="col-span-1 h-20 border-r flex items-center justify-center"
-            style={{ borderColor: "rgba(255, 255, 255, 0.4)" }}
+            style={{ borderColor: "var(--border)" }}
           >
             <span 
               className="text-xs font-bold uppercase tracking-widest opacity-50"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted)" }}
             >
               GMT+2
             </span>
@@ -275,35 +271,35 @@ export function CalendarScreen() {
             {days.map((day, index) => (
               <div
                 key={index}
-                className={`border-r flex flex-col items-center justify-center p-2 group hover:bg-white/20 transition-colors cursor-pointer relative ${
-                  day.isWeekend ? "bg-gray-50/30" : ""
+                className={`border-r flex flex-col items-center justify-center p-2 group hover:bg-surface transition-colors cursor-pointer relative ${
+                  day.isWeekend ? "bg-surface-2" : ""
                 }`}
-                style={{ borderColor: "rgba(255, 255, 255, 0.4)" }}
+                style={{ borderColor: "var(--border)" }}
               >
                 {day.isToday && (
                   <div 
-                    className="absolute inset-x-2 bottom-2 top-2 rounded-xl bg-white/0 group-hover:bg-white/40 transition-all duration-300"
+                    className="absolute inset-x-2 bottom-2 top-2 rounded-xl bg-surface-2 group-hover:bg-surface transition-all duration-300"
                   ></div>
                 )}
                 <span 
                   className={`text-xs uppercase mb-1 z-10 ${
                     day.isToday ? "font-bold" : "font-medium"
                   }`}
-                  style={{ color: day.isToday ? "#111827" : "#6B7280" }}
+                  style={{ color: day.isToday ? "var(--fg)" : "var(--fg-muted)" }}
                 >
                   {day.label}
                 </span>
                 {day.isToday ? (
                   <div 
-                    className="w-10 h-10 flex items-center justify-center rounded-full text-white z-10"
+                    className="w-10 h-10 flex items-center justify-center rounded-full text-primary-fg z-10"
                     style={{
-                      backgroundColor: "#111827",
-                      boxShadow: "0 0 20px rgba(17, 24, 39, 0.15)"
+                      backgroundColor: "var(--primary)",
+                      boxShadow: "var(--shadow-md)"
                     }}
                   >
                     <span 
                       className="text-2xl"
-                      style={{ fontFamily: "'Playfair Display', serif" }}
+                      style={{ }}
                     >
                       {day.date}
                     </span>
@@ -312,8 +308,8 @@ export function CalendarScreen() {
                   <span 
                     className="text-2xl z-10"
                     style={{ 
-                      fontFamily: "'Playfair Display', serif",
-                      color: day.isWeekend ? "rgba(107, 114, 128, 0.6)" : "#6B7280"
+
+                      color: day.isWeekend ? "var(--fg-muted)" : "var(--fg-muted)"
                     }}
                   >
                     {day.date}
@@ -334,11 +330,11 @@ export function CalendarScreen() {
               <svg className="w-full h-full opacity-30" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="waveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="rgba(99, 102, 241, 0)" />
-                    <stop offset="20%" stopColor="rgba(99, 102, 241, 0.2)" />
-                    <stop offset="50%" stopColor="rgba(236, 72, 153, 0.1)" />
-                    <stop offset="80%" stopColor="rgba(99, 102, 241, 0.2)" />
-                    <stop offset="100%" stopColor="rgba(99, 102, 241, 0)" />
+                    <stop offset="0%" stopColor="transparent" />
+                    <stop offset="20%" stopColor="var(--accent)" />
+                    <stop offset="50%" stopColor="var(--accent)" />
+                    <stop offset="80%" stopColor="var(--accent)" />
+                    <stop offset="100%" stopColor="transparent" />
                   </linearGradient>
                 </defs>
                 <path 
@@ -349,7 +345,7 @@ export function CalendarScreen() {
                 <path 
                   d="M40,0 C60,200 10,400 50,600 C90,800 20,1000 60,1200" 
                   fill="none" 
-                  stroke="rgba(99, 102, 241, 0.2)" 
+                  stroke="color-mix(in srgb, var(--accent) 30%, transparent)" 
                   strokeWidth="2"
                   style={{
                     strokeDasharray: "1000",
@@ -365,14 +361,14 @@ export function CalendarScreen() {
               className="absolute left-0 right-0 top-[380px] z-20 pointer-events-none flex items-center"
             >
               <div className="w-[12.5%] text-right pr-4">
-                <span className="text-xs font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
+                <span className="text-xs font-bold text-danger bg-danger-soft px-1.5 py-0.5 rounded">
                   11:15
                 </span>
               </div>
-              <div className="flex-1 h-px bg-red-400 relative">
+              <div className="flex-1 h-px bg-danger relative">
                 <div 
-                  className="absolute left-0 -translate-y-1/2 w-2 h-2 rounded-full bg-red-500"
-                  style={{ boxShadow: "0 0 8px rgba(239,68,68,0.6)" }}
+                  className="absolute left-0 -translate-y-1/2 w-2 h-2 rounded-full bg-danger"
+                  style={{ boxShadow: "var(--shadow-sm)" }}
                 ></div>
               </div>
             </div>
@@ -381,9 +377,8 @@ export function CalendarScreen() {
             <div 
               className="col-span-1 border-r z-10"
               style={{
-                borderColor: "rgba(255, 255, 255, 0.3)",
-                backgroundColor: "rgba(255, 255, 255, 0.05)",
-                backdropFilter: "blur(2px)"
+                borderColor: "var(--border)",
+                backgroundColor: "var(--surface-2)",
               }}
             >
               {hours.map((hour, index) => (
@@ -394,8 +389,8 @@ export function CalendarScreen() {
                   <span 
                     className="absolute -top-3 right-4 text-xs font-medium opacity-50"
                     style={{ 
-                      color: "#6B7280",
-                      fontFamily: "'Playfair Display', serif"
+                      color: "var(--fg-muted)",
+
                     }}
                   >
                     {hour.label}
@@ -410,7 +405,7 @@ export function CalendarScreen() {
               <div 
                 className="absolute inset-0 pointer-events-none z-0 opacity-50"
                 style={{
-                  backgroundImage: "linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px)",
+                  backgroundImage: "var(--surface)",
                   backgroundSize: "100% 120px"
                 }}
               ></div>
@@ -420,9 +415,9 @@ export function CalendarScreen() {
                 <div
                   key={dayIndex}
                   className={`border-r h-full relative group ${
-                    dayIndex === 1 ? "bg-white/5" : ""
-                  } ${day.isWeekend ? "bg-gray-50/20" : ""}`}
-                  style={{ borderColor: "rgba(255, 255, 255, 0.2)" }}
+                    dayIndex === 1 ? "bg-surface-2" : ""
+                  } ${day.isWeekend ? "bg-surface-2" : ""}`}
+                  style={{ borderColor: "var(--border)" }}
                 >
                   {/* Render events for this day */}
                   {allEvents
@@ -436,12 +431,10 @@ export function CalendarScreen() {
                         style={{
                           top: `${event.top}px`,
                           height: `${event.height}px`,
-                          background: "linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.3) 100%)",
-                          backdropFilter: "blur(12px)",
-                          WebkitBackdropFilter: "blur(12px)",
-                          border: `1px solid rgba(255, 255, 255, 0.6)`,
+                          background: "var(--surface)",
+                          border: `1px solid var(--border)`,
                           borderLeft: event.borderColor ? `4px solid ${event.borderColor}` : "none",
-                          boxShadow: "inset 0 0 20px rgba(255,255,255,0.5), 0 8px 20px -5px rgba(0,0,0,0.05)",
+                          boxShadow: "var(--shadow-md)",
                           animation: event.animationDelay ? `fadeInUp 0.8s ease-out ${event.animationDelay} forwards, floatPill 6s ease-in-out ${event.animationDelay} infinite` : "floatPill 6s ease-in-out infinite"
                         }}
                         onClick={() => handleEventClick(event)}
@@ -451,8 +444,8 @@ export function CalendarScreen() {
                           className="absolute inset-0 rounded-2xl opacity-80 pointer-events-none"
                           style={{
                             padding: "1px",
-                            background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.6))",
-                            WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                            background: "var(--surface)",
+                            WebkitMask: "linear-gradient(var(--surface) 0 0) content-box, linear-gradient(var(--surface) 0 0)",
                             WebkitMaskComposite: "xor",
                             maskComposite: "exclude"
                           }}
@@ -463,9 +456,9 @@ export function CalendarScreen() {
                             <div className="flex items-center gap-3 h-full">
                               <UtensilsCrossed 
                                 className="w-5 h-5"
-                                style={{ color: "rgba(17, 24, 39, 0.6)" }}
+                                style={{ color: "var(--fg-muted)" }}
                               />
-                              <span className="font-medium text-sm" style={{ color: "#111827" }}>
+                              <span className="font-medium text-sm" style={{ color: "var(--fg)" }}>
                                 {event.title}
                               </span>
                             </div>
@@ -486,28 +479,28 @@ export function CalendarScreen() {
                                 </div>
                                 <MoreVertical 
                                   className="w-4 h-4"
-                                  style={{ color: "rgba(17, 24, 39, 0.4)" }}
+                                  style={{ color: "var(--fg-subtle)" }}
                                 />
                               </div>
                               <h3 
                                 className="font-semibold text-lg leading-tight mb-2"
                                 style={{ 
-                                  fontFamily: "'Playfair Display', serif",
-                                  color: "#111827"
+
+                                  color: "var(--fg)"
                                 }}
                               >
                                 {event.title}
                               </h3>
                               <div className="flex -space-x-2 mb-3">
-                                <div className="w-6 h-6 rounded-full border border-white bg-gray-200"></div>
-                                <div className="w-6 h-6 rounded-full border border-white bg-gray-300"></div>
-                                <div className="w-6 h-6 rounded-full border border-white bg-gray-400 flex items-center justify-center text-[8px] text-white font-bold">
+                                <div className="w-6 h-6 rounded-full border border-border bg-surface-3"></div>
+                                <div className="w-6 h-6 rounded-full border border-border bg-surface-3"></div>
+                                <div className="w-6 h-6 rounded-full border border-border bg-fg-muted flex items-center justify-center text-[8px] text-primary-fg font-bold">
                                   +2
                                 </div>
                               </div>
                               <span 
                                 className="text-xs font-medium"
-                                style={{ color: "rgba(107, 114, 128, 0.8)" }}
+                                style={{ color: "var(--fg-muted)" }}
                               >
                                 {event.startTime} - {event.endTime}
                               </span>
@@ -544,8 +537,8 @@ export function CalendarScreen() {
                               <span 
                                 className="text-sm mb-1"
                                 style={{ 
-                                  fontFamily: "'Playfair Display', serif",
-                                  color: "#111827"
+
+                                  color: "var(--fg)"
                                 }}
                               >
                                 {event.title}
@@ -573,19 +566,18 @@ export function CalendarScreen() {
         <button 
           className="rounded-full px-8 py-4 shadow-lg flex items-center gap-3 transition-all duration-500 hover:scale-105 active:scale-95 group border-none ring-1"
           style={{
-            backgroundColor: "rgba(17, 24, 39, 0.9)",
-            color: "white",
-            '--tw-ring-color': "rgba(255, 255, 255, 0.2)",
-            backdropFilter: "blur(12px)",
+            backgroundColor: "var(--primary)",
+            color: "var(--primary-fg)",
+            '--tw-ring-color': "var(--fg-subtle)",
             animation: "breathe 3s ease-in-out infinite",
-            boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
+            boxShadow: "var(--shadow-md)"
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "black";
+            e.currentTarget.style.backgroundColor = "var(--primary)";
             e.currentTarget.style.boxShadow = "0 0 30px rgba(17, 24, 39, 0.3), 0 0 60px rgba(17, 24, 39, 0.1)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "rgba(17, 24, 39, 0.9)";
+            e.currentTarget.style.backgroundColor = "var(--primary)";
             e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)";
           }}
           onClick={() => setIsEventModalOpen(true)}
@@ -623,8 +615,8 @@ export function CalendarScreen() {
           100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes breathe {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(17, 24, 39, 0.2); }
-          50% { transform: scale(1.03); box-shadow: 0 0 35px rgba(17, 24, 39, 0.4); }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--fg-subtle); }
+          50% { transform: scale(1.03); box-shadow: 0 0 35px var(--fg-subtle); }
         }
         @keyframes floatPill {
           0%, 100% { transform: translateY(0); }

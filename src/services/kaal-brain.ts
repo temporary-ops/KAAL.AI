@@ -907,7 +907,7 @@ class KaalBrain {
     let text = '';
 
     if (sessionN <= 1) {
-      text = `I'm KAAL — your executive function AI. I don't just respond to what you ask; I watch your context and surface what matters before you realize you need it. What's on your plate today?`;
+      text = `I'm KAAL — your personal assistant. I don't just respond to what you ask; I watch your context and surface what matters before you realize you need it. What's on your plate today?`;
     } else if (overdue.length > 0) {
       text = `${circ.charAt(0).toUpperCase() + circ.slice(1)}. I want to start with something: ${nameList(overdue, 2)} ${overdue.length === 1 ? 'is' : 'are'} overdue. Before we talk about anything else, that's the signal I'd act on first.`;
     } else if (highPri.length > 0 && completed.length === 0) {

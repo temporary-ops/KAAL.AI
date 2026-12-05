@@ -27,7 +27,7 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
       const newReminder: Reminder = {
         id: `reminder-${Date.now()}`,
         title: task,
-        description: smartNudgeEnabled ? "AI-powered reminder" : "Manual reminder",
+        description: smartNudgeEnabled ? "Smart reminder" : "Manual reminder",
         time: selectedTime, // Use the selected time
         completed: false,
         isRecurring: frequency !== "once",
@@ -51,9 +51,7 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
       <div 
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
         style={{ 
-          background: "rgba(200, 203, 210, 0.2)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)"
+          background: "var(--surface-2)",
         }}
         onClick={onClose}
       >
@@ -64,11 +62,9 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
           transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
           className="w-full max-w-xl rounded-3xl border relative overflow-hidden"
           style={{
-            background: "rgba(255, 255, 255, 0.7)",
-            backdropFilter: "blur(40px)",
-            WebkitBackdropFilter: "blur(40px)",
-            borderColor: "rgba(255, 255, 255, 0.6)",
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.8)"
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+            boxShadow: "var(--shadow-md)"
           }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -76,7 +72,7 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
           <div 
             className="absolute top-0 left-0 w-full h-2"
             style={{
-              background: "linear-gradient(to right, #60A5FA, #A78BFA, #F472B6)",
+              background: "var(--accent)",
               opacity: 0.8
             }}
           ></div>
@@ -84,11 +80,11 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
           {/* Background Blobs */}
           <div 
             className="absolute -top-24 -right-24 w-64 h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"
-            style={{ backgroundColor: "#C084FC" }}
+            style={{ backgroundColor: "var(--accent)" }}
           ></div>
           <div 
             className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"
-            style={{ backgroundColor: "#60A5FA" }}
+            style={{ backgroundColor: "var(--accent)" }}
           ></div>
 
           {/* Modal Content */}
@@ -98,25 +94,25 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
               <div>
                 <h2 
                   className="text-3xl font-bold tracking-tight"
-                  style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                  style={{ color: "var(--fg)" }}
                 >
                   Set Smart Reminder
                 </h2>
-                <p className="mt-1 text-sm font-medium tracking-wide" style={{ color: "#6B7280" }}>
+                <p className="mt-1 text-sm font-medium tracking-wide" style={{ color: "var(--fg-muted)" }}>
                   Never miss a beat. Let KAAL manage your focus.
                 </p>
               </div>
               <button 
                 className="p-2 rounded-full transition-colors"
-                style={{ color: "#6B7280" }}
+                style={{ color: "var(--fg-muted)" }}
                 onClick={onClose}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.5)";
-                  e.currentTarget.style.color = "#111827";
+                  e.currentTarget.style.backgroundColor = "var(--surface)";
+                  e.currentTarget.style.color = "var(--fg)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = "transparent";
-                  e.currentTarget.style.color = "#6B7280";
+                  e.currentTarget.style.color = "var(--fg-muted)";
                 }}
               >
                 <X className="w-6 h-6" strokeWidth={2} />
@@ -130,23 +126,23 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
                 <input
                   type="text"
                   placeholder="What needs to be done?"
-                  className="w-full border-b-2 rounded-t-xl px-4 py-4 text-xl font-medium placeholder-gray-400 transition-all"
+                  className="w-full border-b-2 rounded-t-xl px-4 py-4 text-xl font-medium placeholder-fg-subtle transition-all"
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.6)",
-                    borderColor: "rgba(229, 231, 235, 1)",
-                    color: "#111827",
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--fg)",
                     outline: "none"
                   }}
                   value={task}
                   onChange={(e) => setTask(e.target.value)}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "#111827";
-                    e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                    e.currentTarget.style.borderColor = "var(--fg)";
+                    e.currentTarget.style.backgroundColor = "var(--surface)";
                     e.currentTarget.style.boxShadow = "0 0 0 4px rgba(255, 255, 255, 0.5), 0 4px 12px rgba(0,0,0,0.05)";
                   }}
                   onBlur={(e) => {
-                    e.currentTarget.style.borderColor = "rgba(229, 231, 235, 1)";
-                    e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
+                    e.currentTarget.style.borderColor = "var(--border)";
+                    e.currentTarget.style.backgroundColor = "var(--surface)";
                     e.currentTarget.style.boxShadow = "none";
                   }}
                 />
@@ -155,13 +151,13 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
               {/* Date and Time */}
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider mb-2 ml-1" style={{ color: "#6B7280" }}>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider mb-2 ml-1" style={{ color: "var(--fg-muted)" }}>
                     Date
                   </label>
                   <div className="relative">
                     <Calendar 
                       className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none" 
-                      style={{ color: "#6B7280" }}
+                      style={{ color: "var(--fg-muted)" }}
                     />
                     <input
                       type="date"
@@ -169,31 +165,31 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
                       onChange={(e) => setSelectedDate(e.target.value)}
                       className="w-full border rounded-xl pl-11 pr-4 py-3 text-sm font-semibold transition-all"
                       style={{
-                        backgroundColor: "rgba(255, 255, 255, 0.6)",
-                        borderColor: "rgba(229, 231, 235, 1)",
-                        color: "#111827",
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--border)",
+                        color: "var(--fg)",
                         outline: "none"
                       }}
                       onFocus={(e) => {
-                        e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
-                        e.currentTarget.style.borderColor = "#111827";
+                        e.currentTarget.style.backgroundColor = "var(--surface)";
+                        e.currentTarget.style.borderColor = "var(--fg)";
                       }}
                       onBlur={(e) => {
-                        e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
-                        e.currentTarget.style.borderColor = "rgba(229, 231, 235, 1)";
+                        e.currentTarget.style.backgroundColor = "var(--surface)";
+                        e.currentTarget.style.borderColor = "var(--border)";
                       }}
                     />
                   </div>
                 </div>
 
                 <div className="flex-1">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider mb-2 ml-1" style={{ color: "#6B7280" }}>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider mb-2 ml-1" style={{ color: "var(--fg-muted)" }}>
                     Time
                   </label>
                   <div className="relative">
                     <Clock 
                       className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none" 
-                      style={{ color: "#6B7280" }}
+                      style={{ color: "var(--fg-muted)" }}
                     />
                     <input
                       type="time"
@@ -201,18 +197,18 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
                       onChange={(e) => setSelectedTime(e.target.value)}
                       className="w-full border rounded-xl pl-11 pr-4 py-3 text-sm font-semibold transition-all"
                       style={{
-                        backgroundColor: "rgba(255, 255, 255, 0.6)",
-                        borderColor: "rgba(229, 231, 235, 1)",
-                        color: "#111827",
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--border)",
+                        color: "var(--fg)",
                         outline: "none"
                       }}
                       onFocus={(e) => {
-                        e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
-                        e.currentTarget.style.borderColor = "#111827";
+                        e.currentTarget.style.backgroundColor = "var(--surface)";
+                        e.currentTarget.style.borderColor = "var(--fg)";
                       }}
                       onBlur={(e) => {
-                        e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
-                        e.currentTarget.style.borderColor = "rgba(229, 231, 235, 1)";
+                        e.currentTarget.style.backgroundColor = "var(--surface)";
+                        e.currentTarget.style.borderColor = "var(--border)";
                       }}
                     />
                   </div>
@@ -221,7 +217,7 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
 
               {/* Frequency */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest mb-3 ml-1" style={{ color: "#6B7280" }}>
+                <label className="block text-xs font-bold uppercase tracking-widest mb-3 ml-1" style={{ color: "var(--fg-muted)" }}>
                   Frequency
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -230,22 +226,22 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
                       key={freq}
                       className="py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all"
                       style={{
-                        backgroundColor: frequency === freq ? "#111827" : "rgba(255, 255, 255, 0.5)",
-                        color: frequency === freq ? "#FFFFFF" : "#6B7280",
-                        border: frequency === freq ? "none" : "1px solid rgba(229, 231, 235, 1)",
+                        backgroundColor: frequency === freq ? "var(--primary)" : "var(--surface)",
+                        color: frequency === freq ? "var(--primary-fg)" : "var(--fg-muted)",
+                        border: frequency === freq ? "none" : "1px solid var(--border)",
                         boxShadow: frequency === freq ? "0 4px 6px rgba(0, 0, 0, 0.1)" : "none"
                       }}
                       onClick={() => setFrequency(freq)}
                       onMouseEnter={(e) => {
                         if (frequency !== freq) {
-                          e.currentTarget.style.borderColor = "rgba(156, 163, 175, 1)";
-                          e.currentTarget.style.color = "#111827";
+                          e.currentTarget.style.borderColor = "var(--border-strong)";
+                          e.currentTarget.style.color = "var(--fg)";
                         }
                       }}
                       onMouseLeave={(e) => {
                         if (frequency !== freq) {
-                          e.currentTarget.style.borderColor = "rgba(229, 231, 235, 1)";
-                          e.currentTarget.style.color = "#6B7280";
+                          e.currentTarget.style.borderColor = "var(--border)";
+                          e.currentTarget.style.color = "var(--fg-muted)";
                         }
                       }}
                     >
@@ -259,25 +255,25 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
               <div 
                 className="border rounded-xl p-4 flex items-center justify-between"
                 style={{
-                  background: "linear-gradient(to bottom right, rgba(238, 242, 255, 1), rgba(243, 232, 255, 1))",
-                  borderColor: "rgba(199, 210, 254, 1)"
+                  background: "var(--surface)",
+                  borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)"
                 }}
               >
                 <div className="flex items-center gap-3">
                   <div 
                     className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm"
                     style={{
-                      backgroundColor: "#FFFFFF",
-                      color: "#6366f1"
+                      backgroundColor: "var(--surface)",
+                      color: "var(--accent)"
                     }}
                   >
-                    <Bot className="w-5 h-5" strokeWidth={2} fill="#6366f1" />
+                    <Bot className="w-5 h-5" strokeWidth={2} fill="var(--accent)" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold" style={{ color: "#111827" }}>
+                    <h4 className="text-sm font-bold" style={{ color: "var(--fg)" }}>
                       Smart Nudge AI
                     </h4>
-                    <p className="text-xs leading-tight max-w-[200px]" style={{ color: "#6B7280" }}>
+                    <p className="text-xs leading-tight max-w-[200px]" style={{ color: "var(--fg-muted)" }}>
                       Auto-adjusts notification time based on your deep focus patterns.
                     </p>
                   </div>
@@ -292,14 +288,14 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
                   <div 
                     className="w-12 h-6 rounded-full cursor-pointer transition-colors duration-300"
                     style={{
-                      backgroundColor: smartNudgeEnabled ? "#111827" : "#D1D5DB"
+                      backgroundColor: smartNudgeEnabled ? "var(--primary)" : "var(--surface-3)"
                     }}
                     onClick={() => setSmartNudgeEnabled(!smartNudgeEnabled)}
                   >
                     <div 
-                      className="absolute w-6 h-6 rounded-full bg-white border-4 shadow-sm transition-all duration-300 ease-in-out cursor-pointer"
+                      className="absolute w-6 h-6 rounded-full bg-surface border-4 shadow-sm transition-all duration-300 ease-in-out cursor-pointer"
                       style={{
-                        borderColor: smartNudgeEnabled ? "#111827" : "#9CA3AF",
+                        borderColor: smartNudgeEnabled ? "var(--fg)" : "var(--border-strong)",
                         right: smartNudgeEnabled ? 0 : "auto",
                         left: smartNudgeEnabled ? "auto" : 0
                       }}
@@ -312,28 +308,28 @@ export function SmartReminderModal({ isOpen, onClose, onAddReminder }: SmartRemi
             {/* Footer */}
             <div 
               className="mt-8 pt-6 flex items-center justify-end gap-4"
-              style={{ borderTop: "1px solid rgba(229, 231, 235, 0.5)" }}
+              style={{ borderTop: "1px solid var(--border)" }}
             >
               <button 
                 className="px-6 py-2.5 rounded-xl text-sm font-semibold transition-all"
-                style={{ color: "#6B7280" }}
+                style={{ color: "var(--fg-muted)" }}
                 onClick={onClose}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.5)";
-                  e.currentTarget.style.color = "#111827";
+                  e.currentTarget.style.backgroundColor = "var(--surface)";
+                  e.currentTarget.style.color = "var(--fg)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = "transparent";
-                  e.currentTarget.style.color = "#6B7280";
+                  e.currentTarget.style.color = "var(--fg-muted)";
                 }}
               >
                 Cancel
               </button>
               <button 
-                className="text-white px-8 py-3 rounded-xl shadow-lg flex items-center gap-2 group transition-all"
+                className="text-primary-fg px-8 py-3 rounded-xl shadow-lg flex items-center gap-2 group transition-all"
                 style={{
-                  backgroundColor: "#111827",
-                  boxShadow: "0 10px 15px -3px rgba(17, 24, 39, 0.2)"
+                  backgroundColor: "var(--primary)",
+                  boxShadow: "var(--shadow-sm)"
                 }}
                 onClick={handleSubmit}
                 onMouseEnter={(e) => {

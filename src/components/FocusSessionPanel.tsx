@@ -75,9 +75,7 @@ export function FocusSessionPanel({
       <div 
         className="fixed inset-0 z-40"
         style={{
-          backgroundColor: "rgba(0, 0, 0, 0.05)",
-          backdropFilter: "blur(4px)",
-          WebkitBackdropFilter: "blur(4px)"
+          backgroundColor: "var(--surface-2)",
         }}
         onClick={onClose}
       />
@@ -92,18 +90,16 @@ export function FocusSessionPanel({
         <div 
           className="h-full flex flex-col relative overflow-hidden shadow-2xl"
           style={{
-            background: "rgba(255, 255, 255, 0.6)",
-            backdropFilter: "blur(32px)",
-            WebkitBackdropFilter: "blur(32px)",
-            border: "1px solid rgba(255, 255, 255, 0.6)",
-            boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)"
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            boxShadow: "var(--shadow-md)"
           }}
         >
           {/* Top Gradient Bar */}
           <div 
             className="absolute top-0 left-0 w-full h-1.5 opacity-80"
             style={{
-              background: "linear-gradient(to right, #60A5FA, #6366F1, #A855F7)"
+              background: "var(--accent)"
             }}
           />
 
@@ -114,9 +110,9 @@ export function FocusSessionPanel({
                 <span 
                   className="inline-flex w-fit px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border"
                   style={{
-                    backgroundColor: "#EEF2FF",
-                    color: "#4338CA",
-                    borderColor: "#C7D2FE"
+                    backgroundColor: "var(--surface-2)",
+                    color: "var(--accent)",
+                    borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)"
                   }}
                 >
                   Focus Block
@@ -124,8 +120,8 @@ export function FocusSessionPanel({
                 <h2 
                   className="text-3xl font-bold tracking-tight"
                   style={{ 
-                    fontFamily: "'Playfair Display', serif",
-                    color: "#111827"
+
+                    color: "var(--fg)"
                   }}
                 >
                   {sessionData.title}
@@ -133,10 +129,10 @@ export function FocusSessionPanel({
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-full hover:bg-white/50 transition-colors"
-                style={{ color: "#6B7280" }}
-                onMouseEnter={(e) => e.currentTarget.style.color = "#111827"}
-                onMouseLeave={(e) => e.currentTarget.style.color = "#6B7280"}
+                className="p-2 rounded-full hover:bg-surface transition-colors"
+                style={{ color: "var(--fg-muted)" }}
+                onMouseEnter={(e) => e.currentTarget.style.color = "var(--fg)"}
+                onMouseLeave={(e) => e.currentTarget.style.color = "var(--fg-muted)"}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -144,13 +140,13 @@ export function FocusSessionPanel({
 
             <div 
               className="flex items-center gap-3 text-sm font-medium"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted)" }}
             >
               <Clock className="w-4.5 h-4.5" />
               <span>{sessionData.startTime} — {sessionData.endTime}</span>
               <span 
                 className="w-1 h-1 rounded-full"
-                style={{ backgroundColor: "#D1D5DB" }}
+                style={{ backgroundColor: "var(--surface-3)" }}
               />
               <span>{sessionData.duration} min</span>
             </div>
@@ -166,16 +162,16 @@ export function FocusSessionPanel({
               <div className="flex items-center justify-between">
                 <h3 
                   className="text-xs font-bold uppercase tracking-[0.1em]"
-                  style={{ color: "#6B7280" }}
+                  style={{ color: "var(--fg-muted)" }}
                 >
                   Daily Flow Context
                 </h3>
                 <span 
                   className="text-[10px] font-bold px-2 py-0.5 rounded border"
                   style={{
-                    color: "#059669",
-                    backgroundColor: "#ECFDF5",
-                    borderColor: "#A7F3D0"
+                    color: "var(--success)",
+                    backgroundColor: "var(--surface-2)",
+                    borderColor: "color-mix(in srgb, var(--success) 30%, transparent)"
                   }}
                 >
                   High Recovery Zone
@@ -185,31 +181,31 @@ export function FocusSessionPanel({
               <div 
                 className="border rounded-2xl p-5 space-y-6"
                 style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.4)",
-                  borderColor: "rgba(255, 255, 255, 0.8)"
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)"
                 }}
               >
                 <div className="space-y-3">
                   <div 
                     className="flex justify-between text-[10px] font-bold uppercase tracking-widest"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   >
                     <span>Morning Routine</span>
-                    <span style={{ color: "#111827" }}>This Session</span>
+                    <span style={{ color: "var(--fg)" }}>This Session</span>
                     <span>Deep Work 2</span>
                   </div>
 
                   <div 
                     className="h-4 rounded-full flex overflow-hidden p-0.5 ring-1"
                     style={{
-                      backgroundColor: "rgba(243, 244, 246, 0.5)",
-                      '--tw-ring-color': "rgba(0, 0, 0, 0.05)"
+                      backgroundColor: "var(--surface-2)",
+                      '--tw-ring-color': "var(--fg-subtle)"
                     }}
                   >
                     <div 
                       className="h-full rounded-l-full"
                       style={{ 
-                        backgroundColor: "#C7D2FE",
+                        backgroundColor: "var(--accent-soft)",
                         width: "20%"
                       }}
                     />
@@ -217,24 +213,24 @@ export function FocusSessionPanel({
                     <div 
                       className="h-full rounded-md shadow-lg"
                       style={{ 
-                        backgroundColor: "#4F46E5",
+                        backgroundColor: "var(--accent)",
                         width: "45%",
-                        boxShadow: "0 10px 15px -3px rgba(99, 102, 241, 0.3)"
+                        boxShadow: "var(--shadow-sm)"
                       }}
                     />
                     <div className="h-full bg-transparent w-[3%]" />
                     <div 
                       className="h-full rounded-r-full"
                       style={{ 
-                        backgroundColor: "#A5B4FC",
+                        backgroundColor: "var(--accent-soft)",
                         width: "30%"
                       }}
                     />
                   </div>
 
                   <p 
-                    className="text-[11px] leading-relaxed italic"
-                    style={{ color: "#6B7280" }}
+                    className="text-[11px] leading-relaxed "
+                    style={{ color: "var(--fg-muted)" }}
                   >
                     This 90-minute block is situated in your peak cognitive window. Avoid meetings immediately following to preserve momentum.
                   </p>
@@ -246,23 +242,23 @@ export function FocusSessionPanel({
             <section className="space-y-3">
               <h3 
                 className="text-xs font-bold uppercase tracking-[0.1em]"
-                style={{ color: "#6B7280" }}
+                style={{ color: "var(--fg-muted)" }}
               >
                 Session Focus
               </h3>
               <div 
                 className="flex items-center gap-3 p-3 border rounded-xl"
                 style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.4)",
-                  borderColor: "rgba(255, 255, 255, 0.6)"
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)"
                 }}
               >
                 <div 
                   className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold ring-2 shadow-sm"
                   style={{
-                    backgroundColor: "#111827",
-                    color: "white",
-                    '--tw-ring-color': "white"
+                    backgroundColor: "var(--primary)",
+                    color: "var(--primary-fg)",
+                    '--tw-ring-color': "var(--primary-fg)"
                   }}
                 >
                   {sessionData.participant?.initials}
@@ -270,22 +266,22 @@ export function FocusSessionPanel({
                 <div className="flex-1">
                   <p 
                     className="text-xs font-bold"
-                    style={{ color: "#111827" }}
+                    style={{ color: "var(--fg)" }}
                   >
                     {sessionData.participant?.name}
                   </p>
                   <p 
                     className="text-[10px]"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   >
                     Private session
                   </p>
                 </div>
                 <button 
                   className="transition-colors"
-                  style={{ color: "#6B7280" }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = "#111827"}
-                  onMouseLeave={(e) => e.currentTarget.style.color = "#6B7280"}
+                  style={{ color: "var(--fg-muted)" }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = "var(--fg)"}
+                  onMouseLeave={(e) => e.currentTarget.style.color = "var(--fg-muted)"}
                 >
                   <Edit className="w-4.5 h-4.5" />
                 </button>
@@ -297,13 +293,13 @@ export function FocusSessionPanel({
               <div className="flex justify-between items-center">
                 <h3 
                   className="text-xs font-bold uppercase tracking-[0.1em]"
-                  style={{ color: "#6B7280" }}
+                  style={{ color: "var(--fg-muted)" }}
                 >
                   Preparation
                 </h3>
                 <button 
                   className="text-[10px] font-bold hover:underline"
-                  style={{ color: "#111827" }}
+                  style={{ color: "var(--fg)" }}
                 >
                   Add Task
                 </button>
@@ -314,7 +310,7 @@ export function FocusSessionPanel({
                   <label
                     key={task.id}
                     className="flex items-center gap-3 group cursor-pointer py-1.5"
-                    style={{ borderBottom: "1px solid rgba(243, 244, 246, 0.5)" }}
+                    style={{ borderBottom: "1px solid var(--border)" }}
                   >
                     <input
                       type="checkbox"
@@ -322,8 +318,8 @@ export function FocusSessionPanel({
                       onChange={() => toggleTask(task.id)}
                       className="shrink-0 appearance-none w-[1.15rem] h-[1.15rem] rounded-full border-[1.5px] cursor-pointer relative transition-all"
                       style={{
-                        borderColor: task.completed ? "#111827" : "#D1D5DB",
-                        backgroundColor: task.completed ? "#111827" : "transparent"
+                        borderColor: task.completed ? "var(--fg)" : "var(--border)",
+                        backgroundColor: task.completed ? "var(--primary)" : "transparent"
                       }}
                     />
                     <span 
@@ -331,13 +327,13 @@ export function FocusSessionPanel({
                         task.completed ? "line-through opacity-50" : ""
                       }`}
                       style={{ 
-                        color: task.completed ? "#6B7280" : "#6B7280"
+                        color: task.completed ? "var(--fg-muted)" : "var(--fg-muted)"
                       }}
                       onMouseEnter={(e) => {
-                        if (!task.completed) e.currentTarget.style.color = "#111827";
+                        if (!task.completed) e.currentTarget.style.color = "var(--fg)";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.color = "#6B7280";
+                        e.currentTarget.style.color = "var(--fg-muted)";
                       }}
                     >
                       {task.text}
@@ -351,20 +347,20 @@ export function FocusSessionPanel({
             <section className="space-y-3">
               <h3 
                 className="text-xs font-bold uppercase tracking-[0.1em]"
-                style={{ color: "#6B7280" }}
+                style={{ color: "var(--fg-muted)" }}
               >
                 Intentions
               </h3>
               <div 
                 className="p-4 border rounded-2xl"
                 style={{
-                  backgroundColor: "rgba(238, 242, 255, 0.3)",
-                  borderColor: "rgba(199, 210, 254, 0.5)"
+                  backgroundColor: "var(--surface-2)",
+                  borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)"
                 }}
               >
                 <p 
                   className="text-xs leading-relaxed font-medium"
-                  style={{ color: "rgba(67, 56, 202, 0.7)" }}
+                  style={{ color: "var(--accent)" }}
                 >
                   {sessionData.intentions}
                 </p>
@@ -376,9 +372,8 @@ export function FocusSessionPanel({
           <div 
             className="px-8 py-8 border-t shrink-0"
             style={{
-              borderColor: "rgba(243, 244, 246, 0.8)",
-              backgroundColor: "rgba(255, 255, 255, 0.4)",
-              backdropFilter: "blur(12px)"
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
             }}
           >
             <div className="space-y-4">
@@ -387,9 +382,9 @@ export function FocusSessionPanel({
                   onClick={onStartSession}
                   className="flex-1 py-3 rounded-xl shadow-lg transition-all font-bold tracking-wide text-xs uppercase flex items-center justify-center gap-2 group"
                   style={{
-                    backgroundColor: "#111827",
-                    color: "white",
-                    boxShadow: "0 10px 15px -3px rgba(17, 24, 39, 0.2)"
+                    backgroundColor: "var(--primary)",
+                    color: "var(--primary-fg)",
+                    boxShadow: "var(--shadow-sm)"
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(17, 24, 39, 0.3)";
@@ -404,17 +399,17 @@ export function FocusSessionPanel({
                 <button 
                   className="w-12 h-12 flex items-center justify-center rounded-xl border shadow-sm transition-all"
                   style={{
-                    backgroundColor: "white",
-                    borderColor: "#E5E7EB",
-                    color: "#6B7280"
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--fg-muted)"
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "#F9FAFB";
-                    e.currentTarget.style.color = "#111827";
+                    e.currentTarget.style.backgroundColor = "var(--surface)";
+                    e.currentTarget.style.color = "var(--fg)";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "white";
-                    e.currentTarget.style.color = "#6B7280";
+                    e.currentTarget.style.backgroundColor = "var(--surface)";
+                    e.currentTarget.style.color = "var(--fg-muted)";
                   }}
                 >
                   <MoreHorizontal className="w-5 h-5" />
@@ -426,16 +421,16 @@ export function FocusSessionPanel({
                   <button 
                     onClick={onDeleteEvent}
                     className="text-[10px] font-bold uppercase tracking-widest transition-colors"
-                    style={{ color: "#6B7280" }}
-                    onMouseEnter={(e) => e.currentTarget.style.color = "#EF4444"}
-                    onMouseLeave={(e) => e.currentTarget.style.color = "#6B7280"}
+                    style={{ color: "var(--fg-muted)" }}
+                    onMouseEnter={(e) => e.currentTarget.style.color = "var(--danger)"}
+                    onMouseLeave={(e) => e.currentTarget.style.color = "var(--fg-muted)"}
                   >
                     Delete Event
                   </button>
                 )}
                 <span 
-                  className="text-[10px] font-medium italic"
-                  style={{ color: "rgba(107, 114, 128, 0.4)" }}
+                  className="text-[10px] font-medium "
+                  style={{ color: "var(--fg-subtle)" }}
                 >
                   Synced with Google Calendar
                 </span>

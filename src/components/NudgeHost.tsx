@@ -26,6 +26,15 @@ import { Button, IconButton } from "./kit";
 
 const CHECK_EVERY_MS = 60_000;
 
+/** Settings → Notifications → Nudges (stored by SettingsContext). */
+function nudgesEnabled(): boolean {
+  try {
+    return JSON.parse(localStorage.getItem("kaal_app_settings") || "{}").nudges !== false;
+  } catch {
+    return true;
+  }
+}
+
 interface ActiveNudge {
   decision: NudgeDecision;
   message: string;
@@ -50,7 +59,7 @@ export function NudgeHost() {
 
   useEffect(() => {
     const check = async () => {
-      if (busy.current || nudge) return;
+      if (busy.current || nudge || !nudgesEnabled()) return;
       const now = latest.current;
       const t = now.energy <= 2 ? 1 : now.energy === 3 ? 2 : 3;
       const decision = shouldShowNudge(now.rankedForNudges, engine.current, t);

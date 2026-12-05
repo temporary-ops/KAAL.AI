@@ -101,27 +101,27 @@ export function BacklogScreen() {
     switch (priority) {
       case "high":
         return {
-          bg: "rgba(254, 242, 242, 1)",
-          text: "#DC2626",
-          border: "#FECACA"
+          bg: "var(--primary-fg)",
+          text: "var(--danger)",
+          border: "color-mix(in srgb, var(--danger) 30%, transparent)"
         };
       case "medium":
         return {
-          bg: "rgba(239, 246, 255, 1)",
-          text: "#2563EB",
-          border: "#DBEAFE"
+          bg: "var(--border)",
+          text: "var(--accent)",
+          border: "color-mix(in srgb, var(--accent) 30%, transparent)"
         };
       case "low":
         return {
-          bg: "rgba(243, 244, 246, 1)",
-          text: "#6B7280",
-          border: "#E5E7EB"
+          bg: "var(--border)",
+          text: "var(--border-strong)",
+          border: "var(--border)"
         };
       default:
         return {
-          bg: "rgba(243, 244, 246, 1)",
-          text: "#6B7280",
-          border: "#E5E7EB"
+          bg: "var(--border)",
+          text: "var(--border-strong)",
+          border: "var(--border)"
         };
     }
   };
@@ -129,13 +129,13 @@ export function BacklogScreen() {
   const getEnergyColor = (energy: string) => {
     switch (energy) {
       case "high":
-        return "#EAB308";
+        return "var(--warning)";
       case "medium":
-        return "#FB923C";
+        return "var(--warning)";
       case "low":
-        return "#22C55E";
+        return "var(--success)";
       default:
-        return "#6B7280";
+        return "var(--fg-muted)";
     }
   };
 
@@ -158,10 +158,10 @@ export function BacklogScreen() {
   });
 
   return (
-    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "#F8F9FA" }}>
+    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "var(--surface)" }}>
       {/* Noise Texture Overlay */}
       <div 
-        className="absolute inset-0 z-0 pointer-events-none mix-blend-overlay opacity-60"
+        className="absolute inset-0 z-0 pointer-events-none opacity-60"
         style={{
           backgroundImage: "url('data:image/svg+xml,%3Csvg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cfilter id=\"noiseFilter\"%3E%3CfeTurbulence type=\"fractalNoise\" baseFrequency=\"0.65\" numOctaves=\"3\" stitchTiles=\"stitch\"/%3E%3C/filter%3E%3Crect width=\"100%25\" height=\"100%25\" filter=\"url(%23noiseFilter)\" opacity=\"0.05\"/%3E%3C/svg%3E')"
         }}
@@ -171,24 +171,22 @@ export function BacklogScreen() {
       <header 
         className="h-24 border-b flex items-center justify-between px-10 z-20 sticky top-0 shadow-sm"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.8)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
-          borderColor: "rgba(255, 255, 255, 0.5)"
+          backgroundColor: "var(--surface)",
+          borderColor: "var(--border)"
         }}
       >
         <div className="flex flex-col">
           <h1 
             className="text-sm font-semibold tracking-wide uppercase"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted)" }}
           >
             Backlog Hub
           </h1>
           <p 
-            className="text-2xl italic"
+            className="text-2xl "
             style={{ 
-              fontFamily: "'Playfair Display', serif",
-              color: "#111827" 
+
+              color: "var(--fg)" 
             }}
           >
             Unscheduled Tasks
@@ -199,18 +197,17 @@ export function BacklogScreen() {
           <div 
             className="flex items-center gap-3 px-4 py-2 rounded-full border shadow-sm"
             style={{
-              backgroundColor: "rgba(255, 255, 255, 0.6)",
-              backdropFilter: "blur(4px)",
-              borderColor: "rgba(255, 255, 255, 0.8)"
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)"
             }}
           >
-            <Zap className="w-4 h-4 fill-yellow-500" style={{ color: "#EAB308" }} />
-            <span className="text-xs font-bold tracking-wide" style={{ color: "#111827" }}>
+            <Zap className="w-4 h-4 fill-warning" style={{ color: "var(--warning)" }} />
+            <span className="text-xs font-bold tracking-wide" style={{ color: "var(--fg)" }}>
               ENERGY CAP: 80%
             </span>
           </div>
 
-          <div className="h-10 w-px bg-gray-200"></div>
+          <div className="h-10 w-px bg-surface-3"></div>
 
           <NotificationCenter />
 
@@ -227,17 +224,17 @@ export function BacklogScreen() {
               <h2 
                 className="text-5xl font-medium tracking-tight leading-tight"
                 style={{
-                  fontFamily: "'Playfair Display', serif",
-                  color: "#111827",
+
+                  color: "var(--fg)",
                   animation: "settle 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards"
                 }}
               >
-                Action Items
+                Backlog
               </h2>
               <p 
                 className="mt-3 text-lg font-light tracking-wide max-w-lg opacity-0"
                 style={{
-                  color: "#6B7280",
+                  color: "var(--fg-muted)",
                   animation: "fadeInUp 0.8s ease-out 0.2s forwards"
                 }}
               >
@@ -247,11 +244,11 @@ export function BacklogScreen() {
 
             <div className="flex gap-4">
               <button 
-                className="bg-white hover:bg-gray-50 border px-6 py-4 rounded-xl shadow-sm transition-all duration-300 flex items-center gap-2 font-medium relative"
+                className="bg-surface hover:bg-surface-2 border px-6 py-4 rounded-xl shadow-sm transition-all duration-300 flex items-center gap-2 font-medium relative"
                 style={{
-                  color: filterPriority !== "all" ? "white" : "#111827",
-                  backgroundColor: filterPriority !== "all" ? "#111827" : "white",
-                  borderColor: filterPriority !== "all" ? "#111827" : "#E5E7EB"
+                  color: filterPriority !== "all" ? "var(--primary-fg)" : "var(--fg)",
+                  backgroundColor: filterPriority !== "all" ? "var(--primary)" : "var(--surface)",
+                  borderColor: filterPriority !== "all" ? "var(--fg)" : "var(--border)"
                 }}
                 onClick={handleFilter}
               >
@@ -261,15 +258,15 @@ export function BacklogScreen() {
               {showFilterMenu && (
                 <div 
                   className="absolute right-[180px] top-full mt-2 w-48 rounded-xl shadow-lg border p-2 z-50"
-                  style={{ backgroundColor: "white", borderColor: "#E5E7EB" }}
+                  style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
                 >
                   {(["all", "high", "medium", "low"] as const).map((priority) => (
                     <button
                       key={priority}
                       className="w-full text-left px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize"
                       style={{ 
-                        color: filterPriority === priority ? "#111827" : "#6B7280",
-                        backgroundColor: filterPriority === priority ? "#F3F4F6" : "transparent"
+                        color: filterPriority === priority ? "var(--fg)" : "var(--fg-muted)",
+                        backgroundColor: filterPriority === priority ? "var(--surface-2)" : "transparent"
                       }}
                       onClick={() => {
                         setFilterPriority(priority);
@@ -285,20 +282,20 @@ export function BacklogScreen() {
 
               <button 
                 onClick={() => setIsModalOpen(true)}
-                className="group relative overflow-hidden text-white px-7 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-95 flex items-center gap-2 font-medium"
+                className="group relative overflow-hidden text-primary-fg px-7 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-95 flex items-center gap-2 font-medium"
                 style={{
-                  backgroundColor: "#111827",
-                  boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255,255,255,0.1)"
+                  backgroundColor: "var(--primary)",
+                  boxShadow: "var(--shadow-sm)"
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#000000";
+                  e.currentTarget.style.backgroundColor = "var(--primary)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#111827";
+                  e.currentTarget.style.backgroundColor = "var(--primary)";
                 }}
               >
                 <div 
-                  className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute inset-0 bg-surface-2 opacity-0 group-hover:opacity-100 transition-opacity"
                 />
                 <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
                 New Item
@@ -312,7 +309,7 @@ export function BacklogScreen() {
             <div className="flex-1 space-y-4">
               <div 
                 className="flex items-center justify-between text-sm uppercase tracking-wider font-bold pb-2 px-2"
-                style={{ color: "rgba(107, 114, 128, 0.6)" }}
+                style={{ color: "var(--fg-muted)" }}
               >
                 <span>Incoming Tasks ({backlogItems.length})</span>
                 <span>Sort by: Energy</span>
@@ -325,11 +322,9 @@ export function BacklogScreen() {
                     key={item.id}
                     className="group rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer relative opacity-0"
                     style={{
-                      background: "rgba(255, 255, 255, 0.55)",
-                      backdropFilter: "blur(24px) saturate(180%)",
-                      WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                      border: "1px solid rgba(255, 255, 255, 0.4)",
-                      boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.05)",
+                      background: "var(--surface)",
+                      border: "1px solid var(--border)",
+                      boxShadow: "var(--shadow-md)",
                       animation: `fadeInUp 0.8s ease-out ${0.3 + index * 0.1}s forwards`
                     }}
                   >
@@ -338,8 +333,8 @@ export function BacklogScreen() {
                       className="absolute inset-0 rounded-2xl opacity-80 pointer-events-none"
                       style={{
                         padding: "1px",
-                        background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.6))",
-                        WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                        background: "var(--surface)",
+                        WebkitMask: "linear-gradient(var(--surface) 0 0) content-box, linear-gradient(var(--surface) 0 0)",
                         WebkitMaskComposite: "xor",
                         maskComposite: "exclude"
                       }}
@@ -355,15 +350,15 @@ export function BacklogScreen() {
                           className="sr-only peer"
                         />
                         <div 
-                          className="w-6 h-6 rounded-lg border-2 transition-all duration-300 flex items-center justify-center peer-checked:bg-indigo-600 peer-checked:border-indigo-600 group-hover/checkbox:border-indigo-400"
+                          className="w-6 h-6 rounded-lg border-2 transition-all duration-300 flex items-center justify-center peer-checked:bg-accent peer-checked:border-accent group-hover/checkbox:border-accent"
                           style={{
-                            borderColor: completedItems.has(item.id) ? "#4F46E5" : "#D1D5DB",
-                            backgroundColor: completedItems.has(item.id) ? "#4F46E5" : "white"
+                            borderColor: completedItems.has(item.id) ? "var(--accent)" : "var(--border)",
+                            backgroundColor: completedItems.has(item.id) ? "var(--accent)" : "var(--surface)"
                           }}
                         >
                           {completedItems.has(item.id) && (
                             <svg 
-                              className="w-4 h-4 text-white animate-[checkmark_0.3s_ease-out]" 
+                              className="w-4 h-4 text-primary-fg animate-[checkmark_0.3s_ease-out]" 
                               fill="none" 
                               viewBox="0 0 24 24" 
                               stroke="currentColor"
@@ -380,8 +375,8 @@ export function BacklogScreen() {
                       </label>
 
                       <div 
-                        className="text-gray-300 hover:text-primary transition-colors p-1 cursor-grab active:cursor-grabbing"
-                        style={{ color: "#D1D5DB" }}
+                        className="text-fg-subtle hover:text-primary transition-colors p-1 cursor-grab active:cursor-grabbing"
+                        style={{ color: "var(--fg-subtle)" }}
                       >
                         <GripVertical className="w-5 h-5" />
                       </div>
@@ -389,10 +384,10 @@ export function BacklogScreen() {
                       <div className={`flex-1 transition-all duration-300 ${completedItems.has(item.id) ? 'opacity-50' : 'opacity-100'}`}>
                         <div className="flex justify-between items-start mb-1">
                           <h3 
-                            className="font-semibold text-xl group-hover:text-blue-900 transition-colors"
+                            className="font-semibold text-xl group-hover:text-accent transition-colors"
                             style={{ 
-                              fontFamily: "'Playfair Display', serif",
-                              color: "#111827"
+
+                              color: "var(--fg)"
                             }}
                           >
                             {item.title}
@@ -411,18 +406,18 @@ export function BacklogScreen() {
 
                         <p 
                           className="text-sm font-light mb-4"
-                          style={{ color: "#6B7280" }}
+                          style={{ color: "var(--fg-muted)" }}
                         >
                           {item.description}
                         </p>
 
                         <div 
                           className="flex items-center gap-6 border-t pt-3"
-                          style={{ borderColor: "rgba(243, 244, 246, 0.5)" }}
+                          style={{ borderColor: "var(--border)" }}
                         >
                           <div 
                             className="flex items-center gap-2 text-xs font-medium"
-                            style={{ color: "#6B7280" }}
+                            style={{ color: "var(--fg-muted)" }}
                           >
                             <Zap 
                               className="w-[18px] h-[18px]" 
@@ -433,7 +428,7 @@ export function BacklogScreen() {
 
                           <div 
                             className="flex items-center gap-2 text-xs font-medium"
-                            style={{ color: "#6B7280" }}
+                            style={{ color: "var(--fg-muted)" }}
                           >
                             <Clock className="w-[18px] h-[18px]" />
                             <span>{item.estimatedTime}</span>
@@ -446,14 +441,14 @@ export function BacklogScreen() {
                               e.stopPropagation();
                               handleDeleteItem(item.id, item.title);
                             }}
-                            className="text-gray-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
+                            className="text-fg-subtle hover:text-danger transition-colors opacity-0 group-hover:opacity-100"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
 
                           <button 
-                            className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity hover:text-blue-600"
-                            style={{ color: "#111827" }}
+                            className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity hover:text-accent"
+                            style={{ color: "var(--fg)" }}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleQuickMoveToTasks(item);
@@ -478,19 +473,18 @@ export function BacklogScreen() {
       {/* Floating Quick Estimate Button */}
       <div className="fixed bottom-10 right-10 z-50">
         <button 
-          className="group text-white rounded-full px-8 py-4 shadow-lg flex items-center gap-3 transition-all duration-500 hover:scale-105 active:scale-95"
+          className="group text-primary-fg rounded-full px-8 py-4 shadow-lg flex items-center gap-3 transition-all duration-500 hover:scale-105 active:scale-95"
           style={{
-            backgroundColor: "rgba(17, 24, 39, 0.9)",
-            backdropFilter: "blur(12px)",
-            boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+            backgroundColor: "var(--primary)",
+            boxShadow: "var(--shadow-md)",
             animation: "breathe 3s ease-in-out infinite"
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#000000";
+            e.currentTarget.style.backgroundColor = "var(--primary)";
             e.currentTarget.style.boxShadow = "0 0 30px rgba(17, 24, 39, 0.3), 0 0 60px rgba(17, 24, 39, 0.1)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "rgba(17, 24, 39, 0.9)";
+            e.currentTarget.style.backgroundColor = "var(--primary)";
             e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)";
           }}
           onClick={handleQuickEstimate}
@@ -514,8 +508,8 @@ export function BacklogScreen() {
           100% { letter-spacing: 0; opacity: 1; }
         }
         @keyframes breathe {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(17, 24, 39, 0.2); }
-          50% { transform: scale(1.03); box-shadow: 0 0 35px rgba(17, 24, 39, 0.4); }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--fg-subtle); }
+          50% { transform: scale(1.03); box-shadow: 0 0 35px var(--fg-subtle); }
         }
         @keyframes checkmark {
           0% { transform: scale(0); opacity: 0; }
@@ -539,18 +533,18 @@ function TodayPanel() {
     <div className="w-80 shrink-0 hidden lg:block">
       <div
         className="rounded-3xl p-6 border flex flex-col"
-        style={{ background: "rgba(255, 255, 255, 0.55)", borderColor: "rgba(255, 255, 255, 0.6)" }}
+        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
       >
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-xl italic font-medium" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>
+          <h3 className="text-xl  font-medium" style={{ color: "var(--fg)" }}>
             Today
           </h3>
-          <span className="text-xs font-bold px-2 py-1 rounded" style={{ color: "#6B7280", backgroundColor: "rgba(255,255,255,0.5)" }}>
+          <span className="text-xs font-bold px-2 py-1 rounded" style={{ color: "var(--fg-muted)", backgroundColor: "var(--surface)" }}>
             {today.filter((t) => t.status === "completed").length}/{today.length} DONE
           </span>
         </div>
         {today.length === 0 ? (
-          <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>
             Nothing is due today. Pull something from your backlog when you have room for it.
           </p>
         ) : (
@@ -558,16 +552,16 @@ function TodayPanel() {
             {today.map((t) => (
               <li
                 key={t.id}
-                className="px-3 py-2.5 rounded-xl border bg-white/70 text-sm flex items-start gap-2.5"
-                style={{ borderColor: "rgba(0,0,0,0.06)" }}
+                className="px-3 py-2.5 rounded-xl border bg-surface text-sm flex items-start gap-2.5"
+                style={{ borderColor: "var(--border)" }}
               >
                 <span
                   className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ background: t.status === "completed" ? "#10B981" : t.status === "in-progress" ? "#6366F1" : "#D1D5DB" }}
+                  style={{ background: t.status === "completed" ? "var(--success)" : t.status === "in-progress" ? "var(--accent)" : "var(--surface-3)" }}
                 />
                 <span className="flex-1 min-w-0">
-                  <span className={`block truncate ${t.status === "completed" ? "line-through text-gray-400" : "text-gray-800"}`}>{t.title}</span>
-                  <span className="block text-xs text-gray-500">
+                  <span className={`block truncate ${t.status === "completed" ? "line-through text-fg-subtle" : "text-fg"}`}>{t.title}</span>
+                  <span className="block text-xs text-fg-muted">
                     {t.status === "in-progress" ? "In progress" : t.status === "completed" ? "Done" : "Due today"}
                     {t.estimatedMinutes ? ` · ${t.estimatedMinutes} min` : ""}
                   </span>

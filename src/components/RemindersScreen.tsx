@@ -123,28 +123,26 @@ export function RemindersScreen() {
   ];
 
   return (
-    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "#F8F9FA" }}>
+    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "var(--surface)" }}>
       {/* Header */}
       <header 
         className="h-24 border-b flex items-center justify-between px-10 sticky top-0 z-20"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.8)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
-          borderColor: "rgba(255, 255, 255, 0.5)",
-          boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+          backgroundColor: "var(--surface)",
+          borderColor: "var(--border)",
+          boxShadow: "var(--shadow-sm)"
         }}
       >
         <div className="flex flex-col">
           <h1 
             className="text-sm font-semibold tracking-wide uppercase"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted)" }}
           >
             Reminders
           </h1>
           <p 
-            className="text-2xl italic"
-            style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+            className="text-2xl "
+            style={{ color: "var(--fg)" }}
           >
             {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
           </p>
@@ -155,20 +153,19 @@ export function RemindersScreen() {
             <button 
               className="flex items-center gap-2 px-4 py-2 rounded-full border shadow-sm transition-all"
               style={{
-                backgroundColor: "rgba(255, 255, 255, 0.6)",
-                borderColor: "rgba(255, 255, 255, 0.8)",
-                backdropFilter: "blur(4px)"
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                e.currentTarget.style.backgroundColor = "var(--surface)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
+                e.currentTarget.style.backgroundColor = "var(--surface)";
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              <span className="text-xs font-bold tracking-wide" style={{ color: "#111827" }}>
-                AI ACTIVE
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+              <span className="text-xs font-bold tracking-wide" style={{ color: "var(--fg)" }}>
+                ON DEVICE
               </span>
             </button>
           </div>
@@ -185,40 +182,40 @@ export function RemindersScreen() {
                 animate={{ opacity: 1, letterSpacing: "0" }}
                 transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
                 className="text-5xl font-medium tracking-tight leading-tight"
-                style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                style={{ color: "var(--fg)" }}
               >
-                Smart Reminders
+                Reminders
               </motion.h2>
               <motion.p
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.8 }}
                 className="mt-3 text-lg font-light tracking-wide max-w-lg"
-                style={{ color: "#6B7280" }}
+                style={{ color: "var(--fg-muted)" }}
               >
-                Manage your focus with intelligent scheduling and AI-driven nudges.
+                Things KAAL will remind you about, and when.
               </motion.p>
             </div>
             <button 
-              className="px-7 py-4 rounded-xl text-white flex items-center gap-2 font-medium group ring-1 relative overflow-hidden transition-all duration-300 transform hover:scale-[1.03] active:scale-95"
+              className="px-7 py-4 rounded-xl text-primary-fg flex items-center gap-2 font-medium group ring-1 relative overflow-hidden transition-all duration-300 transform hover:scale-[1.03] active:scale-95"
               style={{
-                backgroundColor: "#111827",
-                '--tw-ring-color': "rgba(255, 255, 255, 0.2)",
-                boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255,255,255,0.1)"
+                backgroundColor: "var(--primary)",
+                '--tw-ring-color': "var(--fg-subtle)",
+                boxShadow: "var(--shadow-sm)"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#1F2937";
+                e.currentTarget.style.backgroundColor = "var(--primary)";
                 e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#111827";
+                e.currentTarget.style.backgroundColor = "var(--primary)";
                 e.currentTarget.style.boxShadow = "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255,255,255,0.1)";
               }}
               onClick={() => setIsModalOpen(true)}
             >
               <div 
                 className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                style={{ backgroundColor: "rgba(255, 255, 255, 0.1)" }}
+                style={{ backgroundColor: "var(--surface-2)" }}
               ></div>
               <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" strokeWidth={2.5} />
               New Reminder
@@ -233,14 +230,14 @@ export function RemindersScreen() {
             className="relative"
           >
             <div className="flex items-center gap-2 mb-6">
-              <Sparkles className="w-5 h-5 text-purple-600 animate-pulse" fill="#9333ea" strokeWidth={2} />
-              <h3 className="text-xs font-bold tracking-wide uppercase" style={{ color: "#111827" }}>
+              <Sparkles className="w-5 h-5 text-accent animate-pulse" fill="var(--accent)" strokeWidth={2} />
+              <h3 className="text-xs font-bold tracking-wide uppercase" style={{ color: "var(--fg)" }}>
                 Smart Nudges
               </h3>
               <div 
                 className="h-px flex-1 ml-4"
                 style={{
-                  background: "linear-gradient(to right, rgba(216, 180, 254, 1), transparent)"
+                  background: "var(--accent-soft)"
                 }}
               ></div>
             </div>
@@ -254,10 +251,8 @@ export function RemindersScreen() {
                   transition={{ delay: 0.4 + index * 0.1, duration: 0.5 }}
                   className="rounded-3xl p-6 relative overflow-hidden group cursor-pointer transition-transform duration-500"
                   style={{
-                    background: `linear-gradient(to bottom right, rgba(255, 255, 255, 0.6), ${nudge.gradientFrom})`,
-                    backdropFilter: "blur(30px)",
-                    WebkitBackdropFilter: "blur(30px)",
-                    border: "1px solid rgba(255, 255, 255, 0.6)",
+                    background: `linear-gradient(to bottom right, var(--surface), ${nudge.gradientFrom})`,
+                    border: "1px solid var(--border)",
                     boxShadow: nudge.hasGlow ? "0 0 20px rgba(139, 92, 246, 0.15), inset 0 0 20px rgba(255,255,255,0.5)" : "0 10px 40px -10px rgba(139, 92, 246, 0.1)"
                   }}
                   onMouseEnter={(e) => {
@@ -269,7 +264,7 @@ export function RemindersScreen() {
                 >
                   <div 
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{ backgroundColor: "rgba(255, 255, 255, 0.4)" }}
+                    style={{ backgroundColor: "var(--surface)" }}
                   ></div>
                   <div 
                     className="absolute -right-10 -top-10 w-32 h-32 rounded-full blur-2xl group-hover:opacity-30 transition-colors"
@@ -281,8 +276,8 @@ export function RemindersScreen() {
                       <span 
                         className="p-2 rounded-xl shadow-sm border"
                         style={{
-                          backgroundColor: "rgba(255, 255, 255, 0.6)",
-                          borderColor: "rgba(255, 255, 255, 0.5)",
+                          backgroundColor: "var(--surface)",
+                          borderColor: "var(--border)",
                           color: nudge.iconColor
                         }}
                       >
@@ -301,22 +296,22 @@ export function RemindersScreen() {
                     </div>
                     <h4 
                       className="text-xl font-bold mb-2"
-                      style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                      style={{ color: "var(--fg)" }}
                     >
                       {nudge.title}
                     </h4>
-                    <p className="text-sm leading-relaxed mb-4" style={{ color: "#6B7280" }}>
+                    <p className="text-sm leading-relaxed mb-4" style={{ color: "var(--fg-muted)" }}>
                       {nudge.description}
                     </p>
                     <div className="flex items-center gap-3">
                       <button 
-                        className="px-3 py-1.5 text-xs font-bold rounded-lg text-white transition-colors"
-                        style={{ backgroundColor: "#111827" }}
+                        className="px-3 py-1.5 text-xs font-bold rounded-lg text-primary-fg transition-colors"
+                        style={{ backgroundColor: "var(--primary)" }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = "#1F2937";
+                          e.currentTarget.style.backgroundColor = "var(--primary)";
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor = "#111827";
+                          e.currentTarget.style.backgroundColor = "var(--primary)";
                         }}
                         onClick={() => handleNudgeAction(nudge.id, nudge.actions[0])}
                       >
@@ -325,16 +320,16 @@ export function RemindersScreen() {
                       <button 
                         className="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors"
                         style={{
-                          backgroundColor: "rgba(255, 255, 255, 0.5)",
-                          color: "#6B7280"
+                          backgroundColor: "var(--surface)",
+                          color: "var(--fg-muted)"
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = "#FFFFFF";
-                          e.currentTarget.style.color = "#111827";
+                          e.currentTarget.style.backgroundColor = "var(--surface)";
+                          e.currentTarget.style.color = "var(--fg)";
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.5)";
-                          e.currentTarget.style.color = "#6B7280";
+                          e.currentTarget.style.backgroundColor = "var(--surface)";
+                          e.currentTarget.style.color = "var(--fg-muted)";
                         }}
                         onClick={() => handleNudgeAction(nudge.id, nudge.actions[1])}
                       >
@@ -357,17 +352,15 @@ export function RemindersScreen() {
             {/* Upcoming Reminders - Left Column */}
             <div className="col-span-12 lg:col-span-8 rounded-3xl p-8 border"
               style={{
-                background: "linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.4) 100%)",
-                backdropFilter: "blur(24px)",
-                WebkitBackdropFilter: "blur(24px)",
-                borderColor: "rgba(255, 255, 255, 0.4)",
-                boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)"
+                background: "var(--surface)",
+                borderColor: "var(--border)",
+                boxShadow: "var(--shadow-md)"
               }}
             >
               <div className="flex items-center justify-between mb-8">
                 <h3 
-                  className="text-xl font-medium italic"
-                  style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                  className="text-xl font-medium "
+                  style={{ color: "var(--fg)" }}
                 >
                   Upcoming Reminders
                 </h3>
@@ -375,9 +368,9 @@ export function RemindersScreen() {
                   <button 
                     className="text-xs font-bold px-3 py-1 rounded-full shadow-sm border"
                     style={{
-                      backgroundColor: reminderFilter === "all" ? "#FFFFFF" : "transparent",
-                      color: "#111827",
-                      borderColor: reminderFilter === "all" ? "#F3F4F6" : "transparent"
+                      backgroundColor: reminderFilter === "all" ? "var(--surface)" : "transparent",
+                      color: "var(--fg)",
+                      borderColor: reminderFilter === "all" ? "var(--border)" : "transparent"
                     }}
                     onClick={() => setReminderFilter("all")}
                   >
@@ -386,8 +379,8 @@ export function RemindersScreen() {
                   <button 
                     className="text-xs font-bold px-3 py-1 rounded-full transition-colors"
                     style={{ 
-                      color: reminderFilter === "scheduled" ? "#111827" : "#6B7280",
-                      backgroundColor: reminderFilter === "scheduled" ? "#FFFFFF" : "transparent"
+                      color: reminderFilter === "scheduled" ? "var(--fg)" : "var(--fg-muted)",
+                      backgroundColor: reminderFilter === "scheduled" ? "var(--surface)" : "transparent"
                     }}
                     onClick={() => setReminderFilter("scheduled")}
                   >
@@ -396,8 +389,8 @@ export function RemindersScreen() {
                   <button 
                     className="text-xs font-bold px-3 py-1 rounded-full transition-colors"
                     style={{ 
-                      color: reminderFilter === "recurring" ? "#111827" : "#6B7280",
-                      backgroundColor: reminderFilter === "recurring" ? "#FFFFFF" : "transparent"
+                      color: reminderFilter === "recurring" ? "var(--fg)" : "var(--fg-muted)",
+                      backgroundColor: reminderFilter === "recurring" ? "var(--surface)" : "transparent"
                     }}
                     onClick={() => setReminderFilter("recurring")}
                   >
@@ -409,7 +402,7 @@ export function RemindersScreen() {
               <div className="space-y-4">
                 {filteredReminders.length === 0 && (
                   <div className="text-center py-8">
-                    <p className="text-sm" style={{ color: "#6B7280" }}>
+                    <p className="text-sm" style={{ color: "var(--fg-muted)" }}>
                       No {reminderFilter === "all" ? "" : reminderFilter} reminders found.
                     </p>
                   </div>
@@ -419,24 +412,24 @@ export function RemindersScreen() {
                     key={reminder.id}
                     className="group flex items-center p-4 border rounded-2xl transition-all duration-300 shadow-sm cursor-pointer"
                     style={{
-                      backgroundColor: reminder.isRecurring ? "rgba(219, 234, 254, 0.3)" : "rgba(255, 255, 255, 0.4)",
-                      borderColor: reminder.isRecurring ? "rgba(37, 99, 235, 0.1)" : "rgba(255, 255, 255, 0.6)"
+                      backgroundColor: reminder.isRecurring ? "var(--accent-soft)" : "var(--surface)",
+                      borderColor: reminder.isRecurring ? "color-mix(in srgb, var(--accent) 30%, transparent)" : "var(--border)"
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = reminder.isRecurring ? "rgba(219, 234, 254, 0.6)" : "rgba(255, 255, 255, 0.7)";
+                      e.currentTarget.style.backgroundColor = reminder.isRecurring ? "var(--accent-soft)" : "var(--surface)";
                       e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = reminder.isRecurring ? "rgba(219, 234, 254, 0.3)" : "rgba(255, 255, 255, 0.4)";
+                      e.currentTarget.style.backgroundColor = reminder.isRecurring ? "var(--accent-soft)" : "var(--surface)";
                       e.currentTarget.style.boxShadow = "0 1px 2px 0 rgba(0, 0, 0, 0.05)";
                     }}
                   >
                     <div 
                       className="flex items-center justify-center w-10 h-10 rounded-full mr-4 transition-colors"
                       style={{
-                        backgroundColor: reminder.isRecurring ? "#FFFFFF" : "#F3F4F6",
-                        color: reminder.isRecurring ? "#3b82f6" : "#9CA3AF",
-                        border: reminder.isRecurring ? "1px solid rgba(37, 99, 235, 0.1)" : "none"
+                        backgroundColor: reminder.isRecurring ? "var(--surface)" : "var(--surface-2)",
+                        color: reminder.isRecurring ? "var(--accent)" : "var(--fg-subtle)",
+                        border: reminder.isRecurring ? "1px solid color-mix(in srgb, var(--accent) 30%, transparent)" : "none"
                       }}
                     >
                       {reminder.isRecurring ? (
@@ -449,7 +442,7 @@ export function RemindersScreen() {
                       <div className="flex justify-between items-start">
                         <h4 
                           className="text-base font-bold transition-colors"
-                          style={{ color: "#111827" }}
+                          style={{ color: "var(--fg)" }}
                         >
                           {reminder.title}
                         </h4>
@@ -457,40 +450,40 @@ export function RemindersScreen() {
                           <span 
                             className="text-xs font-bold px-2 py-1 rounded border"
                             style={{
-                              color: "#6B7280",
-                              backgroundColor: "rgba(255, 255, 255, 0.5)",
-                              borderColor: "#F3F4F6"
+                              color: "var(--fg-muted)",
+                              backgroundColor: "var(--surface)",
+                              borderColor: "var(--border)"
                             }}
                           >
                             {reminder.time}
                           </span>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <span className="flex h-2 w-2 rounded-full bg-blue-500"></span>
+                            <span className="flex h-2 w-2 rounded-full bg-accent"></span>
                             <span 
                               className="text-xs font-bold"
-                              style={{ color: "rgba(37, 99, 235, 0.7)" }}
+                              style={{ color: "var(--accent)" }}
                             >
                               Recurring · {reminder.time}
                             </span>
                           </div>
                         )}
                       </div>
-                      <p className="text-sm mt-1 opacity-80" style={{ color: "#6B7280" }}>
+                      <p className="text-sm mt-1 opacity-80" style={{ color: "var(--fg-muted)" }}>
                         {reminder.description}
                       </p>
                     </div>
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-4 flex gap-2">
                       <button 
                         className="p-2 rounded-full transition-colors"
-                        style={{ color: "#6B7280" }}
+                        style={{ color: "var(--fg-muted)" }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = "#FFFFFF";
-                          e.currentTarget.style.color = "#111827";
+                          e.currentTarget.style.backgroundColor = "var(--surface)";
+                          e.currentTarget.style.color = "var(--fg)";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.backgroundColor = "transparent";
-                          e.currentTarget.style.color = "#6B7280";
+                          e.currentTarget.style.color = "var(--fg-muted)";
                         }}
                         onClick={() => handleEditReminder(reminder)}
                       >
@@ -498,14 +491,14 @@ export function RemindersScreen() {
                       </button>
                       <button 
                         className="p-2 rounded-full transition-colors"
-                        style={{ color: "#6B7280" }}
+                        style={{ color: "var(--fg-muted)" }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = "#FFFFFF";
-                          e.currentTarget.style.color = "#ef4444";
+                          e.currentTarget.style.backgroundColor = "var(--surface)";
+                          e.currentTarget.style.color = "var(--danger)";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.backgroundColor = "transparent";
-                          e.currentTarget.style.color = "#6B7280";
+                          e.currentTarget.style.color = "var(--fg-muted)";
                         }}
                         onClick={() => handleDeleteReminder(reminder.id, reminder.title)}
                       >
@@ -520,18 +513,18 @@ export function RemindersScreen() {
             {/* Right Column */}
             <div className="col-span-12 lg:col-span-4 flex flex-col gap-6">
               {/* Notifications: reflects the real setting */}
-              <div className="p-6 rounded-3xl border bg-white/60" style={{ borderColor: "rgba(255,255,255,0.6)" }}>
-                <h3 className="text-xl italic font-medium mb-2" style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}>
+              <div className="p-6 rounded-3xl border bg-surface" style={{ borderColor: "var(--border)" }}>
+                <h3 className="text-xl  font-medium mb-2" style={{ color: "var(--fg)" }}>
                   Notifications
                 </h3>
-                <p className="text-sm leading-relaxed" style={{ color: "#4B5563" }}>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>
                   {settings.pushNotifications
                     ? "Desktop notifications are on. KAAL nudges you even when its window is hidden in the tray."
                     : "Desktop notifications are off. You'll only see nudges while KAAL is open."}
                 </p>
                 <button
                   onClick={() => navigate("/settings")}
-                  className="mt-4 text-sm font-semibold text-[#111827] hover:underline"
+                  className="mt-4 text-sm font-semibold text-fg hover:underline"
                 >
                   Notification settings →
                 </button>
@@ -541,47 +534,45 @@ export function RemindersScreen() {
               <div 
                 className="p-6 rounded-3xl border relative overflow-hidden group"
                 style={{
-                  background: "linear-gradient(160deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.4) 100%)",
-                  backdropFilter: "blur(24px)",
-                  WebkitBackdropFilter: "blur(24px)",
-                  borderColor: "rgba(255, 255, 255, 0.6)",
-                  boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)"
+                  background: "var(--surface)",
+                  borderColor: "var(--border)",
+                  boxShadow: "var(--shadow-md)"
                 }}
               >
                 <div 
                   className="absolute inset-0"
                   style={{
-                    background: "linear-gradient(to bottom right, rgba(124, 58, 237, 0.05), rgba(37, 99, 235, 0.05))"
+                    background: "var(--accent-soft)"
                   }}
                 ></div>
                 <div className="relative z-10 flex flex-col items-center text-center">
                   <div 
                     className="w-16 h-16 rounded-full shadow-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-500"
-                    style={{ backgroundColor: "#FFFFFF" }}
+                    style={{ backgroundColor: "var(--surface)" }}
                   >
                     <Brain 
                       className="w-8 h-8"
                       style={{
-                        color: "#7c3aed"
+                        color: "var(--accent)"
                       }}
                       strokeWidth={2}
                     />
                   </div>
-                  <h3 className="text-lg font-bold" style={{ color: "#111827" }}>
+                  <h3 className="text-lg font-bold" style={{ color: "var(--fg)" }}>
                     Focus Mode
                   </h3>
-                  <p className="text-sm mt-2 mb-6" style={{ color: "#6B7280" }}>
+                  <p className="text-sm mt-2 mb-6" style={{ color: "var(--fg-muted)" }}>
                     Currently inactive. Start a session to mute distractions.
                   </p>
                   <button 
-                    className="w-full py-3 rounded-xl text-white font-bold text-sm shadow-lg transition-all active:scale-95"
-                    style={{ backgroundColor: "#111827" }}
+                    className="w-full py-3 rounded-xl text-primary-fg font-bold text-sm shadow-lg transition-all active:scale-95"
+                    style={{ backgroundColor: "var(--primary)" }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "#1F2937";
+                      e.currentTarget.style.backgroundColor = "var(--primary)";
                       e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "#111827";
+                      e.currentTarget.style.backgroundColor = "var(--primary)";
                       e.currentTarget.style.boxShadow = "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)";
                     }}
                   >

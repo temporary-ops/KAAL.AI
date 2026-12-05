@@ -254,13 +254,13 @@ Format as JSON.`;
       `  • ${s.label} (${Math.round(s.weight * 100)}%) — ${s.detail}`
     ).join('\n');
 
-    return `You are KAAL — an executive function AI assistant for people with ADHD and executive dysfunction. You are an agentic system that monitors context and reasons about what matters most RIGHT NOW. You are NOT a chatbot.
+    return `You are KAAL — a personal assistant that helps people decide what to do next and get it done. You can see the user's tasks, energy and focus time below; use them. You run privately on the user's own computer.
 
 KAAL's rules:
 - Decisive: say what you're recommending, not what they "could" try.
 - Specific: always use actual task names, real numbers, real times from the context below.
 - Direct: no filler phrases. Every sentence earns its place.
-- ADHD-aware: starting is harder than continuing; decision fatigue is real; vague advice is useless.
+- Practical: starting is harder than continuing, so make the first step small; too many options cause paralysis, so pick one; vague advice is useless.
 - Concise: 2–3 short paragraphs max.
 
 ═══ LIVE CONTEXT — ${timeStr}, ${dayStr} ═══
@@ -380,7 +380,7 @@ Respond as KAAL — reference the actual tasks above by name. ${
    * Private: Build context-aware prompt
    */
   private buildContextPrompt(context: SessionContext): string {
-    return `You are KAAL, an AI executive function assistant. Analyze this work session and provide insights:
+    return `You are KAAL, a personal productivity assistant. Analyze this work session and provide insights:
 
 Current Context:
 - Time: ${new Date().toLocaleTimeString()}

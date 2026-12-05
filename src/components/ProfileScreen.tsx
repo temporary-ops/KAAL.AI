@@ -11,19 +11,19 @@ export function ProfileScreen() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col" style={{ backgroundColor: "#F8F9FA" }}>
+      <div className="flex-1 flex flex-col" style={{ backgroundColor: "var(--surface)" }}>
         <ScreenHeader label="Profile" title="My Profile" />
         <div className="flex-1 overflow-y-auto p-10">
           <div className="max-w-6xl mx-auto space-y-8">
-            <div className="p-8 rounded-3xl bg-white border border-gray-100 animate-pulse">
+            <div className="p-8 rounded-3xl bg-surface border border-border animate-pulse">
               <div className="flex gap-8 items-center">
-                <div className="w-28 h-28 bg-gray-200 rounded-full flex-shrink-0" />
+                <div className="w-28 h-28 bg-surface-3 rounded-full flex-shrink-0" />
                 <div className="flex-1 space-y-3">
-                  <div className="h-8 bg-gray-200 rounded-lg w-64" />
-                  <div className="h-5 bg-gray-200 rounded-lg w-40" />
+                  <div className="h-8 bg-surface-3 rounded-lg w-64" />
+                  <div className="h-5 bg-surface-3 rounded-lg w-40" />
                   <div className="flex gap-2">
-                    <div className="h-6 bg-gray-200 rounded-full w-24" />
-                    <div className="h-6 bg-gray-200 rounded-full w-32" />
+                    <div className="h-6 bg-surface-3 rounded-full w-24" />
+                    <div className="h-6 bg-surface-3 rounded-full w-32" />
                   </div>
                 </div>
               </div>
@@ -35,7 +35,7 @@ export function ProfileScreen() {
   }
 
   return (
-    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "#F8F9FA" }}>
+    <div className="flex-1 overflow-hidden flex flex-col" style={{ backgroundColor: "var(--surface)" }}>
       <ScreenHeader
         label="Profile"
         title={profile.fullName || "My Profile"}
@@ -43,7 +43,7 @@ export function ProfileScreen() {
           <button
             onClick={() => setIsEditModalOpen(true)}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all hover:shadow-md active:scale-95"
-            style={{ background: "#111827", color: "white" }}
+            style={{ background: "var(--primary)", color: "var(--primary-fg)" }}
           >
             <Edit3 className="w-4 h-4" />
             Edit Profile
@@ -58,11 +58,9 @@ export function ProfileScreen() {
           <div
             className="p-8 rounded-3xl border opacity-0"
             style={{
-              background: "rgba(255,255,255,0.55)",
-              backdropFilter: "blur(24px) saturate(180%)",
-              WebkitBackdropFilter: "blur(24px) saturate(180%)",
-              borderColor: "rgba(255,255,255,0.4)",
-              boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)",
+              background: "var(--surface)",
+              borderColor: "var(--border)",
+              boxShadow: "var(--shadow-md)",
               animation: "fadeInUp 0.8s ease-out 0.1s forwards"
             }}
           >
@@ -70,34 +68,34 @@ export function ProfileScreen() {
               {/* Avatar */}
               <div className="relative flex-shrink-0">
                 <div
-                  className="w-28 h-28 rounded-full overflow-hidden ring-4 ring-white shadow-lg"
-                  style={{ background: "#E5E7EB" }}
+                  className="w-28 h-28 rounded-full overflow-hidden ring-4 ring-surface shadow-lg"
+                  style={{ background: "var(--surface-3)" }}
                 >
                   {profile.profileImage ? (
                     <img src={profile.profileImage} alt="Profile" className="w-full h-full object-cover" />
                   ) : (
                     <div
                       className="w-full h-full flex items-center justify-center text-3xl font-bold"
-                      style={{ background: "#111827", color: "white", fontFamily: "'Playfair Display', serif" }}
+                      style={{ background: "var(--primary)", color: "var(--primary-fg)", }}
                     >
                       {(profile.fullName || "U").charAt(0).toUpperCase()}
                     </div>
                   )}
                 </div>
                 {/* Online indicator */}
-                <div className="absolute bottom-1 right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow" />
+                <div className="absolute bottom-1 right-1 w-4 h-4 bg-success rounded-full border-2 border-border shadow" />
               </div>
 
               {/* Info */}
               <div className="flex-1 text-center md:text-left space-y-3">
                 <div>
                   <h2
-                    className="text-4xl font-medium italic"
-                    style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                    className="text-4xl font-medium "
+                    style={{ color: "var(--fg)" }}
                   >
                     {profile.fullName || "Your Name"}
                   </h2>
-                  <p className="mt-1 text-base" style={{ color: "#6B7280" }}>
+                  <p className="mt-1 text-base" style={{ color: "var(--fg-muted)" }}>
                     {profile.professionalTitle || "No title set"}
                   </p>
                 </div>
@@ -105,30 +103,30 @@ export function ProfileScreen() {
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-1">
                   <span
                     className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border"
-                    style={{ background: "#F0FDF4", color: "#166534", borderColor: "#BBF7D0" }}
+                    style={{ background: "var(--surface-2)", color: "var(--success)", borderColor: "color-mix(in srgb, var(--success) 30%, transparent)" }}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
                     Stored on this device
                   </span>
                   {profile.email && profile.email !== 'you@kaal.local' && (
-                    <div className="flex items-center gap-1.5 text-sm" style={{ color: "#6B7280" }}>
+                    <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--fg-muted)" }}>
                       <Mail className="w-4 h-4" />
                       {profile.email}
                     </div>
                   )}
                   {profile.phoneNumber && (
-                    <div className="flex items-center gap-1.5 text-sm" style={{ color: "#6B7280" }}>
+                    <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--fg-muted)" }}>
                       <Phone className="w-4 h-4" />
                       {profile.phoneNumber}
                     </div>
                   )}
                   {profile.website && (
-                    <div className="flex items-center gap-1.5 text-sm" style={{ color: "#6B7280" }}>
+                    <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--fg-muted)" }}>
                       <MapPin className="w-4 h-4" />
                       {profile.website}
                     </div>
                   )}
-                  <div className="flex items-center gap-1.5 text-sm" style={{ color: "#6B7280" }}>
+                  <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--fg-muted)" }}>
                     <Calendar className="w-4 h-4" />
                     Using KAAL since{' '}
                     {new Date(getLocalProfile()?.onboardedAt ?? Date.now()).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
@@ -144,21 +142,19 @@ export function ProfileScreen() {
             <div
               className="md:col-span-2 p-8 rounded-3xl border opacity-0"
               style={{
-                background: "rgba(255,255,255,0.55)",
-                backdropFilter: "blur(24px) saturate(180%)",
-                WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                borderColor: "rgba(255,255,255,0.4)",
-                boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.4)",
+                background: "var(--surface)",
+                borderColor: "var(--border)",
+                boxShadow: "var(--shadow-md)",
                 animation: "fadeInUp 0.8s ease-out 0.2s forwards"
               }}
             >
               <h3
-                className="text-xl italic font-medium mb-4"
-                style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+                className="text-xl  font-medium mb-4"
+                style={{ color: "var(--fg)" }}
               >
                 About
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>
                 {profile.bio || "No bio added yet. Click Edit Profile to tell your story."}
               </p>
 
@@ -167,7 +163,7 @@ export function ProfileScreen() {
                 <div className="mt-6">
                   <p
                     className="text-xs font-bold uppercase tracking-widest mb-3"
-                    style={{ color: "#9CA3AF" }}
+                    style={{ color: "var(--fg-subtle)" }}
                   >
                     Skills
                   </p>
@@ -177,9 +173,9 @@ export function ProfileScreen() {
                         key={i}
                         className="px-3 py-1 rounded-full text-xs font-medium border"
                         style={{
-                          background: "rgba(255,255,255,0.7)",
-                          borderColor: "rgba(0,0,0,0.08)",
-                          color: "#374151",
+                          background: "var(--surface)",
+                          borderColor: "var(--border)",
+                          color: "var(--fg-muted)",
                         }}
                       >
                         {skill}
@@ -195,17 +191,15 @@ export function ProfileScreen() {
               <div
                 className="p-6 rounded-3xl border opacity-0"
                 style={{
-                  background: "rgba(255,255,255,0.55)",
-                  backdropFilter: "blur(24px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                  borderColor: "rgba(255,255,255,0.4)",
-                  boxShadow: "0 10px 40px -10px rgba(0,0,0,0.08)",
+                  background: "var(--surface)",
+                  borderColor: "var(--border)",
+                  boxShadow: "var(--shadow-md)",
                   animation: "fadeInUp 0.8s ease-out 0.3s forwards"
                 }}
               >
                 <h3
                   className="text-sm font-bold uppercase tracking-widest mb-4"
-                  style={{ color: "#9CA3AF" }}
+                  style={{ color: "var(--fg-subtle)" }}
                 >
                   Preferences
                 </h3>
@@ -218,12 +212,12 @@ export function ProfileScreen() {
                     <div
                       key={i}
                       className="flex items-center justify-between py-2 border-b last:border-0"
-                      style={{ borderColor: "rgba(0,0,0,0.05)" }}
+                      style={{ borderColor: "var(--border)" }}
                     >
-                      <span className="text-xs" style={{ color: "#6B7280" }}>{pref.label}</span>
+                      <span className="text-xs" style={{ color: "var(--fg-muted)" }}>{pref.label}</span>
                       <span
                         className="text-xs font-medium"
-                        style={{ color: pref.on ? "#059669" : "#9CA3AF" }}
+                        style={{ color: pref.on ? "var(--success)" : "var(--fg-subtle)" }}
                       >
                         {pref.value}
                       </span>

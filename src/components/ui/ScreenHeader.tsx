@@ -14,7 +14,7 @@ import { NotificationCenter } from "../NotificationCenter";
 interface ScreenHeaderProps {
   /** Small all-caps label above the title e.g. "Dashboard", "Tasks" */
   label: string;
-  /** Large Playfair Display italic title */
+  /** Large Playfair Display  title */
   title: string | ReactNode;
   /**
    * Optional chips / badges rendered between the title block and the right divider.
@@ -31,11 +31,9 @@ interface ScreenHeaderProps {
 }
 
 const HEADER_GLASS: React.CSSProperties = {
-  backgroundColor: "rgba(255,255,255,0.82)",
-  backdropFilter: "blur(14px) saturate(180%)",
-  WebkitBackdropFilter: "blur(14px) saturate(180%)",
-  borderBottom: "1px solid rgba(0,0,0,0.06)",
-  boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+  backgroundColor: "var(--surface)",
+  borderBottom: "1px solid var(--border)",
+  boxShadow: "var(--shadow-sm)",
 };
 
 export function ScreenHeader({
@@ -61,13 +59,13 @@ export function ScreenHeader({
       <div className="flex flex-col min-w-0 shrink-0">
         <p
           className="text-xs font-bold uppercase tracking-[0.14em]"
-          style={{ color: "#9CA3AF" }}
+          style={{ color: "var(--fg-subtle)" }}
         >
           {label}
         </p>
         <div
-          className="text-[22px] mt-0.5 italic"
-          style={{ fontFamily: "'Playfair Display', serif", color: "#111827" }}
+          className="text-[22px] mt-0.5 "
+          style={{ color: "var(--fg)" }}
         >
           {title}
         </div>
@@ -80,7 +78,7 @@ export function ScreenHeader({
           {extras && (
             <>
               {extras}
-              <div className="w-px h-6 bg-gray-200" />
+              <div className="w-px h-6 bg-surface-3" />
             </>
           )}
 
@@ -92,7 +90,7 @@ export function ScreenHeader({
 
           {/* Profile avatar */}
           <button
-            className="w-9 h-9 rounded-full ring-2 ring-white shadow-sm overflow-hidden flex-shrink-0 hover:ring-gray-300 transition-all"
+            className="w-9 h-9 rounded-full ring-2 ring-surface shadow-sm overflow-hidden flex-shrink-0 hover:ring-border-strong transition-all"
             onClick={() => navigate("/profile")}
             title="Your profile"
           >
@@ -105,7 +103,7 @@ export function ScreenHeader({
             ) : (
               <div
                 className="w-full h-full flex items-center justify-center text-xs font-bold"
-                style={{ background: "#111827", color: "white" }}
+                style={{ background: "var(--primary)", color: "var(--primary-fg)" }}
               >
                 {initials}
               </div>

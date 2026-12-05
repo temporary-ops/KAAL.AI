@@ -6,7 +6,7 @@
  *   • Context-aware response generation (uses real task/energy data)
  *   • Multi-step tool planning (navigate, create_task, start_focus, etc.)
  *   • Daily plan generation (energy-optimized time blocks)
- *   • ADHD-specific behavioral patterns built in
+ *   • Behavioural patterns built in
  *   • Persistent memory via agentMemory
  * ═══════════════════════════════════════════════════════════════
  */
@@ -226,7 +226,7 @@ class KaalAgentService {
 
     if (isFirstTime) {
       return {
-        text: `Hey — I'm KAAL, your executive function AI. I'm here to help you work *with* your brain, not against it. I can plan your day, help you start when you're stuck, manage overwhelm, and keep you on track. What's going on today?`,
+        text: `Hey — I'm KAAL, your personal assistant. I'm here to help you decide what to do next and get it done. I can plan your day, help you start when you're stuck, manage overwhelm, and keep you on track. What's going on today?`,
         emotion: 'neutral',
         suggestions: ['Plan my day', 'What should I work on?', 'I\'m overwhelmed', 'Show my progress'],
       };
@@ -343,7 +343,7 @@ class KaalAgentService {
 
     if (focusSessionActive) {
       return {
-        text: `You've been in a session for ${focusSessionMinutes} minutes. Distraction in focus sessions is totally normal — especially for ADHD brains. Here's what works: quickly write down the distracting thought (so your brain releases it), take one breath, then return. Don't restart the clock — just continue.`,
+        text: `You've been in a session for ${focusSessionMinutes} minutes. Distraction in focus sessions is totally normal. Here's what works: quickly write down the distracting thought (so your brain releases it), take one breath, then return. Don't restart the clock — just continue.`,
         emotion: 'coaching',
         suggestions: ['Got it, back to work', 'End session', 'I need a real break'],
       };
@@ -644,7 +644,7 @@ class KaalAgentService {
     }
 
     return {
-      text: `I'm KAAL, your executive function AI. I'm tuned for: task prioritization, focus session planning, overwhelm triage, and daily scheduling. What would help most right now?`,
+      text: `I'm KAAL, your personal assistant. I'm tuned for: task prioritization, focus session planning, overwhelm triage, and daily scheduling. What would help most right now?`,
       emotion: 'neutral',
       suggestions: ['Plan my day', 'What\'s next?', 'I\'m overwhelmed', 'Check my progress', 'I can\'t focus'],
     };

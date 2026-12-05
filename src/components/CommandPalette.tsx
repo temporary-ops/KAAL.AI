@@ -290,8 +290,7 @@ export function CommandPalette() {
       <div
         className="absolute inset-0 transition-opacity duration-200"
         style={{
-          backgroundColor: "rgba(0, 0, 0, 0.4)",
-          backdropFilter: "blur(4px)",
+          backgroundColor: "var(--overlay)",
         }}
         onClick={() => setIsOpen(false)}
       />
@@ -300,21 +299,19 @@ export function CommandPalette() {
       <div
         className="relative w-full max-w-xl mx-4 rounded-2xl overflow-hidden"
         style={{
-          background: "rgba(255, 255, 255, 0.95)",
-          backdropFilter: "blur(24px) saturate(180%)",
-          WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          border: "1px solid rgba(255, 255, 255, 0.6)",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
           boxShadow:
-            "0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255,255,255,0.3), inset 0 0 0 1px rgba(255,255,255,0.1)",
+            "var(--shadow-md)",
           animation: "commandPaletteIn 0.2s ease-out",
         }}
       >
         {/* Search Input */}
         <div
           className="flex items-center gap-3 px-5 py-4 border-b"
-          style={{ borderColor: "rgba(229, 231, 235, 0.5)" }}
+          style={{ borderColor: "var(--border)" }}
         >
-          <Search className="w-5 h-5 flex-shrink-0" style={{ color: "#9CA3AF" }} />
+          <Search className="w-5 h-5 flex-shrink-0" style={{ color: "var(--fg-subtle)" }} />
           <input
             ref={inputRef}
             value={query}
@@ -323,16 +320,16 @@ export function CommandPalette() {
             placeholder="Search screens, actions..."
             className="flex-1 bg-transparent outline-none text-[15px]"
             style={{
-              color: "#111827",
+              color: "var(--fg)",
               fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
             }}
           />
           <kbd
             className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border"
             style={{
-              color: "#9CA3AF",
-              backgroundColor: "rgba(243, 244, 246, 0.8)",
-              borderColor: "#E5E7EB",
+              color: "var(--fg-subtle)",
+              backgroundColor: "var(--surface-2)",
+              borderColor: "var(--border)",
             }}
           >
             ESC
@@ -346,7 +343,7 @@ export function CommandPalette() {
         >
           {flatFiltered.length === 0 && (
             <div className="py-12 text-center">
-              <p className="text-sm" style={{ color: "#9CA3AF" }}>
+              <p className="text-sm" style={{ color: "var(--fg-subtle)" }}>
                 No results found for "{query}"
               </p>
             </div>
@@ -356,7 +353,7 @@ export function CommandPalette() {
             <>
               <div
                 className="px-5 py-2 text-[10px] font-bold uppercase tracking-[0.15em]"
-                style={{ color: "#9CA3AF" }}
+                style={{ color: "var(--fg-subtle)" }}
               >
                 Quick Actions
               </div>
@@ -372,7 +369,7 @@ export function CommandPalette() {
                     style={{
                       backgroundColor:
                         selectedIndex === globalIdx
-                          ? "rgba(17, 24, 39, 0.06)"
+                          ? "var(--surface-2)"
                           : "transparent",
                     }}
                   >
@@ -381,10 +378,10 @@ export function CommandPalette() {
                       style={{
                         backgroundColor:
                           selectedIndex === globalIdx
-                            ? "#111827"
-                            : "rgba(243, 244, 246, 0.8)",
+                            ? "var(--primary)"
+                            : "var(--surface-2)",
                         color:
-                          selectedIndex === globalIdx ? "white" : "#6B7280",
+                          selectedIndex === globalIdx ? "var(--primary-fg)" : "var(--fg-muted)",
                       }}
                     >
                       {cmd.icon}
@@ -392,14 +389,14 @@ export function CommandPalette() {
                     <div className="flex-1 min-w-0">
                       <span
                         className="block text-sm font-medium truncate"
-                        style={{ color: "#111827" }}
+                        style={{ color: "var(--fg)" }}
                       >
                         {cmd.label}
                       </span>
                       {cmd.description && (
                         <span
                           className="block text-xs truncate"
-                          style={{ color: "#9CA3AF" }}
+                          style={{ color: "var(--fg-subtle)" }}
                         >
                           {cmd.description}
                         </span>
@@ -409,7 +406,7 @@ export function CommandPalette() {
                       <div className="flex items-center gap-1 flex-shrink-0">
                         <CornerDownLeft
                           className="w-3 h-3"
-                          style={{ color: "#9CA3AF" }}
+                          style={{ color: "var(--fg-subtle)" }}
                         />
                       </div>
                     )}
@@ -423,7 +420,7 @@ export function CommandPalette() {
             <>
               <div
                 className="px-5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] mt-1"
-                style={{ color: "#9CA3AF" }}
+                style={{ color: "var(--fg-subtle)" }}
               >
                 Go To
               </div>
@@ -439,7 +436,7 @@ export function CommandPalette() {
                     style={{
                       backgroundColor:
                         selectedIndex === globalIdx
-                          ? "rgba(17, 24, 39, 0.06)"
+                          ? "var(--surface-2)"
                           : "transparent",
                     }}
                   >
@@ -448,10 +445,10 @@ export function CommandPalette() {
                       style={{
                         backgroundColor:
                           selectedIndex === globalIdx
-                            ? "#111827"
-                            : "rgba(243, 244, 246, 0.8)",
+                            ? "var(--primary)"
+                            : "var(--surface-2)",
                         color:
-                          selectedIndex === globalIdx ? "white" : "#6B7280",
+                          selectedIndex === globalIdx ? "var(--primary-fg)" : "var(--fg-muted)",
                       }}
                     >
                       {cmd.icon}
@@ -459,14 +456,14 @@ export function CommandPalette() {
                     <div className="flex-1 min-w-0">
                       <span
                         className="block text-sm font-medium truncate"
-                        style={{ color: "#111827" }}
+                        style={{ color: "var(--fg)" }}
                       >
                         {cmd.label}
                       </span>
                       {cmd.description && (
                         <span
                           className="block text-xs truncate"
-                          style={{ color: "#9CA3AF" }}
+                          style={{ color: "var(--fg-subtle)" }}
                         >
                           {cmd.description}
                         </span>
@@ -476,7 +473,7 @@ export function CommandPalette() {
                       <div className="flex items-center gap-1 flex-shrink-0">
                         <CornerDownLeft
                           className="w-3 h-3"
-                          style={{ color: "#9CA3AF" }}
+                          style={{ color: "var(--fg-subtle)" }}
                         />
                       </div>
                     )}
@@ -491,8 +488,8 @@ export function CommandPalette() {
         <div
           className="px-5 py-3 border-t flex items-center justify-between"
           style={{
-            borderColor: "rgba(229, 231, 235, 0.5)",
-            backgroundColor: "rgba(249, 250, 251, 0.5)",
+            borderColor: "var(--border)",
+            backgroundColor: "var(--surface)",
           }}
         >
           <div className="flex items-center gap-4">
@@ -500,9 +497,9 @@ export function CommandPalette() {
               <kbd
                 className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
                 style={{
-                  color: "#9CA3AF",
-                  backgroundColor: "white",
-                  borderColor: "#E5E7EB",
+                  color: "var(--fg-subtle)",
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
                 }}
               >
                 &uarr;
@@ -510,14 +507,14 @@ export function CommandPalette() {
               <kbd
                 className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
                 style={{
-                  color: "#9CA3AF",
-                  backgroundColor: "white",
-                  borderColor: "#E5E7EB",
+                  color: "var(--fg-subtle)",
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
                 }}
               >
                 &darr;
               </kbd>
-              <span className="text-[10px] ml-1" style={{ color: "#9CA3AF" }}>
+              <span className="text-[10px] ml-1" style={{ color: "var(--fg-subtle)" }}>
                 Navigate
               </span>
             </div>
@@ -525,19 +522,19 @@ export function CommandPalette() {
               <kbd
                 className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
                 style={{
-                  color: "#9CA3AF",
-                  backgroundColor: "white",
-                  borderColor: "#E5E7EB",
+                  color: "var(--fg-subtle)",
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
                 }}
               >
                 &crarr;
               </kbd>
-              <span className="text-[10px] ml-1" style={{ color: "#9CA3AF" }}>
+              <span className="text-[10px] ml-1" style={{ color: "var(--fg-subtle)" }}>
                 Select
               </span>
             </div>
           </div>
-          <span className="text-[10px]" style={{ color: "#9CA3AF" }}>
+          <span className="text-[10px]" style={{ color: "var(--fg-subtle)" }}>
             {flatFiltered.length} result{flatFiltered.length !== 1 ? "s" : ""}
           </span>
         </div>

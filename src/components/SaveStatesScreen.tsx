@@ -64,10 +64,10 @@ export function SaveStatesScreen() {
 
   const getColorClasses = (color: string) => {
     const colors = {
-      purple: { bg: "bg-purple-600", text: "text-purple-600", border: "border-purple-500" },
-      blue: { bg: "bg-blue-600", text: "text-blue-600", border: "border-blue-500" },
-      orange: { bg: "bg-orange-500", text: "text-orange-500", border: "border-orange-500" },
-      green: { bg: "bg-green-600", text: "text-green-600", border: "border-green-500" }
+      purple: { bg: "bg-accent", text: "text-accent", border: "border-accent" },
+      blue: { bg: "bg-accent", text: "text-accent", border: "border-accent" },
+      orange: { bg: "bg-warning", text: "text-warning", border: "border-warning" },
+      green: { bg: "bg-success", text: "text-success", border: "border-success" }
     };
     return colors[color as keyof typeof colors];
   };
@@ -87,30 +87,28 @@ export function SaveStatesScreen() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto scroll-smooth" style={{ backgroundColor: "#F8F9FA" }}>
+    <div className="flex-1 overflow-y-auto scroll-smooth" style={{ backgroundColor: "var(--surface)" }}>
       {/* Header */}
       <header 
         className="h-24 border-b flex items-center justify-between px-10 sticky top-0 z-20"
         style={{
-          backgroundColor: "rgba(255, 255, 255, 0.8)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
-          borderColor: "rgba(255, 255, 255, 0.5)",
-          boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+          backgroundColor: "var(--surface)",
+          borderColor: "var(--border)",
+          boxShadow: "var(--shadow-sm)"
         }}
       >
         <div className="flex flex-col">
           <h1 
             className="text-sm font-semibold tracking-wide uppercase"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted)" }}
           >
             Workspace
           </h1>
           <p 
-            className="text-2xl italic"
+            className="text-2xl "
             style={{ 
-              fontFamily: "'Playfair Display', serif",
-              color: "#111827"
+
+              color: "var(--fg)"
             }}
           >
             Save States Hub
@@ -119,10 +117,10 @@ export function SaveStatesScreen() {
         
         <div className="flex items-center gap-6">
           <div 
-            className="relative flex items-center gap-3 px-5 py-2.5 rounded-full border shadow-sm backdrop-blur-sm overflow-hidden group cursor-default"
+            className="relative flex items-center gap-3 px-5 py-2.5 rounded-full border shadow-sm  overflow-hidden group cursor-default"
             style={{
-              backgroundColor: "rgba(255, 255, 255, 0.6)",
-              borderColor: "rgba(255, 255, 255, 0.8)"
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)"
             }}
           >
             <svg 
@@ -134,7 +132,7 @@ export function SaveStatesScreen() {
                 className="sparkline-path"
                 d="M0,20 Q20,25 40,15 T80,10 T100,20" 
                 fill="none" 
-                stroke="#111827" 
+                stroke="var(--fg)" 
                 strokeWidth="1"
                 style={{
                   strokeDasharray: "100",
@@ -146,14 +144,14 @@ export function SaveStatesScreen() {
             <Zap 
               className="w-4 h-4 fill-primary" 
               style={{ 
-                color: "#111827",
-                textShadow: "0 0 8px rgba(0,0,0,0.1)",
-                filter: "drop-shadow(0 0 8px rgba(0,0,0,0.1))"
+                color: "var(--fg)",
+                textShadow: "0 0 8px var(--fg-subtle)",
+                filter: "drop-shadow(0 0 8px var(--fg-subtle))"
               }} 
             />
             <span 
               className="text-[10px] font-bold tracking-widest uppercase relative z-10"
-              style={{ color: "#111827" }}
+              style={{ color: "var(--fg)" }}
             >
               92% Energy Efficiency
             </span>
@@ -170,17 +168,17 @@ export function SaveStatesScreen() {
               <h2 
                 className="text-5xl font-medium tracking-tight leading-tight opacity-0"
                 style={{ 
-                  fontFamily: "'Playfair Display', serif",
-                  color: "#111827",
+
+                  color: "var(--fg)",
                   animation: "settle 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards"
                 }}
               >
-                {getGreeting()}, <span className="italic">{(profile.fullName || 'there').split(' ')[0]}.</span>
+                {getGreeting()}, <span className="">{(profile.fullName || 'there').split(' ')[0]}.</span>
               </h2>
               <p 
                 className="mt-3 text-lg font-light tracking-wide max-w-lg opacity-0"
                 style={{ 
-                  color: "#6B7280",
+                  color: "var(--fg-muted)",
                   animation: "fadeInUp 0.8s ease-out 0.2s forwards"
                 }}
               >
@@ -195,42 +193,40 @@ export function SaveStatesScreen() {
             <div 
               className="rounded-[2rem] p-8 shadow-lg hover:shadow-2xl transition-all duration-500 flex flex-col items-center justify-center text-center group cursor-pointer border-2 border-dashed opacity-0"
               style={{
-                background: "rgba(255, 255, 255, 0.45)",
-                backdropFilter: "blur(40px) saturate(200%)",
-                WebkitBackdropFilter: "blur(40px) saturate(200%)",
-                borderColor: "rgba(17, 24, 39, 0.1)",
+                background: "var(--surface)",
+                borderColor: "var(--border)",
                 animation: "fadeInUp 0.8s ease-out 0.3s forwards"
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "rgba(17, 24, 39, 0.3)";
+                e.currentTarget.style.borderColor = "var(--border-strong)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = "rgba(17, 24, 39, 0.1)";
+                e.currentTarget.style.borderColor = "var(--border)";
               }}
               onClick={() => setShowFocusFlowModal(true)}
             >
               <div 
-                className="w-20 h-20 rounded-full bg-white shadow-sm flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 relative"
+                className="w-20 h-20 rounded-full bg-surface shadow-sm flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 relative"
               >
                 <div 
                   className="absolute inset-0 rounded-full border-2 opacity-20 group-hover:opacity-40"
                   style={{
-                    borderColor: "rgba(17, 24, 39, 0.2)",
+                    borderColor: "var(--border-strong)",
                     animation: "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"
                   }}
                 />
-                <Camera className="w-8 h-8 font-light" style={{ color: "#111827" }} />
+                <Camera className="w-8 h-8 font-light" style={{ color: "var(--fg)" }} />
               </div>
               <h3 
                 className="text-xl font-bold mb-2"
                 style={{ 
-                  fontFamily: "'Playfair Display', serif",
-                  color: "#111827"
+
+                  color: "var(--fg)"
                 }}
               >
                 Create new flow State
               </h3>
-              <p className="text-sm px-6" style={{ color: "#6B7280" }}>
+              <p className="text-sm px-6" style={{ color: "var(--fg-muted)" }}>
                 Create Custom Flow States.
               </p>
             </div>
@@ -244,22 +240,20 @@ export function SaveStatesScreen() {
               ];
               
               const colorClasses = getColorClasses(preset.color);
-              const gradient = preset.color === 'purple' ? 'rgba(168, 85, 247, 0.15)' :
-                               preset.color === 'blue' ? 'rgba(59, 130, 246, 0.15)' :
-                               preset.color === 'orange' ? 'rgba(249, 115, 22, 0.15)' :
-                               'rgba(34, 197, 94, 0.15)';
+              const gradient = preset.color === 'purple' ? 'var(--accent)' :
+                               preset.color === 'blue' ? 'var(--accent)' :
+                               preset.color === 'orange' ? 'var(--warning)' :
+                               'var(--success)';
               
               return (
                 <div 
                   key={preset.id}
                   className={`rounded-[2rem] p-8 shadow-lg hover:shadow-2xl transition-all duration-500 relative overflow-hidden group cursor-pointer opacity-0 ${
-                    activeState === preset.id ? 'ring-2 ring-offset-2 ring-purple-500' : ''
+                    activeState === preset.id ? 'ring-2 ring-offset-2 ring-accent' : ''
                   }`}
                   style={{
-                    background: "rgba(255, 255, 255, 0.45)",
-                    backdropFilter: "blur(40px) saturate(200%)",
-                    WebkitBackdropFilter: "blur(40px) saturate(200%)",
-                    border: "1px solid rgba(255, 255, 255, 0.5)",
+                    background: "var(--surface)",
+                    border: "1px solid var(--border)",
                     animation: `fadeInUp 0.8s ease-out ${0.4 + index * 0.1}s forwards`
                   }}
                   onClick={() => preset.id && handleActivatePreset(preset.id, preset.title)}
@@ -273,20 +267,20 @@ export function SaveStatesScreen() {
                   <div className="relative z-10">
                     <div className="flex justify-between items-start mb-12">
                       <div 
-                        className="w-16 h-16 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform duration-500 text-3xl"
+                        className="w-16 h-16 rounded-2xl bg-surface shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform duration-500 text-3xl"
                       >
                         {preset.icon}
                       </div>
                       <div className="flex flex-col items-end gap-1">
                         <span 
                           className="text-[10px] font-bold tracking-[0.2em] uppercase"
-                          style={{ color: `${preset.color === 'purple' ? '#7C3AED' : preset.color === 'blue' ? '#2563EB' : preset.color === 'orange' ? '#EA580C' : '#16A34A'}60` }}
+                          style={{ color: `${preset.color === 'purple' ? 'var(--accent)' : preset.color === 'blue' ? 'var(--accent)' : preset.color === 'orange' ? 'var(--warning)' : 'var(--success)'}60` }}
                         >
                           Preset #{String(index + 1).padStart(2, '0')}
                         </span>
                         {activeState === preset.id && (
                           <span 
-                            className="text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 uppercase tracking-wider"
+                            className="text-[8px] font-bold px-2 py-0.5 rounded-full bg-success-soft text-success uppercase tracking-wider"
                           >
                             Active
                           </span>
@@ -296,8 +290,8 @@ export function SaveStatesScreen() {
                     <h3 
                       className="text-2xl font-bold mb-4"
                       style={{ 
-                        fontFamily: "'Playfair Display', serif",
-                        color: "#111827"
+
+                        color: "var(--fg)"
                       }}
                     >
                       {preset.title}
@@ -307,7 +301,7 @@ export function SaveStatesScreen() {
                         <div 
                           key={idx}
                           className="flex items-center gap-3 text-xs font-medium"
-                          style={{ color: "#6B7280" }}
+                          style={{ color: "var(--fg-muted)" }}
                         >
                           <detail.icon className="w-4 h-4" />
                           {detail.text}
@@ -323,17 +317,15 @@ export function SaveStatesScreen() {
             <div 
               className="rounded-[2rem] p-8 shadow-lg flex flex-col items-center justify-center opacity-0"
               style={{
-                background: "rgba(255, 255, 255, 0.45)",
-                backdropFilter: "blur(40px) saturate(200%)",
-                WebkitBackdropFilter: "blur(40px) saturate(200%)",
-                border: "1px solid rgba(255, 255, 255, 0.5)",
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
                 animation: "fadeInUp 0.8s ease-out 0.8s forwards"
               }}
             >
               <div className="relative w-48 h-48 mb-6">
                 <div 
                   className="absolute inset-0 rounded-full blur-2xl"
-                  style={{ backgroundColor: "rgba(17, 24, 39, 0.05)" }}
+                  style={{ backgroundColor: "var(--surface-2)" }}
                 />
                 <svg 
                   className="w-full h-full transform -rotate-90 relative z-10" 
@@ -344,7 +336,7 @@ export function SaveStatesScreen() {
                     cy="96" 
                     r="86" 
                     fill="none" 
-                    stroke="rgba(0,0,0,0.03)" 
+                    stroke="var(--border)" 
                     strokeWidth="8"
                   />
                   <circle 
@@ -352,14 +344,14 @@ export function SaveStatesScreen() {
                     cy="96" 
                     r="86" 
                     fill="none" 
-                    stroke="#111827"
+                    stroke="var(--fg)"
                     strokeWidth="8"
                     strokeLinecap="round"
                     strokeDasharray="540"
                     strokeDashoffset="135"
                     className="transition-all duration-1000 ease-out"
                     style={{
-                      filter: "drop-shadow(0 0 15px rgba(17, 24, 39, 0.5)) drop-shadow(0 0 30px rgba(17, 24, 39, 0.2))"
+                      filter: "drop-shadow(0 0 15px var(--fg-muted)) drop-shadow(0 0 30px var(--fg-subtle))"
                     }}
                   />
                 </svg>
@@ -367,23 +359,23 @@ export function SaveStatesScreen() {
                   <span 
                     className="text-4xl font-bold"
                     style={{ 
-                      fontFamily: "'Playfair Display', serif",
-                      color: "#111827"
+
+                      color: "var(--fg)"
                     }}
                   >
                     75<span className="text-xl align-top">%</span>
                   </span>
                   <span 
                     className="text-[9px] font-bold tracking-widest uppercase mt-1"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   >
                     Optimization
                   </span>
                 </div>
               </div>
               <p 
-                className="text-xs text-center font-medium italic"
-                style={{ color: "#6B7280" }}
+                className="text-xs text-center font-medium "
+                style={{ color: "var(--fg-muted)" }}
               >
                 "Deep Work" state has the highest focus yield today.
               </p>
@@ -394,19 +386,17 @@ export function SaveStatesScreen() {
           <div 
             className="rounded-3xl p-10 shadow-lg border opacity-0"
             style={{
-              background: "rgba(255, 255, 255, 0.45)",
-              backdropFilter: "blur(40px) saturate(200%)",
-              WebkitBackdropFilter: "blur(40px) saturate(200%)",
-              borderColor: "rgba(255, 255, 255, 0.6)",
+              background: "var(--surface)",
+              borderColor: "var(--border)",
               animation: "fadeInUp 0.8s ease-out 0.9s forwards"
             }}
           >
             <div className="flex items-center justify-between mb-10">
               <h3 
-                className="text-xl italic font-medium"
+                className="text-xl  font-medium"
                 style={{ 
-                  fontFamily: "'Playfair Display', serif",
-                  color: "#111827"
+
+                  color: "var(--fg)"
                 }}
               >
                 State Usage Timeline
@@ -415,9 +405,9 @@ export function SaveStatesScreen() {
                 <span 
                   className="px-4 py-1.5 rounded-full text-[10px] font-bold border shadow-sm uppercase tracking-widest"
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.6)",
-                    borderColor: "rgba(255, 255, 255, 0.8)",
-                    color: "#6B7280"
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--fg-muted)"
                   }}
                 >
                   Last 24 Hours
@@ -429,7 +419,7 @@ export function SaveStatesScreen() {
               {/* Timeline Line */}
               <div 
                 className="absolute left-[95px] top-4 bottom-4 w-px border-l border-dashed"
-                style={{ borderColor: "rgba(209, 213, 219, 0.8)" }}
+                style={{ borderColor: "var(--border)" }}
               />
 
               {/* Active State */}
@@ -438,54 +428,54 @@ export function SaveStatesScreen() {
                   <span 
                     className="block text-sm font-bold"
                     style={{ 
-                      fontFamily: "'Playfair Display', serif",
-                      color: "#111827"
+
+                      color: "var(--fg)"
                     }}
                   >
                     14:00
                   </span>
                   <span 
                     className="block text-[10px] font-bold mt-1 tracking-wider uppercase opacity-70"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   >
                     Active
                   </span>
                 </div>
                 <div className="relative flex-1">
                   <div 
-                    className="absolute left-[-5.5px] top-2.5 w-3 h-3 rounded-full border-2 border-white z-10"
+                    className="absolute left-[-5.5px] top-2.5 w-3 h-3 rounded-full border-2 border-border z-10"
                     style={{ 
-                      backgroundColor: "#111827",
-                      boxShadow: "0 0 15px rgba(17, 24, 39, 0.3)"
+                      backgroundColor: "var(--primary)",
+                      boxShadow: "var(--shadow-sm)"
                     }}
                   >
                     <div 
                       className="absolute inset-0 rounded-full opacity-25"
                       style={{ 
-                        backgroundColor: "#111827",
+                        backgroundColor: "var(--primary)",
                         animation: "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"
                       }}
                     />
                   </div>
                   <div 
-                    className="ml-8 p-6 rounded-2xl border shadow-sm group-hover:shadow-md transition-all duration-300 flex justify-between items-center backdrop-blur-sm relative overflow-hidden"
+                    className="ml-8 p-6 rounded-2xl border shadow-sm group-hover:shadow-md transition-all duration-300 flex justify-between items-center  relative overflow-hidden"
                     style={{
-                      backgroundColor: "rgba(255, 255, 255, 0.6)",
-                      borderColor: "white"
+                      backgroundColor: "var(--surface)",
+                      borderColor: "var(--border)"
                     }}
                   >
                     <div 
-                      className="absolute left-0 top-0 bottom-0 w-1 bg-purple-500"
+                      className="absolute left-0 top-0 bottom-0 w-1 bg-accent"
                     />
                     <div>
                       <h4 
                         className="font-bold flex items-center gap-2"
-                        style={{ color: "#111827" }}
+                        style={{ color: "var(--fg)" }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                         Deep Work
                       </h4>
-                      <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
+                      <p className="text-sm mt-1" style={{ color: "var(--fg-muted)" }}>
                         Current environmental preset active for 1h 22m.
                       </p>
                     </div>
@@ -493,23 +483,23 @@ export function SaveStatesScreen() {
                       <div className="text-right">
                         <div 
                           className="text-[10px] font-bold uppercase tracking-widest"
-                          style={{ color: "#6B7280" }}
+                          style={{ color: "var(--fg-muted)" }}
                         >
                           Focus Score
                         </div>
                         <div 
                           className="text-lg font-bold"
                           style={{ 
-                            fontFamily: "'Playfair Display', serif",
-                            color: "#111827"
+
+                            color: "var(--fg)"
                           }}
                         >
                           94/100
                         </div>
                       </div>
                       <button 
-                        className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors"
-                        style={{ color: "#111827" }}
+                        className="w-10 h-10 rounded-full bg-surface flex items-center justify-center shadow-sm hover:bg-surface-2 transition-colors"
+                        style={{ color: "var(--fg)" }}
                         onClick={handleRefreshState}
                       >
                         <RefreshCw className="w-5 h-5" />
@@ -525,39 +515,39 @@ export function SaveStatesScreen() {
                   <span 
                     className="block text-sm font-bold"
                     style={{ 
-                      fontFamily: "'Playfair Display', serif",
-                      color: "#111827"
+
+                      color: "var(--fg)"
                     }}
                   >
                     12:30
                   </span>
                   <span 
                     className="block text-[10px] font-bold mt-1 tracking-wider uppercase opacity-70"
-                    style={{ color: "#6B7280" }}
+                    style={{ color: "var(--fg-muted)" }}
                   >
                     1.5h
                   </span>
                 </div>
                 <div className="relative flex-1">
                   <div 
-                    className="absolute left-[-4.5px] top-2.5 w-2.5 h-2.5 rounded-full bg-gray-300 border-2 border-white z-10"
+                    className="absolute left-[-4.5px] top-2.5 w-2.5 h-2.5 rounded-full bg-surface-3 border-2 border-border z-10"
                   />
                   <div 
-                    className="ml-8 p-6 rounded-2xl border border-dashed flex justify-between items-center backdrop-blur-sm"
+                    className="ml-8 p-6 rounded-2xl border border-dashed flex justify-between items-center "
                     style={{
-                      backgroundColor: "rgba(255, 255, 255, 0.3)",
-                      borderColor: "#E5E7EB"
+                      backgroundColor: "var(--surface)",
+                      borderColor: "var(--border)"
                     }}
                   >
                     <div>
-                      <h4 className="font-bold" style={{ color: "#6B7280" }}>
+                      <h4 className="font-bold" style={{ color: "var(--fg-muted)" }}>
                         Creative Flow
                       </h4>
-                      <p className="text-xs mt-1" style={{ color: "rgba(107, 114, 128, 0.7)" }}>
+                      <p className="text-xs mt-1" style={{ color: "var(--fg-muted)" }}>
                         Completed brainstorming session.
                       </p>
                     </div>
-                    <History className="w-5 h-5" style={{ color: "rgba(107, 114, 128, 0.3)" }} />
+                    <History className="w-5 h-5" style={{ color: "var(--fg-subtle)" }} />
                   </div>
                 </div>
               </div>
@@ -579,8 +569,8 @@ export function SaveStatesScreen() {
           100% { letter-spacing: 0; opacity: 1; }
         }
         @keyframes breathe {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(17, 24, 39, 0.2); }
-          50% { transform: scale(1.03); box-shadow: 0 0 35px rgba(17, 24, 39, 0.4); }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--fg-subtle); }
+          50% { transform: scale(1.03); box-shadow: 0 0 35px var(--fg-subtle); }
         }
         @keyframes dash {
           to { stroke-dashoffset: 0; }

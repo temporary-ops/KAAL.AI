@@ -3,6 +3,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 export interface AppSettings {
   // Notifications
   pushNotifications: boolean;
+  /** In-app nudges about the next task, breaks and streaks */
+  nudges: boolean;
   emailDigest: boolean;
   soundEffects: boolean;
   
@@ -39,6 +41,7 @@ const SETTINGS_KEY = 'kaal_app_settings';
 const defaultSettings: AppSettings = {
   // Notifications
   pushNotifications: true,
+  nudges: true,
   emailDigest: false,
   soundEffects: true,
   

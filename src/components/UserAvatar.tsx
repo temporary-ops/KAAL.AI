@@ -17,13 +17,13 @@ export function UserAvatar({ size = 40 }: { size?: number }) {
     <button
       onClick={() => navigate("/profile")}
       title="Your profile"
-      className="rounded-full ring-2 ring-white shadow-lg overflow-hidden flex-shrink-0 hover:ring-gray-300 transition-all"
+      className="rounded-full ring-2 ring-surface shadow-lg overflow-hidden flex-shrink-0 hover:ring-border-strong transition-all"
       style={{ width: size, height: size }}
     >
       {profile.profileImage ? (
         <img src={profile.profileImage} alt={profile.fullName || "Profile"} className="w-full h-full object-cover" />
       ) : (
-        <span className="w-full h-full flex items-center justify-center text-xs font-bold bg-[#111827] text-white">
+        <span className="w-full h-full flex items-center justify-center text-xs font-bold bg-primary text-primary-fg">
           {initials}
         </span>
       )}
