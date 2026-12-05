@@ -66,6 +66,12 @@ everything.
   automatically and says why ("Try the GPU again" after a driver update).
   Vulkan comes with every current graphics driver; nothing extra to install.
 - **Start at login:** Settings → Notifications → *Start KAAL when I log in*.
+- **Windows on ARM (Snapdragon):** a native ARM64 installer
+  (`KAAL_x.y.z_arm64-setup.exe`) is built alongside the x64 one. The x64
+  version also runs on ARM through Windows' emulation, but the AI engine is
+  much faster native. The ARM64 engine targets ARMv8.2 + dot-product, so it
+  runs on every Windows 11 ARM device (Snapdragon 7c/8cx through X Elite), and
+  the Vulkan engine can use the Adreno GPU.
 
 ## Development
 
@@ -121,7 +127,7 @@ npm run desktop:build
 ```
 
 Pushing a `v*` tag runs `.github/workflows/desktop.yml`, which builds installers
-for macOS (Apple Silicon and Intel), Windows and Linux.
+for macOS (Apple Silicon and Intel), Windows (x64 and ARM64) and Linux.
 
 ## Project layout
 

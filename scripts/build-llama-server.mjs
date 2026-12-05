@@ -9,6 +9,10 @@
  *                                                  #   (Windows/Linux; needs the Vulkan SDK)
  *   LLAMA_CPP_TAG=b13004 node scripts/...         # pin a different llama.cpp release
  *
+ * Windows on ARM (aarch64-pc-windows-msvc) is cross-compiled with clang from
+ * an x64 machine: run this from a "vcvarsall amd64_arm64" prompt with Ninja
+ * and LLVM installed, and TAURI_TARGET_TRIPLE=aarch64-pc-windows-msvc.
+ *
  * KAAL ships both engines on Windows/Linux: it starts the Vulkan one when GPU
  * acceleration is on and falls back to the CPU one if Vulkan can't start.
  * Bundle the Vulkan engine with `npm run desktop:build:vulkan`.
@@ -75,6 +79,18 @@ if (/x86_64|i686/.test(target)) {
   flags.push('-DGGML_AVX=ON', '-DGGML_AVX2=ON', '-DGGML_FMA=ON', '-DGGML_F16C=ON');
 }
 if (target.includes('apple')) flags.push('-DGGML_METAL=ON', '-DGGML_METAL_EMBED_LIBRARY=ON');
+if (target === 'aarch64-pc-windows-msvc') {
+  // Windows on ARM: clang cross-build (run inside an amd64_arm64 MSVC dev
+  // environment). armv8.2-a + dotprod + fp16 is supported by every Windows 11
+  // ARM chip (Snapdragon 7c/8c/8cx through X Elite), unlike llama.cpp's own
+  // armv8.7-a default, which would crash on older Surface Pro X-class devices.
+  flags.push(
+    '-G',
+    'Ninja',
+    `-DCMAKE_TOOLCHAIN_FILE=${join(root, 'scripts', 'cmake', 'arm64-windows-clang.cmake')}`,
+    '-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16',
+  );
+}
 // The Vulkan loader (vulkan-1.dll / libvulkan.so.1) comes with GPU drivers;
 // if it's missing the engine won't start and KAAL falls back to the CPU engine.
 if (VULKAN) flags.push('-DGGML_VULKAN=ON');

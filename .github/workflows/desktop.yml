@@ -22,6 +22,12 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             vulkan: true
+          # Windows on ARM (Snapdragon): cross-compiled on x64 with clang, like
+          # llama.cpp's own releases. Tauri supports only NSIS installers for ARM64.
+          - os: windows-latest
+            target: aarch64-pc-windows-msvc
+            vulkan: true
+            arm64: true
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             vulkan: true
@@ -66,36 +72,71 @@ jobs:
         shell: pwsh
         run: |
           curl.exe -o $env:RUNNER_TEMP/VulkanSDK-Installer.exe -L "https://sdk.lunarg.com/sdk/download/${env:VULKAN_VERSION}/windows/vulkansdk-windows-X64-${env:VULKAN_VERSION}.exe"
-          & "$env:RUNNER_TEMP\VulkanSDK-Installer.exe" --accept-licenses --default-answer --confirm-command install
+          # ARM64 builds also need the SDK's arm64 libraries
+          & "$env:RUNNER_TEMP\VulkanSDK-Installer.exe" --accept-licenses --default-answer --confirm-command install ${{ matrix.arm64 && 'com.lunarg.vulkan.arm64' || '' }}
           Add-Content $env:GITHUB_ENV "VULKAN_SDK=C:\VulkanSDK\${env:VULKAN_VERSION}"
           Add-Content $env:GITHUB_PATH "C:\VulkanSDK\${env:VULKAN_VERSION}\bin"
+
+      - name: Ninja and LLVM (Windows ARM64 cross-build)
+        if: matrix.arm64
+        shell: pwsh
+        run: |
+          choco install ninja -y --no-progress
+          if (-not (Get-Command clang -ErrorAction SilentlyContinue)) { choco install llvm -y --no-progress }
+          Add-Content $env:GITHUB_PATH "C:\Program Files\LLVM\bin"
 
       - name: Cache llama.cpp build
         uses: actions/cache@v4
         with:
           path: .cache
-          key: llama-${{ matrix.target }}-${{ hashFiles('scripts/build-llama-server.mjs') }}
+          key: llama-${{ matrix.target }}-${{ hashFiles('scripts/build-llama-server.mjs', 'scripts/cmake/*') }}
 
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
 
       - name: Build AI engine (CPU; Metal on macOS)
+        if: ${{ !matrix.arm64 }}
         run: node scripts/build-llama-server.mjs
         env:
           TAURI_TARGET_TRIPLE: ${{ matrix.target }}
 
       - name: Build AI engine (Vulkan GPU)
-        if: matrix.vulkan
+        if: ${{ matrix.vulkan && !matrix.arm64 }}
         run: node scripts/build-llama-server.mjs --vulkan
         env:
           TAURI_TARGET_TRIPLE: ${{ matrix.target }}
+
+      # Only this step runs in the amd64_arm64 developer environment, so the
+      # Rust build later still sees a normal host toolchain for build scripts
+      - name: Build AI engines (Windows ARM64, CPU + Vulkan)
+        if: matrix.arm64
+        shell: cmd
+        env:
+          TAURI_TARGET_TRIPLE: ${{ matrix.target }}
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VSPATH=%%i
+          call "%VSPATH%\VC\Auxiliary\Build\vcvarsall.bat" amd64_arm64 || exit /b 1
+          node scripts/build-llama-server.mjs || exit /b 1
+          node scripts/build-llama-server.mjs --vulkan || exit /b 1
+
+      - name: Check engines don't need the Visual C++ runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($exe in Get-ChildItem src-tauri/binaries/*.exe) {
+            $deps = (& llvm-objdump -p $exe.FullName) | Select-String "DLL Name"
+            Write-Host "$($exe.Name):"; $deps | ForEach-Object { Write-Host "  $_" }
+            if ($deps -match "VCRUNTIME|MSVCP") {
+              Write-Host "::warning file=$($exe.Name)::links the Visual C++ runtime dynamically; users without the VC++ Redistributable won't be able to run it"
+            }
+          }
 
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }}
+          args: --target ${{ matrix.target }} ${{ matrix.vulkan && '--config src-tauri/tauri.vulkan.conf.json' || '' }} ${{ matrix.arm64 && '--bundles nsis' || '' }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: KAAL ${{ github.ref_name }}
           releaseDraft: true
