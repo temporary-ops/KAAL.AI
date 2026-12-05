@@ -1,8 +1,10 @@
 import { Bell, Brain, Download, HardDrive, Trash2, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModelSetupCard } from "./ModelSetupCard";
 import { exportBackup, importBackup, wipeAll, flush } from "../lib/local-db";
 import { requestNotificationPermission } from "../services/desktop-notify";
+import { isDesktop } from "../services/local-ai";
+import { invoke } from "@tauri-apps/api/core";
 import { useSettings } from "../context/SettingsContext";
 import { toast } from "sonner";
 import { ScreenHeader, SCREEN_ANIMATIONS } from "./ui/ScreenHeader";
@@ -20,6 +22,28 @@ export function SettingsScreen() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
+  // Desktop only: launch at login (minimized to the tray)
+  const [autostart, setAutostart] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!isDesktop()) return;
+    import("@tauri-apps/plugin-autostart")
+      .then((a) => a.isEnabled())
+      .then(setAutostart)
+      .catch(() => setAutostart(null));
+  }, []);
+  const toggleAutostart = async () => {
+    const a = await import("@tauri-apps/plugin-autostart");
+    try {
+      if (autostart) await a.disable();
+      else await a.enable();
+      const now = await a.isEnabled();
+      setAutostart(now);
+      toast.success(now ? "KAAL will start when you log in" : "KAAL won't start at login");
+    } catch (e: any) {
+      toast.error("Couldn't change the startup setting", { description: String(e?.message ?? e) });
+    }
+  };
+
   const toggleNotifications = async () => {
     const next = !settings.pushNotifications;
     if (next && !(await requestNotificationPermission())) {
@@ -32,12 +56,22 @@ export function SettingsScreen() {
 
   const handleExport = async () => {
     await flush();
-    const backup = exportBackup();
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
+    const contents = JSON.stringify(exportBackup(), null, 2);
+    const name = `kaal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    if (isDesktop()) {
+      // Native "Save as" dialog: reliable on Windows, macOS and Linux webviews
+      try {
+        const saved = await invoke<string | null>("export_backup", { contents, suggestedName: name });
+        if (saved) toast.success("Backup saved", { description: saved });
+      } catch (e: any) {
+        toast.error("Couldn't save the backup", { description: String(e?.message ?? e) });
+      }
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `kaal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = name;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Backup saved");
@@ -119,12 +153,22 @@ export function SettingsScreen() {
               className="col-span-12 lg:col-span-5"
               delay="0.3s"
             >
-              <ToggleRow
-                label="Desktop notifications"
-                description="Nudges and reminders while KAAL is hidden or in the tray"
-                enabled={settings.pushNotifications}
-                onToggle={toggleNotifications}
-              />
+              <div className="space-y-6">
+                <ToggleRow
+                  label="Desktop notifications"
+                  description="Nudges and reminders while KAAL is hidden or in the tray"
+                  enabled={settings.pushNotifications}
+                  onToggle={toggleNotifications}
+                />
+                {autostart !== null && (
+                  <ToggleRow
+                    label="Start KAAL when I log in"
+                    description="Opens quietly in the tray so nudges work all day"
+                    enabled={autostart}
+                    onToggle={toggleAutostart}
+                  />
+                )}
+              </div>
             </SettingsCard>
 
             {/* Your data */}

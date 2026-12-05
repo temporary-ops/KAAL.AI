@@ -46,10 +46,28 @@ Everything lives in an on-device database (IndexedDB inside the app). Use
 **Settings → Your data** to export a JSON backup, restore one, or delete
 everything.
 
+## Windows
+
+- **Installers:** `KAAL_x.y.z_x64-setup.exe` (per-user, no admin needed) or
+  `.msi`, built by the release workflow on `windows-latest`.
+- **WebView2:** Windows 11 and up-to-date Windows 10 already have it; the
+  installer includes the small bootstrapper for machines that don't.
+- **Unsigned builds:** until the app is code-signed, SmartScreen shows "Windows
+  protected your PC". Choose *More info → Run anyway*.
+- **Storage:** models live in `%LOCALAPPDATA%\ai.kaal.desktop\models` (not the
+  roaming profile).
+- **Engine lifetime:** the bundled engine is placed in a job object, so Windows
+  stops it whenever KAAL exits, even from Task Manager.
+- **GPU:** builds are CPU-only by default (AVX2). For NVIDIA/AMD/Intel GPUs,
+  build the engine with `KAAL_LLAMA_GPU=vulkan` (needs the Vulkan SDK), or use
+  Ollama with GPU support. KAAL detects it automatically.
+- **Start at login:** Settings → Notifications → *Start KAAL when I log in*.
+
 ## Development
 
-Prerequisites: Node 20+, Rust (stable), CMake and a C++ compiler. On Linux,
-also: `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev`.
+Prerequisites: Node 20+, Rust (stable), CMake and a C++ compiler (on Windows:
+Visual Studio Build Tools with "Desktop development with C++"). On Linux, also:
+`libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev`.
 
 ```bash
 npm install

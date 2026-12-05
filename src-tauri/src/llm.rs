@@ -64,7 +64,7 @@ struct DownloadProgress {
 type CmdResult<T> = Result<T, String>;
 
 fn pid_file(app: &AppHandle) -> Option<PathBuf> {
-    app.path().app_data_dir().ok().map(|d| d.join("llama-server.pid"))
+    app.path().app_local_data_dir().ok().map(|d| d.join("llama-server.pid"))
 }
 
 /// Kill a llama-server left behind by a previous run (crash, forced quit).
@@ -89,7 +89,7 @@ pub fn cleanup_stale(app: &AppHandle) {
 fn models_dir(app: &AppHandle) -> CmdResult<PathBuf> {
     let dir = app
         .path()
-        .app_data_dir()
+        .app_local_data_dir()
         .map_err(|e| format!("No app data directory: {e}"))?
         .join("models");
     std::fs::create_dir_all(&dir).map_err(|e| format!("Can't create {}: {e}", dir.display()))?;
@@ -245,10 +245,25 @@ pub fn delete_model(app: AppHandle, state: State<'_, LlmState>, file: String) ->
     stop_server(&state);
     for p in [path.clone(), path.with_extension("gguf.part")] {
         if p.exists() {
-            std::fs::remove_file(&p).map_err(|e| format!("Can't delete {}: {e}", p.display()))?;
+            remove_with_retry(&p)?;
         }
     }
     Ok(())
+}
+
+/// Windows keeps a file locked until the process that had it open has fully
+/// exited, which can take a moment after kill(). Retry for up to ~3 s.
+fn remove_with_retry(p: &std::path::Path) -> CmdResult<()> {
+    let mut last = None;
+    for _ in 0..15 {
+        match std::fs::remove_file(p) {
+            Ok(()) => return Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => last = Some(e),
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    Err(format!("Can't delete {}: {}", p.display(), last.map(|e| e.to_string()).unwrap_or_default()))
 }
 
 fn free_port() -> CmdResult<u16> {
@@ -343,6 +358,8 @@ pub async fn start_llm_server(
     if let Some(p) = pid_file(&app) {
         let _ = std::fs::write(p, child.pid().to_string());
     }
+    #[cfg(windows)]
+    crate::win_job::adopt(child.pid());
     *state.server.lock().unwrap() = Some(RunningServer { child, port, model_file: file.clone() });
 
     // Wait for the model to load
@@ -396,4 +413,22 @@ pub fn shutdown(app: &AppHandle) {
         }
     }
     clear_pid_file(app);
+}
+
+/// Save a backup through the native "Save as" dialog. Returns the saved path,
+/// or None if the user cancelled.
+#[tauri::command]
+pub async fn export_backup(app: AppHandle, contents: String, suggested_name: String) -> CmdResult<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Save KAAL backup")
+        .set_file_name(&suggested_name)
+        .add_filter("KAAL backup", &["json"])
+        .blocking_save_file();
+    let Some(path) = picked else { return Ok(None) };
+    let path = path.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(&path, contents).map_err(|e| format!("Couldn't save the backup: {e}"))?;
+    Ok(Some(path.display().to_string()))
 }

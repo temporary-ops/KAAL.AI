@@ -5,6 +5,8 @@
 //! window is closed.
 
 mod llm;
+#[cfg(windows)]
+mod win_job;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -28,6 +30,12 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
+        // "Start KAAL when I log in" (Settings); launched minimized to the tray
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec!["--minimized"]),
+        ))
         .manage(llm::LlmState::default())
         .invoke_handler(tauri::generate_handler![
             llm::system_info,
@@ -38,10 +46,18 @@ pub fn run() {
             llm::start_llm_server,
             llm::stop_llm_server,
             llm::llm_server_status,
+            llm::export_backup,
         ])
         .setup(|app| {
             // A previous run may have been killed before it could stop the engine
             llm::cleanup_stale(app.handle());
+
+            // Started at login: stay in the tray instead of opening a window
+            if std::env::args().any(|a| a == "--minimized") {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
 
             // Stop the engine on logout / kill / Ctrl-C too, not only on Quit
             #[cfg(unix)]
